@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kannadiga.tech - Facility Management Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8">
+    <div class="text-center mb-8">
+      <h1 class="text-2xl font-bold text-slate-800">Kannadiga.tech</h1>
+      <p class="text-sm text-slate-500 mt-1">Office Facility Management Portal</p>
+    </div>
+
+    <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4"></div>
+
+    <form id="loginForm" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Select Portal</label>
+        <select id="roleSelect" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+          <option value="operator">Employee / Operator App</option>
+          <option value="admin">Admin Portal</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input type="email" id="email" required placeholder="name@kannadiga-tech.in"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input type="password" id="password" required placeholder="••••••••"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <button type="submit" id="loginBtn"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition duration-200">
+        Sign In
+      </button>
+    </form>
+
+    <div class="mt-6 text-center">
+      <a href="ticket.html" class="text-sm text-blue-600 hover:underline">
+        Raise a Service Ticket (QR Portal) →
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const loginForm = document.getElementById("loginForm");
+    const errorBox = document.getElementById("errorBox");
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Signing in...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("roleSelect").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        if (role === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "operator.html";
+        }
+      } catch (error) {
+        errorBox.textContent = "Login failed: " + error.message;
+        errorBox.classList.remove("hidden");
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>
