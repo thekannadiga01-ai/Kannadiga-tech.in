@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal - Kannadiga.tech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white px-6 py-4 shadow-md flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold">Kannadiga.tech — Admin Portal</h1>
+      <p id="adminEmail" class="text-xs text-slate-300">Loading...</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="operator.html" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">
+        Operator View
+      </a>
+      <button id="logoutBtn" class="bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Reports</p>
+        <p id="totalCount" class="text-3xl font-bold text-slate-800 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+        <p class="text-xs font-semibold text-green-600 uppercase">Completed</p>
+        <p id="completedCount" class="text-3xl font-bold text-green-700 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+        <p class="text-xs font-semibold text-amber-600 uppercase">Pending / Follow-up</p>
+        <p id="pendingCount" class="text-3xl font-bold text-amber-700 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Reports Table -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-800">All Operator Reports</h2>
+        <button id="refreshBtn" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+          Refresh
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="px-6 py-3">Date & Time</th>
+              <th class="px-6 py-3">Operator</th>
+              <th class="px-6 py-3">Site / Client</th>
+              <th class="px-6 py-3">Task Type</th>
+              <th class="px-6 py-3">Status</th>
+              <th class="px-6 py-3">Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTable" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="6" class="px-6 py-8 text-center text-slate-400">Loading reports...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const adminEmailEl = document.getElementById("adminEmail");
+    const reportsTable = document.getElementById("reportsTable");
+    const totalCountEl = document.getElementById("totalCount");
+    const completedCountEl = document.getElementById("completedCount");
+    const pendingCountEl = document.getElementById("pendingCount");
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+      } else {
+        adminEmailEl.textContent = user.email;
+        loadAllReports();
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+
+    async function loadAllReports() {
+      reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Loading reports...</td></tr>`;
+      try {
+        const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+          reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No reports submitted yet.</td></tr>`;
+          totalCountEl.textContent = "0";
+          completedCountEl.textContent = "0";
+          pendingCountEl.textContent = "0";
+          return;
+        }
+
+        let total = 0;
+        let completed = 0;
+        let pending = 0;
+        reportsTable.innerHTML = "";
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          total++;
+          if (data.status === "Completed") completed++;
+          else pending++;
+
+          const dateStr = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "Just now";
+          const badgeClass = data.status === "Completed"
+            ? "bg-green-100 text-green-700"
+            : "bg-amber-100 text-amber-700";
+
+          reportsTable.innerHTML += `
+            <tr class="hover:bg-slate-50">
+              <td class="px-6 py-3 text-xs whitespace-nowrap">${dateStr}</td>
+              <td class="px-6 py-3 text-xs">${data.operatorEmail || "-"}</td>
+              <td class="px-6 py-3 font-medium">${data.siteName || "-"}</td>
+              <td class="px-6 py-3 text-xs">${data.taskType || "-"}</td>
+              <td class="px-6 py-3">
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${badgeClass}">${data.status || "-"}</span>
+              </td>
+              <td class="px-6 py-3 text-xs text-slate-600">${data.remarks || "-"}</td>
+            </tr>
+          `;
+        });
+
+        totalCountEl.textContent = total;
+        completedCountEl.textContent = completed;
+        pendingCountEl.textContent = pending;
+      } catch (err) {
+        reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-red-500 text-xs">Error loading reports: ${err.message}</td></tr>`;
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAllReports);
+  </script>
+</body>
+</html>
