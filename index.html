@@ -3,64 +3,196 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kannadiga.tech - Office Facility Management</title>
+  <title>Kannadiga Beverages & Facility Services</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- Navbar -->
-  <header class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg">K</div>
-      <span class="text-xl font-bold tracking-tight">Kannadiga.tech</span>
+  <!-- Top Info Bar -->
+  <div class="bg-[#062454] text-white text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-5">
+        <a href="tel:+919876543210" class="flex items-center gap-1.5 hover:text-yellow-400">
+          <i class="fa-solid fa-phone text-[11px]"></i> +91 98765 43210
+        </a>
+        <a href="mailto:info@kannadiga-tech.in" class="flex items-center gap-1.5 hover:text-yellow-400">
+          <i class="fa-solid fa-envelope text-[11px]"></i> info@kannadiga-tech.in
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-slate-300 hidden sm:inline">Follow Us:</span>
+        <a href="#" class="hover:text-yellow-400"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" class="hover:text-yellow-400"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#" class="hover:text-yellow-400"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" class="hover:text-yellow-400"><i class="fa-brands fa-instagram"></i></a>
+      </div>
     </div>
-    <nav class="hidden sm:flex items-center gap-6 text-sm text-slate-300">
-      <a href="ticket.html" class="hover:text-white transition">Raise Ticket</a>
-      <a href="operator.html" class="hover:text-white transition">Operator App</a>
-      <a href="admin.html" class="hover:text-white transition">Admin Portal</a>
-    </nav>
+  </div>
+
+  <!-- Main Header / Navbar -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <!-- Logo & Brand -->
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-lg bg-[#062454] text-yellow-400 flex items-center justify-center font-extrabold text-2xl shadow-sm">
+          K
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-lg sm:text-xl font-extrabold text-[#062454]">Kannadiga Beverages &amp; Facility Services</h1>
+          <p class="text-[11px] italic text-slate-500">Service Beyond Expectations</p>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#062454]">
+        <a href="#" class="bg-[#facc15] px-4 py-1.5 rounded-md text-[#062454]">Home</a>
+        <a href="#about" class="hover:text-blue-600 transition">About Us</a>
+        <a href="#services" class="hover:text-blue-600 transition">Our Services</a>
+        <a href="#values" class="hover:text-blue-600 transition">Our Values</a>
+        <a href="#contact" class="hover:text-blue-600 transition">Contact Us</a>
+      </nav>
+
+      <!-- Portal Button -->
+      <a href="operator.html" class="bg-[#062454] hover:bg-[#0a367d] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-user text-xs"></i>
+        Open Company Portal <i class="fa-solid fa-arrow-right text-xs"></i>
+      </a>
+    </div>
   </header>
 
   <!-- Hero Section -->
-  <main class="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-4xl mx-auto">
-    <span class="text-xs font-semibold uppercase tracking-widest text-blue-400 bg-blue-950/60 border border-blue-800 px-3 py-1 rounded-full mb-5">
-      Facility Management System
-    </span>
-    <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-4">
-      Smart Office Facility & Maintenance Management
-    </h1>
-    <p class="text-slate-400 text-base sm:text-lg max-w-2xl mb-10">
-      Manage daily visit reports, preventive maintenance, service tickets, and staff operations seamlessly from one place.
-    </p>
+  <section class="relative bg-gradient-to-r from-[#062454] via-[#0a326f] to-[#0d3e87] text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      <div class="space-y-5 z-10">
+        <p class="text-xl sm:text-2xl font-light text-slate-200">Welcome to</p>
+        <h2 class="text-4xl sm:text-5xl font-extrabold leading-tight">
+          Kannadiga Beverages &amp;<br />
+          <span class="text-[#facc15]">Facility Services</span>
+        </h2>
+        <p class="text-slate-200 text-base sm:text-lg max-w-xl">
+          Delivering Quality Beverages and Comprehensive Facility Services for a Healthier, Cleaner &amp; Better Tomorrow
+        </p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a href="#about" class="bg-[#facc15] hover:bg-yellow-400 text-[#062454] font-bold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition shadow">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+          <a href="ticket.html" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition">
+            Raise a Ticket
+          </a>
+        </div>
+      </div>
 
-    <!-- Action Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-      <a href="ticket.html"
-        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
-        <div class="text-2xl mb-3">🎫</div>
-        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Raise a Ticket</h2>
-        <p class="text-xs text-slate-400 mt-1">Report a breakdown, cleaning request, or pantry issue (No login needed).</p>
-      </a>
+      <!-- Right Hero Image -->
+      <div class="hidden lg:block">
+        <img 
+          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" 
+          alt="Corporate Building" 
+          class="rounded-2xl shadow-2xl border-4 border-white/10 object-cover h-80 w-full"
+        />
+      </div>
+    </div>
+  </section>
 
-      <a href="operator.html"
-        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
-        <div class="text-2xl mb-3">📱</div>
-        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Operator App</h2>
-        <p class="text-xs text-slate-400 mt-1">Submit daily visit reports, service updates, and track site status.</p>
-      </a>
+  <!-- Our Services Section -->
+  <section id="services" class="max-w-7xl mx-auto px-4 py-14">
+    <div class="flex items-center justify-center gap-4 mb-10">
+      <div class="h-px bg-slate-300 w-20 sm:w-40"></div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#062454]">Our Services</h2>
+      <div class="h-px bg-slate-300 w-20 sm:w-40"></div>
+    </div>
 
-      <a href="admin.html"
-        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
-        <div class="text-2xl mb-3">📊</div>
-        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Admin Portal</h2>
-        <p class="text-xs text-slate-400 mt-1">View all operator reports, pending tasks, and service summaries.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
+        <i class="fa-solid fa-mug-hot text-4xl text-[#062454] mb-4"></i>
+        <h3 class="font-bold text-[#062454] text-base">Beverage Solutions</h3>
+        <p class="text-xs text-slate-500 mt-1.5">Refreshing Choices, Better Living</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
+        <i class="fa-solid fa-spray-can-sparkles text-4xl text-[#062454] mb-4"></i>
+        <h3 class="font-bold text-[#062454] text-base">Facility Management</h3>
+        <p class="text-xs text-slate-500 mt-1.5">Clean &amp; Safe Spaces</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
+        <i class="fa-solid fa-headset text-4xl text-[#062454] mb-4"></i>
+        <h3 class="font-bold text-[#062454] text-base">Support Services</h3>
+        <p class="text-xs text-slate-500 mt-1.5">Dedicated Support Always</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
+        <i class="fa-solid fa-leaf text-4xl text-green-600 mb-4"></i>
+        <h3 class="font-bold text-[#062454] text-base">Sustainability</h3>
+        <p class="text-xs text-slate-500 mt-1.5">Green Today, Greener Tomorrow</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
+        <i class="fa-solid fa-gear text-4xl text-[#062454] mb-4"></i>
+        <h3 class="font-bold text-[#062454] text-base">Other Services</h3>
+        <p class="text-xs text-slate-500 mt-1.5">Customized Solutions for Your Needs</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us & Contact Us Section -->
+  <section id="about" class="bg-white border-t border-slate-200 py-14 px-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- About Text -->
+      <div class="lg:col-span-4 space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#062454]">About Us</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Kannadiga Beverages &amp; Facility Services is a trusted name in delivering high-quality beverages and professional facility services. With a commitment to excellence, we aim to enhance the well-being of our customers and contribute to a healthier, cleaner, and more productive environment.
+        </p>
+        <a href="#services" class="inline-flex items-center gap-2 bg-[#062454] hover:bg-[#0a367d] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+          Know More <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <!-- Office Image -->
+      <div class="lg:col-span-4">
+        <img 
+          src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" 
+          alt="Together We Grow Office" 
+          class="rounded-2xl shadow-md object-cover h-56 w-full"
+        />
+      </div>
+
+      <!-- Contact Card -->
+      <div id="contact" class="lg:col-span-4 bg-[#fef3c7] rounded-2xl p-6 shadow-sm border border-yellow-200 space-y-4">
+        <h2 class="text-2xl font-extrabold text-[#062454]">Contact Us</h2>
+        <div class="space-y-2.5 text-sm text-[#062454]">
+          <p class="flex items-center gap-2.5">
+            <i class="fa-solid fa-phone w-4"></i> +91 8431339610
+          </p>
+          <p class="flex items-center gap-2.5">
+            <i class="fa-solid fa-envelope w-4"></i> info@kannadiga-tech.in
+          </p>
+          <p class="flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot w-4 mt-1"></i>
+            <span>Electronic city, <br />Bengaluru, Karnataka – 560001</span>
+          </p>
+        </div>
+        <a href="ticket.html" class="inline-flex items-center gap-2 bg-[#062454] hover:bg-[#0a367d] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+          Get in Touch <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Values Bar / Footer -->
+  <footer id="values" class="bg-[#062454] text-white py-5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-6 sm:gap-8 text-xs sm:text-sm font-medium">
+        <span class="flex items-center gap-2"><i class="fa-solid fa-handshake text-yellow-400"></i> Trusted Partner</span>
+        <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-yellow-400"></i> Quality Assurance</span>
+        <span class="flex items-center gap-2"><i class="fa-solid fa-users text-yellow-400"></i> Customer First</span>
+        <span class="flex items-center gap-2"><i class="fa-solid fa-leaf text-yellow-400"></i> A Sustainable Future</span>
+      </div>
+      <a href="admin.html" class="bg-[#facc15] hover:bg-yellow-400 text-[#062454] text-xs sm:text-sm font-bold px-5 py-2.5 rounded-lg flex items-center gap-2 transition">
+        <i class="fa-solid fa-user text-xs"></i> Open Company Portal <i class="fa-solid fa-arrow-right text-xs"></i>
       </a>
     </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="text-center py-6 text-xs text-slate-500 border-t border-slate-800">
-    © 2026 Kannadiga.tech — All rights reserved.
   </footer>
 
 </body>
