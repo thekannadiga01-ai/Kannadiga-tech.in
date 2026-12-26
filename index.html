@@ -3,85 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kannadiga.tech - Facility Management Portal</title>
+  <title>Kannadiga.tech - Office Facility Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4">
+<body class="bg-slate-900 text-white min-h-screen flex flex-col">
 
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8">
-    <div class="text-center mb-8">
-      <h1 class="text-2xl font-bold text-slate-800">Kannadiga.tech</h1>
-      <p class="text-sm text-slate-500 mt-1">Office Facility Management Portal</p>
+  <!-- Navbar -->
+  <header class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg">K</div>
+      <span class="text-xl font-bold tracking-tight">Kannadiga.tech</span>
     </div>
+    <nav class="hidden sm:flex items-center gap-6 text-sm text-slate-300">
+      <a href="ticket.html" class="hover:text-white transition">Raise Ticket</a>
+      <a href="operator.html" class="hover:text-white transition">Operator App</a>
+      <a href="admin.html" class="hover:text-white transition">Admin Portal</a>
+    </nav>
+  </header>
 
-    <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4"></div>
+  <!-- Hero Section -->
+  <main class="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-4xl mx-auto">
+    <span class="text-xs font-semibold uppercase tracking-widest text-blue-400 bg-blue-950/60 border border-blue-800 px-3 py-1 rounded-full mb-5">
+      Facility Management System
+    </span>
+    <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-4">
+      Smart Office Facility & Maintenance Management
+    </h1>
+    <p class="text-slate-400 text-base sm:text-lg max-w-2xl mb-10">
+      Manage daily visit reports, preventive maintenance, service tickets, and staff operations seamlessly from one place.
+    </p>
 
-    <form id="loginForm" class="space-y-5">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Select Portal</label>
-        <select id="roleSelect" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-          <option value="operator">Employee / Operator App</option>
-          <option value="admin">Admin Portal</option>
-        </select>
-      </div>
+    <!-- Action Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+      <a href="ticket.html"
+        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
+        <div class="text-2xl mb-3">🎫</div>
+        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Raise a Ticket</h2>
+        <p class="text-xs text-slate-400 mt-1">Report a breakdown, cleaning request, or pantry issue (No login needed).</p>
+      </a>
 
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-        <input type="email" id="email" required placeholder="name@kannadiga-tech.in"
-          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-      </div>
+      <a href="operator.html"
+        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
+        <div class="text-2xl mb-3">📱</div>
+        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Operator App</h2>
+        <p class="text-xs text-slate-400 mt-1">Submit daily visit reports, service updates, and track site status.</p>
+      </a>
 
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-        <input type="password" id="password" required placeholder="••••••••"
-          class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-      </div>
-
-      <button type="submit" id="loginBtn"
-        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition duration-200">
-        Sign In
-      </button>
-    </form>
-
-    <div class="mt-6 text-center">
-      <a href="ticket.html" class="text-sm text-blue-600 hover:underline">
-        Raise a Service Ticket (QR Portal) →
+      <a href="admin.html"
+        class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-6 text-left transition group">
+        <div class="text-2xl mb-3">📊</div>
+        <h2 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Admin Portal</h2>
+        <p class="text-xs text-slate-400 mt-1">View all operator reports, pending tasks, and service summaries.</p>
       </a>
     </div>
-  </div>
+  </main>
 
-  <script type="module">
-    import { auth } from "./firebase-config.js";
-    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  <!-- Footer -->
+  <footer class="text-center py-6 text-xs text-slate-500 border-t border-slate-800">
+    © 2026 Kannadiga.tech — All rights reserved.
+  </footer>
 
-    const loginForm = document.getElementById("loginForm");
-    const errorBox = document.getElementById("errorBox");
-    const loginBtn = document.getElementById("loginBtn");
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorBox.classList.add("hidden");
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Signing in...";
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const role = document.getElementById("roleSelect").value;
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        if (role === "admin") {
-          window.location.href = "admin.html";
-        } else {
-          window.location.href = "operator.html";
-        }
-      } catch (error) {
-        errorBox.textContent = "Login failed: " + error.message;
-        errorBox.classList.remove("hidden");
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Sign In";
-      }
-    });
-  </script>
 </body>
 </html>
