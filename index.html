@@ -33,27 +33,25 @@
   <!-- Main Header / Navbar -->
   <header class="bg-white shadow-sm sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <!-- Logo & Brand -->
       <a href="index.html" class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-lg bg-[#062454] text-yellow-400 flex items-center justify-center font-extrabold text-2xl shadow-sm">
           K
         </div>
         <div class="leading-tight">
-          <h1 class="text-lg sm:text-xl font-extrabold text-[#062454]">Kannadiga Beverages &amp; Facility Services</h1>
+          <h1 class="text-base sm:text-lg font-extrabold text-[#062454]">Kannadiga Beverages &amp;<br class="hidden sm:block" /> Facility Services</h1>
           <p class="text-[11px] italic text-slate-500">Service Beyond Expectations</p>
         </div>
       </a>
 
-      <!-- Navigation Links -->
       <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#062454]">
         <a href="#" class="bg-[#facc15] px-4 py-1.5 rounded-md text-[#062454]">Home</a>
         <a href="#about" class="hover:text-blue-600 transition">About Us</a>
-        <a href="#services" class="hover:text-blue-600 transition">Our Services</a>
+        <a href="#services" class="hover:text-blue-600 transition">Our Services <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i></a>
         <a href="#values" class="hover:text-blue-600 transition">Our Values</a>
+        <a href="#contact" class="hover:text-blue-600 transition">Careers</a>
         <a href="#contact" class="hover:text-blue-600 transition">Contact Us</a>
       </nav>
 
-      <!-- Portal Button -->
       <a href="operator.html" class="bg-[#062454] hover:bg-[#0a367d] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm whitespace-nowrap">
         <i class="fa-solid fa-user text-xs"></i>
         Open Company Portal <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -61,76 +59,89 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="relative bg-gradient-to-r from-[#062454] via-[#0a326f] to-[#0d3e87] text-white overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-      <div class="space-y-5 z-10">
+  <!-- Full-Width Hero Section with Background Image & Overlay -->
+  <section class="relative bg-[#062454] text-white overflow-hidden">
+    <!-- Background Building Image -->
+    <div 
+      class="absolute inset-0 bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80');"
+    ></div>
+    <!-- Dark Blue Gradient Overlay (Left dark, Right visible) -->
+    <div class="absolute inset-0 bg-gradient-to-r from-[#062454]/95 via-[#062454]/80 to-[#062454]/30"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 py-20 lg:py-28 pb-28">
+      <div class="max-w-2xl space-y-4">
         <p class="text-xl sm:text-2xl font-light text-slate-200">Welcome to</p>
         <h2 class="text-4xl sm:text-5xl font-extrabold leading-tight">
           Kannadiga Beverages &amp;<br />
           <span class="text-[#facc15]">Facility Services</span>
         </h2>
-        <p class="text-slate-200 text-base sm:text-lg max-w-xl">
+        <p class="text-slate-200 text-base sm:text-lg max-w-xl leading-relaxed">
           Delivering Quality Beverages and Comprehensive Facility Services for a Healthier, Cleaner &amp; Better Tomorrow
         </p>
-        <div class="pt-2 flex flex-wrap gap-3">
-          <a href="#about" class="bg-[#facc15] hover:bg-yellow-400 text-[#062454] font-bold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition shadow">
+        <div class="pt-3">
+          <a href="#about" class="bg-[#facc15] hover:bg-yellow-400 text-[#062454] font-bold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition shadow-lg">
             Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
-          </a>
-          <a href="ticket.html" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition">
-            Raise a Ticket
           </a>
         </div>
       </div>
+    </div>
 
-      <!-- Right Hero Image -->
-      <div class="hidden lg:block">
-        <img 
-          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" 
-          alt="Corporate Building" 
-          class="rounded-2xl shadow-2xl border-4 border-white/10 object-cover h-80 w-full"
-        />
-      </div>
+    <!-- Carousel Arrows (Decorative) -->
+    <button class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 items-center justify-center text-white border border-white/20">
+      <i class="fa-solid fa-chevron-left text-sm"></i>
+    </button>
+    <button class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 items-center justify-center text-white border border-white/20">
+      <i class="fa-solid fa-chevron-right text-sm"></i>
+    </button>
+
+    <!-- Carousel Dots -->
+    <div class="absolute bottom-14 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+      <span class="w-2 h-2 rounded-full bg-white/40"></span>
+      <span class="w-2 h-2 rounded-full bg-white/40"></span>
+      <span class="w-2 h-2 rounded-full bg-white/40"></span>
     </div>
   </section>
 
-  <!-- Our Services Section -->
-  <section id="services" class="max-w-7xl mx-auto px-4 py-14">
-    <div class="flex items-center justify-center gap-4 mb-10">
-      <div class="h-px bg-slate-300 w-20 sm:w-40"></div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#062454]">Our Services</h2>
-      <div class="h-px bg-slate-300 w-20 sm:w-40"></div>
+  <!-- Our Services Section (Overlapping Hero Bottom) -->
+  <section id="services" class="relative z-20 max-w-7xl mx-auto px-4 -mt-10 pb-14">
+    <div class="flex items-center justify-center gap-4 mb-6 bg-white/95 backdrop-blur rounded-t-2xl pt-4 pb-2 shadow-sm max-w-xl mx-auto">
+      <div class="h-px bg-slate-300 w-16 sm:w-28"></div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#062454] whitespace-nowrap">Our Services</h2>
+      <div class="h-px bg-slate-300 w-16 sm:w-28"></div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
-        <i class="fa-solid fa-mug-hot text-4xl text-[#062454] mb-4"></i>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl p-6 text-center shadow-md border border-slate-200 hover:shadow-lg transition">
+        <i class="fa-solid fa-mug-hot text-4xl text-[#062454] mb-3"></i>
         <h3 class="font-bold text-[#062454] text-base">Beverage Solutions</h3>
-        <p class="text-xs text-slate-500 mt-1.5">Refreshing Choices, Better Living</p>
+        <p class="text-xs text-slate-500 mt-1">Refreshing Choices, Better Living</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
-        <i class="fa-solid fa-spray-can-sparkles text-4xl text-[#062454] mb-4"></i>
+      <div class="bg-white rounded-2xl p-6 text-center shadow-md border border-slate-200 hover:shadow-lg transition">
+        <i class="fa-solid fa-spray-can-sparkles text-4xl text-[#062454] mb-3"></i>
         <h3 class="font-bold text-[#062454] text-base">Facility Management</h3>
-        <p class="text-xs text-slate-500 mt-1.5">Clean &amp; Safe Spaces</p>
+        <p class="text-xs text-slate-500 mt-1">Clean &amp; Safe Spaces</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
-        <i class="fa-solid fa-headset text-4xl text-[#062454] mb-4"></i>
+      <div class="bg-white rounded-2xl p-6 text-center shadow-md border border-slate-200 hover:shadow-lg transition">
+        <i class="fa-solid fa-headset text-4xl text-[#062454] mb-3"></i>
         <h3 class="font-bold text-[#062454] text-base">Support Services</h3>
-        <p class="text-xs text-slate-500 mt-1.5">Dedicated Support Always</p>
+        <p class="text-xs text-slate-500 mt-1">Dedicated Support Always</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
-        <i class="fa-solid fa-leaf text-4xl text-green-600 mb-4"></i>
+      <div class="bg-white rounded-2xl p-6 text-center shadow-md border border-slate-200 hover:shadow-lg transition">
+        <i class="fa-solid fa-leaf text-4xl text-green-600 mb-3"></i>
         <h3 class="font-bold text-[#062454] text-base">Sustainability</h3>
-        <p class="text-xs text-slate-500 mt-1.5">Green Today, Greener Tomorrow</p>
+        <p class="text-xs text-slate-500 mt-1">Green Today, Greener Tomorrow</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 hover:shadow-md transition">
-        <i class="fa-solid fa-gear text-4xl text-[#062454] mb-4"></i>
+      <div class="bg-white rounded-2xl p-6 text-center shadow-md border border-slate-200 hover:shadow-lg transition">
+        <i class="fa-solid fa-gear text-4xl text-[#062454] mb-3"></i>
         <h3 class="font-bold text-[#062454] text-base">Other Services</h3>
-        <p class="text-xs text-slate-500 mt-1.5">Customized Solutions for Your Needs</p>
+        <p class="text-xs text-slate-500 mt-1">Customized Solutions for Your Needs</p>
       </div>
     </div>
   </section>
@@ -138,7 +149,6 @@
   <!-- About Us & Contact Us Section -->
   <section id="about" class="bg-white border-t border-slate-200 py-14 px-4">
     <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <!-- About Text -->
       <div class="lg:col-span-4 space-y-4">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#062454]">About Us</h2>
         <p class="text-sm text-slate-600 leading-relaxed">
@@ -149,28 +159,22 @@
         </a>
       </div>
 
-      <!-- Office Image -->
       <div class="lg:col-span-4">
         <img 
           src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" 
-          alt="Together We Grow Office" 
+          alt="Office Team" 
           class="rounded-2xl shadow-md object-cover h-56 w-full"
         />
       </div>
 
-      <!-- Contact Card -->
       <div id="contact" class="lg:col-span-4 bg-[#fef3c7] rounded-2xl p-6 shadow-sm border border-yellow-200 space-y-4">
         <h2 class="text-2xl font-extrabold text-[#062454]">Contact Us</h2>
         <div class="space-y-2.5 text-sm text-[#062454]">
-          <p class="flex items-center gap-2.5">
-            <i class="fa-solid fa-phone w-4"></i> +91 8431339610
-          </p>
-          <p class="flex items-center gap-2.5">
-            <i class="fa-solid fa-envelope w-4"></i> info@kannadiga-tech.in
-          </p>
+          <p class="flex items-center gap-2.5"><i class="fa-solid fa-phone w-4"></i> +91 98765 43210</p>
+          <p class="flex items-center gap-2.5"><i class="fa-solid fa-envelope w-4"></i> info@kannadiga-tech.in</p>
           <p class="flex items-start gap-2.5">
             <i class="fa-solid fa-location-dot w-4 mt-1"></i>
-            <span>Electronic city, <br />Bengaluru, Karnataka – 560001</span>
+            <span>No. 123, Business Park,<br />Bengaluru, Karnataka – 560001</span>
           </p>
         </div>
         <a href="ticket.html" class="inline-flex items-center gap-2 bg-[#062454] hover:bg-[#0a367d] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
