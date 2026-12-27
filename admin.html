@@ -40,6 +40,9 @@
         <button onclick="switchTab('machines')" id="nav-machines" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-semibold text-left transition">
           <i class="fa-solid fa-gauge-high w-5"></i> Machines (FLTR/IND)
         </button>
+        <button onclick="switchTab('consumables')" id="nav-consumables" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-semibold text-left transition">
+          <i class="fa-solid fa-mug-hot w-5"></i> Consumables
+        </button>
         <button onclick="switchTab('dc')" id="nav-dc" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-semibold text-left transition">
           <i class="fa-solid fa-file-invoice w-5"></i> DC Receipts
         </button>
@@ -80,7 +83,7 @@
         </button>
         <div class="min-w-0">
           <h2 id="pageTitle" class="text-base sm:text-xl font-extrabold text-[#062454] truncate">Employee Onboarding &amp; Medical Report</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Manage employees, machines, DC receipts, stocks, OTP resets, portal logins &amp; approvals</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Manage employees, machines, consumables, DC receipts, stocks, OTP resets, portal logins &amp; approvals</p>
         </div>
       </div>
       <div class="flex items-center gap-2.5 shrink-0 ml-2">
@@ -124,7 +127,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Company / Site</label>
-              <select id="empCompany" required class="w-full px-3 py-2 border rounded-xl bg-white">
+              <select id="empCompany" required class="site-dropdown w-full px-3 py-2 border rounded-xl bg-white">
                 <option value="">-- Select Site (from Machines List) --</option>
               </select>
             </div>
@@ -246,7 +249,60 @@
         </div>
       </section>
 
-      <!-- SECTION 3: DC RECEIPTS -->
+      <!-- SECTION 3: CONSUMABLES MASTER (WITH SHOW TO EMPLOYEES TOGGLE) -->
+      <section id="sec-consumables" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h3 id="consFormTitle" class="text-sm font-extrabold text-[#062454]">Add Consumable Item</h3>
+            <button type="button" onclick="resetConsForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
+          </div>
+          <form id="consForm" class="space-y-3 text-sm">
+            <input type="hidden" id="consEditId" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Name</label>
+              <input id="consName" required placeholder="e.g., Coffee Powder" class="w-full px-3 py-2 border rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+              <select id="consUnit" class="w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="Kg">Kg</option>
+                <option value="Grams">Grams</option>
+                <option value="Litre">Litre</option>
+                <option value="Packets">Packets</option>
+                <option value="Cups">Cups</option>
+                <option value="Nos">Nos</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2.5 bg-slate-50 border rounded-xl p-3 cursor-pointer">
+              <input id="consVisible" type="checkbox" checked class="w-4 h-4 accent-[#062454]" />
+              <span class="text-xs font-bold text-[#062454]">Show to Employees in App</span>
+            </label>
+            <button type="submit" id="saveConsBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl">Save Consumable</button>
+          </form>
+        </div>
+
+        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-[#062454]">Consumables List &amp; Employee Visibility</h3>
+            <button onclick="loadConsumables()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[540px] text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
+                <tr>
+                  <th class="px-4 py-3">Consumable Name</th>
+                  <th class="px-4 py-3">Unit</th>
+                  <th class="px-4 py-3">Show to Employees</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="consTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: DC RECEIPTS -->
       <section id="sec-dc" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
@@ -255,16 +311,26 @@
           </div>
           <form id="dcForm" class="space-y-3 text-sm">
             <input type="hidden" id="dcEditId" />
-            <input id="dcCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client / Site</label>
+              <select id="dcCompany" required class="site-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Site --</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <input id="dcNumber" required placeholder="DC Number" class="w-full px-3 py-2 border rounded-xl" />
               <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl text-xs" />
             </div>
-            <input id="dcItem" required placeholder="Consumable Item" class="w-full px-3 py-2 border rounded-xl" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item</label>
+              <select id="dcItem" required class="cons-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Consumable --</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <input id="dcQty" type="number" step="0.01" required placeholder="Quantity" class="w-full px-3 py-2 border rounded-xl" />
               <select id="dcUnit" class="w-full px-3 py-2 border rounded-xl bg-white">
-                <option value="Kg">Kg</option><option value="Litre">Litre</option><option value="Packets">Packets</option><option value="Cups">Cups</option>
+                <option value="Kg">Kg</option><option value="Grams">Grams</option><option value="Litre">Litre</option><option value="Packets">Packets</option><option value="Cups">Cups</option><option value="Nos">Nos</option>
               </select>
             </div>
             <button type="submit" id="saveDcBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl">Save DC Receipt</button>
@@ -294,7 +360,7 @@
         </div>
       </section>
 
-      <!-- SECTION 4: STOCK & READINGS -->
+      <!-- SECTION 5: STOCK & READINGS -->
       <section id="sec-stock" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
@@ -303,8 +369,18 @@
           </div>
           <form id="stockForm" class="space-y-3 text-sm">
             <input type="hidden" id="stockEditId" />
-            <input id="stCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl" />
-            <input id="stItem" required placeholder="Consumable Item" class="w-full px-3 py-2 border rounded-xl" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client / Site</label>
+              <select id="stCompany" required class="site-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Site --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item</label>
+              <select id="stItem" required class="cons-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Consumable --</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <input id="stOpening" type="number" step="0.01" required placeholder="Opening Stock" class="w-full px-3 py-2 border rounded-xl" />
               <input id="stReceived" type="number" step="0.01" required placeholder="Received Stock" class="w-full px-3 py-2 border rounded-xl" />
@@ -338,7 +414,7 @@
         </div>
       </section>
 
-      <!-- SECTION 5: ATTENDANCE & APPROVALS -->
+      <!-- SECTION 6: ATTENDANCE & APPROVALS -->
       <section id="sec-records" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
@@ -359,7 +435,12 @@
             <select id="logMachSelect" class="w-full px-3 py-2 border rounded-xl bg-white">
               <option value="">-- Select Machine (optional) --</option>
             </select>
-            <input id="logCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client / Site</label>
+              <select id="logCompany" required class="site-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Site --</option>
+              </select>
+            </div>
             <textarea id="logSummary" rows="2" required placeholder="Summary / Reading Details" class="w-full px-3 py-2 border rounded-xl"></textarea>
             <button type="submit" id="saveLogBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl">Save Entry</button>
           </form>
@@ -388,7 +469,7 @@
         </div>
       </section>
 
-      <!-- SECTION 6: OTP REQUESTS -->
+      <!-- SECTION 7: OTP REQUESTS -->
       <section id="sec-otp" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
           <h3 class="text-sm font-extrabold text-[#062454]">Password Reset OTP Requests</h3>
@@ -410,7 +491,7 @@
         </div>
       </section>
 
-      <!-- SECTION 7: COMPANY PORTAL LOGINS -->
+      <!-- SECTION 8: COMPANY PORTAL LOGINS -->
       <section id="sec-portalusers" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
@@ -423,8 +504,10 @@
               <input id="puUsername" required placeholder="e.g., bosch or admin" class="w-full px-3 py-2 border rounded-xl" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
-              <input id="puCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE" class="w-full px-3 py-2 border rounded-xl" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client / Site</label>
+              <select id="puCompany" required class="site-dropdown w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Site --</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
@@ -465,11 +548,12 @@
     import { db } from "./firebase-config.js";
     import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const empCache = {}, machCache = {}, dcCache = {}, stockCache = {}, logCache = {};
+    const empCache = {}, machCache = {}, consCache = {}, dcCache = {}, stockCache = {}, logCache = {};
 
     const titles = {
       onboard: "Employee Onboarding & Medical Report",
       machines: "Machines Management (FLTR / INDP)",
+      consumables: "Consumables Master & Visibility",
       dc: "DC Receipts Management",
       stock: "Stock & Readings",
       records: "Attendance & Approvals",
@@ -503,7 +587,7 @@
     }
 
     window.switchTab = async function(name) {
-      ["onboard", "machines", "dc", "stock", "records", "otp", "portalusers"].forEach(t => {
+      ["onboard", "machines", "consumables", "dc", "stock", "records", "otp", "portalusers"].forEach(t => {
         document.getElementById("sec-" + t).classList.toggle("hidden", t !== name);
         const btn = document.getElementById("nav-" + t);
         btn.className = t === name
@@ -512,8 +596,11 @@
       });
       document.getElementById("pageTitle").textContent = titles[name];
       closeAdminMenu();
-      if (name === "onboard") { await loadEmployees(); await setNextEmpId(); await loadSiteDropdown(); }
+      await loadAllSiteDropdowns();
+      await loadAllConsumableDropdowns();
+      if (name === "onboard") { await loadEmployees(); await setNextEmpId(); }
       if (name === "machines") await loadMachines();
+      if (name === "consumables") await loadConsumables();
       if (name === "dc") await loadDCs();
       if (name === "stock") await loadStocks();
       if (name === "records") { await populateDropdowns(); await loadLogs(); }
@@ -521,38 +608,48 @@
       if (name === "portalusers") await loadPortalUsers();
     };
 
-    // Auto-calculate Next Employee ID & Username (KBFS0001 -> KBFS0002 -> ...)
-    async function setNextEmpId() {
-      const snap = await getDocs(collection(db, "employees"));
-      let maxNum = 0;
-      snap.forEach(d => {
-        const id = (d.data().empId || d.id || "").toUpperCase();
-        const match = id.match(/KBFS(\d+)/);
-        if (match) {
-          const num = parseInt(match[1], 10);
-          if (num > maxNum) maxNum = num;
-        }
-      });
-      const nextNum = String(maxNum + 1).padStart(4, "0");
-      document.getElementById("empId").value = `KBFS${nextNum}`;
-      document.getElementById("empUsername").value = `kbfs${nextNum}`;
-    }
-
-    // Load Unique Company / Site Names from Machines Collection into Onboarding Dropdown
-    async function loadSiteDropdown() {
-      const sel = document.getElementById("empCompany");
-      const currentVal = sel.value;
+    // Populate ALL Client/Site Dropdowns across Admin Portal
+    async function loadAllSiteDropdowns() {
       const snap = await getDocs(collection(db, "machines"));
       const sites = new Set();
       snap.forEach(d => {
         const comp = (d.data().company || "").trim().toUpperCase();
         if (comp) sites.add(comp);
       });
-      sel.innerHTML = `<option value="">-- Select Site (from Machines List) --</option>`;
-      Array.from(sites).sort().forEach(site => {
-        sel.innerHTML += `<option value="${site}">${site}</option>`;
+      const sorted = Array.from(sites).sort();
+      document.querySelectorAll(".site-dropdown").forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">-- Select Client / Site --</option>`;
+        sorted.forEach(site => { sel.innerHTML += `<option value="${site}">${site}</option>`; });
+        if (prev) sel.value = prev;
       });
-      if (currentVal) sel.value = currentVal;
+    }
+
+    // Populate ALL Consumable Name Dropdowns across Admin Portal
+    async function loadAllConsumableDropdowns() {
+      const snap = await getDocs(collection(db, "consumables"));
+      const items = [];
+      snap.forEach(d => { if (d.data().name) items.push(d.data().name); });
+      items.sort();
+      document.querySelectorAll(".cons-dropdown").forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">-- Select Consumable --</option>`;
+        items.forEach(name => { sel.innerHTML += `<option value="${name}">${name}</option>`; });
+        if (prev) sel.value = prev;
+      });
+    }
+
+    async function setNextEmpId() {
+      const snap = await getDocs(collection(db, "employees"));
+      let maxNum = 0;
+      snap.forEach(d => {
+        const id = (d.data().empId || d.id || "").toUpperCase();
+        const match = id.match(/KBFS(\d+)/);
+        if (match) { const num = parseInt(match[1], 10); if (num > maxNum) maxNum = num; }
+      });
+      const nextNum = String(maxNum + 1).padStart(4, "0");
+      document.getElementById("empId").value = `KBFS${nextNum}`;
+      document.getElementById("empUsername").value = `kbfs${nextNum}`;
     }
 
     async function populateDropdowns() {
@@ -564,7 +661,6 @@
       mSnap.forEach(d => { const m = d.data(); machSel.innerHTML += `<option value="${m.machineNumber} (${m.machineType})">${m.machineNumber} — ${m.machineType} (${m.company})</option>`; });
     }
 
-    // Password Generator
     window.generateStrongPassword = function() {
       const u = "ABCDEFGHJKLMNPQRSTUVWXYZ", l = "abcdefghijkmnopqrstuvwxyz", n = "0123456789", s = "@#$%&", a = u + l + n + s;
       let p = [u[Math.floor(Math.random()*u.length)], u[Math.floor(Math.random()*u.length)], l[Math.floor(Math.random()*l.length)], n[Math.floor(Math.random()*n.length)], s[Math.floor(Math.random()*s.length)]];
@@ -581,9 +677,7 @@
       document.getElementById("onboardForm").reset();
       document.getElementById("empFormTitle").textContent = "Onboard New Employee";
       document.getElementById("saveEmpBtn").textContent = "Save Employee";
-      generateStrongPassword();
-      setNextEmpId();
-      loadSiteDropdown();
+      generateStrongPassword(); setNextEmpId(); loadAllSiteDropdowns();
     };
     document.getElementById("onboardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -598,20 +692,15 @@
         medExpiryDate: document.getElementById("medExpiryDate").value,
         status: empCache[u]?.status || "Approved", updatedAt: serverTimestamp()
       }, { merge: true });
-      showStatus("Employee saved: " + u);
-      await loadEmployees();
-      resetEmpForm();
+      showStatus("Employee saved: " + u); await loadEmployees(); resetEmpForm();
     });
     window.editEmp = async (u) => {
       const e = empCache[u]; if (!e) return;
-      await loadSiteDropdown();
-      document.getElementById("empName").value = e.fullName || "";
-      document.getElementById("empId").value = e.empId || "";
-      document.getElementById("empUsername").value = e.username;
-      document.getElementById("empCompany").value = e.company || "";
+      await loadAllSiteDropdowns();
+      document.getElementById("empName").value = e.fullName || ""; document.getElementById("empId").value = e.empId || "";
+      document.getElementById("empUsername").value = e.username; document.getElementById("empCompany").value = e.company || "";
       document.getElementById("entryMode").value = e.entryMode || "consumption";
-      document.getElementById("medTestDate").value = e.medTestDate || "";
-      document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
+      document.getElementById("medTestDate").value = e.medTestDate || ""; document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
       document.getElementById("empPassword").value = e.password || "";
       document.getElementById("empFormTitle").textContent = "Edit: " + e.username;
       document.getElementById("saveEmpBtn").textContent = "Update Employee";
@@ -625,20 +714,7 @@
       body.innerHTML = "";
       snap.forEach(d => {
         const e = d.data(); empCache[d.id] = e;
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3"><p class="font-bold text-[#062454]">${e.fullName}</p><p class="text-[11px] text-slate-500">${e.empId}</p></td>
-            <td class="px-4 py-3 font-medium">${e.company}</td>
-            <td class="px-4 py-3 font-mono text-[11px]"><div>U: <b>${e.username}</b></div><div>P: <b class="text-green-700">${e.password}</b></div></td>
-            <td class="px-4 py-3"><div>${e.entryMode === "closing" ? "Closing Stock" : "Daily Consumption"}</div><div class="text-[11px] text-slate-500">Exp: ${e.medExpiryDate || "Not Set"}</div></td>
-            <td class="px-4 py-3">${statusBadge(e.status || "Approved")}</td>
-            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="approveEmp('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button>
-              <button onclick="approveEmp('${d.id}','Rejected')" class="bg-amber-500 text-white px-2 py-1 rounded-lg font-bold">Block</button>
-              <button onclick="editEmp('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-bold">Edit</button>
-              <button onclick="deleteEmp('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3"><p class="font-bold text-[#062454]">${e.fullName}</p><p class="text-[11px] text-slate-500">${e.empId}</p></td><td class="px-4 py-3 font-medium">${e.company}</td><td class="px-4 py-3 font-mono text-[11px]"><div>U: <b>${e.username}</b></div><div>P: <b class="text-green-700">${e.password}</b></div></td><td class="px-4 py-3"><div>${e.entryMode === "closing" ? "Closing Stock" : "Daily Consumption"}</div><div class="text-[11px] text-slate-500">Exp: ${e.medExpiryDate || "Not Set"}</div></td><td class="px-4 py-3">${statusBadge(e.status || "Approved")}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button onclick="approveEmp('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button><button onclick="approveEmp('${d.id}','Rejected')" class="bg-amber-500 text-white px-2 py-1 rounded-lg font-bold">Block</button><button onclick="editEmp('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteEmp('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
       });
     };
 
@@ -653,52 +729,28 @@
         location: document.getElementById("machLocation").value.trim(),
         readings: machCache[key]?.readings || {}, updatedAt: serverTimestamp()
       }, { merge: true });
-      showStatus("Machine saved: " + num); resetMachForm(); await loadMachines(); await loadSiteDropdown();
+      showStatus("Machine saved: " + num); resetMachForm(); await loadMachines(); await loadAllSiteDropdowns();
     });
     window.downloadMachineTemplate = () => {
-      const rows = [
-        { MachineNumber: "M-01", MachineType: "FLTR", Company: "BOSCH GLOBAL SOFTWARE", Location: "Floor 1" },
-        { MachineNumber: "M-02", MachineType: "INDP", Company: "BOSCH GLOBAL SOFTWARE", Location: "Floor 2" }
-      ];
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Machines");
-      XLSX.writeFile(wb, "KBFS_Machines_Template.xlsx");
+      const ws = XLSX.utils.json_to_sheet([{ MachineNumber: "M-01", MachineType: "FLTR", Company: "BOSCH GLOBAL SOFTWARE", Location: "Floor 1" }]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Machines"); XLSX.writeFile(wb, "KBFS_Machines_Template.xlsx");
     };
     window.uploadMachinesExcel = async (e) => {
       const file = e.target.files[0]; if (!file) return;
-      const data = await file.arrayBuffer();
-      const wb = XLSX.read(data);
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const wb = XLSX.read(await file.arrayBuffer()), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
       let count = 0;
       for (const r of rows) {
         const num = String(r.MachineNumber || "").trim().toUpperCase();
         const type = String(r.MachineType || "FLTR").trim().toUpperCase().startsWith("IND") ? "INDP" : "FLTR";
         const company = String(r.Company || "").trim().toUpperCase();
         if (!num || !company) continue;
-        const key = num.replace(/[^A-Z0-9]/g, "_");
-        await setDoc(doc(db, "machines", key), {
-          machineNumber: num, machineType: type, company,
-          location: String(r.Location || "").trim(),
-          readings: {}, updatedAt: serverTimestamp()
-        }, { merge: true });
+        await setDoc(doc(db, "machines", num.replace(/[^A-Z0-9]/g, "_")), { machineNumber: num, machineType: type, company, location: String(r.Location || "").trim(), readings: {}, updatedAt: serverTimestamp() }, { merge: true });
         count++;
       }
-      e.target.value = "";
-      showStatus(`${count} machines uploaded successfully!`);
-      await loadMachines();
-      await loadSiteDropdown();
+      e.target.value = ""; showStatus(`${count} machines uploaded!`); await loadMachines(); await loadAllSiteDropdowns();
     };
-    window.editMach = (k) => {
-      const m = machCache[k]; if (!m) return;
-      document.getElementById("machNumber").value = m.machineNumber; document.getElementById("machNumber").readOnly = true;
-      document.getElementById("machType").value = m.machineType; document.getElementById("machCompany").value = m.company;
-      document.getElementById("machLocation").value = m.location || "";
-      document.getElementById("machFormTitle").textContent = "Edit: " + m.machineNumber;
-      document.getElementById("saveMachBtn").textContent = "Update Machine";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    window.deleteMach = async (k) => { if (!confirm("Delete machine?")) return; await deleteDoc(doc(db, "machines", k)); showStatus("Machine deleted!"); await loadMachines(); await loadSiteDropdown(); };
+    window.editMach = (k) => { const m = machCache[k]; if (!m) return; document.getElementById("machNumber").value = m.machineNumber; document.getElementById("machNumber").readOnly = true; document.getElementById("machType").value = m.machineType; document.getElementById("machCompany").value = m.company; document.getElementById("machLocation").value = m.location || ""; document.getElementById("saveMachBtn").textContent = "Update Machine"; window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.deleteMach = async (k) => { if (!confirm("Delete machine?")) return; await deleteDoc(doc(db, "machines", k)); showStatus("Deleted!"); await loadMachines(); await loadAllSiteDropdowns(); };
     window.loadMachines = async () => {
       const body = document.getElementById("machTableBody"), snap = await getDocs(collection(db, "machines"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">No machines added yet.</td></tr>`; return; }
@@ -706,202 +758,186 @@
       snap.forEach(d => {
         const m = d.data(); machCache[d.id] = m;
         const badge = m.machineType === "FLTR" ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">FLTR (8 Bev)</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">INDP (6 Bev)</span>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${m.machineNumber}</td><td class="px-4 py-3">${badge}</td><td class="px-4 py-3">${m.company}</td><td class="px-4 py-3 text-slate-500">${m.location || "-"}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button onclick="editMach('${d.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteMach('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
+      });
+    };
+
+    // 3. CONSUMABLES MASTER
+    window.resetConsForm = () => {
+      document.getElementById("consForm").reset();
+      document.getElementById("consEditId").value = "";
+      document.getElementById("consVisible").checked = true;
+      document.getElementById("consFormTitle").textContent = "Add Consumable Item";
+      document.getElementById("saveConsBtn").textContent = "Save Consumable";
+    };
+    document.getElementById("consForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("consName").value.trim();
+      const key = document.getElementById("consEditId").value || name.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+      await setDoc(doc(db, "consumables", key), {
+        name,
+        unit: document.getElementById("consUnit").value,
+        visibleToEmployees: document.getElementById("consVisible").checked,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      showStatus("Consumable saved: " + name);
+      resetConsForm();
+      await loadConsumables();
+      await loadAllConsumableDropdowns();
+    });
+    window.toggleConsVisibility = async (id, currentVal) => {
+      await updateDoc(doc(db, "consumables", id), { visibleToEmployees: !currentVal, updatedAt: serverTimestamp() });
+      showStatus(!currentVal ? "Now visible to employees!" : "Hidden from employees!");
+      loadConsumables();
+    };
+    window.editCons = (id) => {
+      const c = consCache[id]; if (!c) return;
+      document.getElementById("consEditId").value = id;
+      document.getElementById("consName").value = c.name;
+      document.getElementById("consUnit").value = c.unit || "Kg";
+      document.getElementById("consVisible").checked = c.visibleToEmployees !== false;
+      document.getElementById("consFormTitle").textContent = "Edit: " + c.name;
+      document.getElementById("saveConsBtn").textContent = "Update Consumable";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.deleteCons = async (id) => {
+      if (!confirm("Delete consumable?")) return;
+      await deleteDoc(doc(db, "consumables", id));
+      showStatus("Consumable deleted!");
+      await loadConsumables();
+      await loadAllConsumableDropdowns();
+    };
+    window.loadConsumables = async () => {
+      const body = document.getElementById("consTableBody"), snap = await getDocs(collection(db, "consumables"));
+      if (snap.empty) { body.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-slate-400">No consumables added yet. Add items on the left.</td></tr>`; return; }
+      body.innerHTML = "";
+      snap.forEach(d => {
+        const c = d.data(); consCache[d.id] = c;
+        const isVis = c.visibleToEmployees !== false;
+        const visBtn = isVis
+          ? `<button onclick="toggleConsVisibility('${d.id}', true)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-green-100 text-green-700 hover:bg-green-200"><i class="fa-solid fa-eye mr-1"></i> Visible</button>`
+          : `<button onclick="toggleConsVisibility('${d.id}', false)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600 hover:bg-slate-300"><i class="fa-solid fa-eye-slash mr-1"></i> Hidden</button>`;
         body.innerHTML += `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${m.machineNumber}</td>
-            <td class="px-4 py-3">${badge}</td>
-            <td class="px-4 py-3">${m.company}</td>
-            <td class="px-4 py-3 text-slate-500">${m.location || "-"}</td>
+            <td class="px-4 py-3 font-bold text-[#062454]">${c.name}</td>
+            <td class="px-4 py-3">${c.unit || "Kg"}</td>
+            <td class="px-4 py-3">${visBtn}</td>
             <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="editMach('${d.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button>
-              <button onclick="deleteMach('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button>
+              <button onclick="editCons('${d.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button>
+              <button onclick="deleteCons('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button>
             </td>
           </tr>`;
       });
     };
 
-    // 3. DC RECEIPTS
-    window.resetDCForm = () => { document.getElementById("dcForm").reset(); document.getElementById("dcEditId").value = ""; document.getElementById("dcDate").valueAsDate = new Date(); document.getElementById("dcFormTitle").textContent = "Add DC Receipt"; document.getElementById("saveDcBtn").textContent = "Save DC Receipt"; };
+    // 4. DC RECEIPTS
+    window.resetDCForm = () => { document.getElementById("dcForm").reset(); document.getElementById("dcEditId").value = ""; document.getElementById("dcDate").valueAsDate = new Date(); document.getElementById("saveDcBtn").textContent = "Save DC Receipt"; };
     document.getElementById("dcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("dcEditId").value;
-      const p = { company: document.getElementById("dcCompany").value.trim().toUpperCase(), dcNumber: document.getElementById("dcNumber").value.trim(), receivedDate: document.getElementById("dcDate").value, item: document.getElementById("dcItem").value.trim(), qty: parseFloat(document.getElementById("dcQty").value), unit: document.getElementById("dcUnit").value, updatedAt: serverTimestamp() };
+      const p = { company: document.getElementById("dcCompany").value.trim().toUpperCase(), dcNumber: document.getElementById("dcNumber").value.trim(), receivedDate: document.getElementById("dcDate").value, item: document.getElementById("dcItem").value, qty: parseFloat(document.getElementById("dcQty").value), unit: document.getElementById("dcUnit").value, updatedAt: serverTimestamp() };
       if (id) await updateDoc(doc(db, "dcReceipts", id), p); else { p.status = "Approved"; p.createdAt = serverTimestamp(); await addDoc(collection(db, "dcReceipts"), p); }
       showStatus("DC Receipt saved!"); resetDCForm(); loadDCs();
     });
-    window.editDC = (id) => { const x = dcCache[id]; if (!x) return; document.getElementById("dcEditId").value = id; document.getElementById("dcCompany").value = x.company; document.getElementById("dcNumber").value = x.dcNumber; document.getElementById("dcDate").value = x.receivedDate; document.getElementById("dcItem").value = x.item; document.getElementById("dcQty").value = x.qty; document.getElementById("dcUnit").value = x.unit; document.getElementById("saveDcBtn").textContent = "Update DC"; window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.editDC = async (id) => { const x = dcCache[id]; if (!x) return; await loadAllSiteDropdowns(); await loadAllConsumableDropdowns(); document.getElementById("dcEditId").value = id; document.getElementById("dcCompany").value = x.company; document.getElementById("dcNumber").value = x.dcNumber; document.getElementById("dcDate").value = x.receivedDate; document.getElementById("dcItem").value = x.item; document.getElementById("dcQty").value = x.qty; document.getElementById("dcUnit").value = x.unit; document.getElementById("saveDcBtn").textContent = "Update DC"; window.scrollTo({ top: 0, behavior: "smooth" }); };
     window.approveDC = async (id, status) => { await updateDoc(doc(db, "dcReceipts", id), { status }); showStatus("DC " + status); loadDCs(); };
-    window.deleteDC = async (id) => { if (!confirm("Delete DC?")) return; await deleteDoc(doc(db, "dcReceipts", id)); showStatus("DC deleted!"); loadDCs(); };
+    window.deleteDC = async (id) => { if (!confirm("Delete DC?")) return; await deleteDoc(doc(db, "dcReceipts", id)); showStatus("Deleted!"); loadDCs(); };
     window.loadDCs = async () => {
       const body = document.getElementById("dcTableBody"), snap = await getDocs(collection(db, "dcReceipts"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">No DC receipts yet.</td></tr>`; return; }
       body.innerHTML = "";
       snap.forEach(d => {
         const x = d.data(); dcCache[d.id] = x;
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${x.dcNumber}</td>
-            <td class="px-4 py-3">${x.company}</td>
-            <td class="px-4 py-3 font-semibold">${x.item} (${x.qty} ${x.unit})</td>
-            <td class="px-4 py-3 text-slate-500">${x.receivedDate}</td>
-            <td class="px-4 py-3">${statusBadge(x.status || "Pending")}</td>
-            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="approveDC('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button>
-              <button onclick="editDC('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-bold">Edit</button>
-              <button onclick="deleteDC('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${x.dcNumber}</td><td class="px-4 py-3">${x.company}</td><td class="px-4 py-3 font-semibold">${x.item} (${x.qty} ${x.unit})</td><td class="px-4 py-3 text-slate-500">${x.receivedDate}</td><td class="px-4 py-3">${statusBadge(x.status || "Pending")}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button onclick="approveDC('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button><button onclick="editDC('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteDC('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
       });
     };
 
-    // 4. STOCKS
+    // 5. STOCKS
     window.resetStockForm = () => { document.getElementById("stockForm").reset(); document.getElementById("stockEditId").value = ""; document.getElementById("stMonth").value = new Date().toISOString().slice(0, 7); document.getElementById("saveStockBtn").textContent = "Save Stock"; };
     document.getElementById("stockForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const company = document.getElementById("stCompany").value.trim().toUpperCase(), item = document.getElementById("stItem").value.trim();
+      const company = document.getElementById("stCompany").value.trim().toUpperCase(), item = document.getElementById("stItem").value;
       const key = document.getElementById("stockEditId").value || (company + "_" + item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
       const op = parseFloat(document.getElementById("stOpening").value) || 0, rec = parseFloat(document.getElementById("stReceived").value) || 0;
       await setDoc(doc(db, "stocks", key), { company, item, openingStock: op, receivedStock: rec, closingStock: op + rec, month: document.getElementById("stMonth").value, updatedAt: serverTimestamp() }, { merge: true });
       showStatus("Stock saved!"); resetStockForm(); loadStocks();
     });
-    window.editStock = (id) => { const s = stockCache[id]; if (!s) return; document.getElementById("stockEditId").value = id; document.getElementById("stCompany").value = s.company; document.getElementById("stItem").value = s.item; document.getElementById("stOpening").value = s.openingStock; document.getElementById("stReceived").value = s.receivedStock; document.getElementById("stMonth").value = s.month; document.getElementById("saveStockBtn").textContent = "Update Stock"; window.scrollTo({ top: 0, behavior: "smooth" }); };
-    window.deleteStock = async (id) => { if (!confirm("Delete stock?")) return; await deleteDoc(doc(db, "stocks", id)); showStatus("Stock deleted!"); loadStocks(); };
+    window.editStock = async (id) => { const s = stockCache[id]; if (!s) return; await loadAllSiteDropdowns(); await loadAllConsumableDropdowns(); document.getElementById("stockEditId").value = id; document.getElementById("stCompany").value = s.company; document.getElementById("stItem").value = s.item; document.getElementById("stOpening").value = s.openingStock; document.getElementById("stReceived").value = s.receivedStock; document.getElementById("stMonth").value = s.month; document.getElementById("saveStockBtn").textContent = "Update Stock"; window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.deleteStock = async (id) => { if (!confirm("Delete stock?")) return; await deleteDoc(doc(db, "stocks", id)); showStatus("Deleted!"); loadStocks(); };
     window.loadStocks = async () => {
       const body = document.getElementById("stockTableBody"), snap = await getDocs(collection(db, "stocks"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">No stocks yet.</td></tr>`; return; }
       body.innerHTML = "";
       snap.forEach(d => {
         const s = d.data(); stockCache[d.id] = s;
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${s.item}</td>
-            <td class="px-4 py-3">${s.company}</td>
-            <td class="px-4 py-3 font-semibold">${s.openingStock}</td>
-            <td class="px-4 py-3 font-semibold">${s.receivedStock}</td>
-            <td class="px-4 py-3 font-bold text-green-700">${s.closingStock}</td>
-            <td class="px-4 py-3 text-slate-500">${s.month}</td>
-            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="editStock('${d.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button>
-              <button onclick="deleteStock('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${s.item}</td><td class="px-4 py-3">${s.company}</td><td class="px-4 py-3 font-semibold">${s.openingStock}</td><td class="px-4 py-3 font-semibold">${s.receivedStock}</td><td class="px-4 py-3 font-bold text-green-700">${s.closingStock}</td><td class="px-4 py-3 text-slate-500">${s.month}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button onclick="editStock('${d.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteStock('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
       });
     };
 
-    // 5. LOGS & APPROVALS
+    // 6. LOGS & APPROVALS
     window.resetLogForm = () => { document.getElementById("logForm").reset(); document.getElementById("logEditId").value = ""; document.getElementById("saveLogBtn").textContent = "Save Entry"; };
     document.getElementById("logForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("logEditId").value;
-      const p = {
-        type: document.getElementById("logType").value,
-        empName: document.getElementById("logEmpSelect").value,
-        machine: document.getElementById("logMachSelect").value,
-        company: document.getElementById("logCompany").value.trim().toUpperCase(),
-        summary: document.getElementById("logSummary").value.trim(),
-        updatedAt: serverTimestamp()
-      };
+      const p = { type: document.getElementById("logType").value, empName: document.getElementById("logEmpSelect").value, machine: document.getElementById("logMachSelect").value, company: document.getElementById("logCompany").value.trim().toUpperCase(), summary: document.getElementById("logSummary").value.trim(), updatedAt: serverTimestamp() };
       if (id) await updateDoc(doc(db, "operatorLogs", id), p); else { p.status = "Approved"; p.dateStr = new Date().toLocaleString(); p.createdAt = serverTimestamp(); await addDoc(collection(db, "operatorLogs"), p); }
       showStatus("Log saved!"); resetLogForm(); loadLogs();
     });
     window.approveLog = async (id, status) => { await updateDoc(doc(db, "operatorLogs", id), { status }); showStatus("Log " + status); loadLogs(); };
-    window.deleteLog = async (id) => { if (!confirm("Delete log?")) return; await deleteDoc(doc(db, "operatorLogs", id)); showStatus("Log deleted!"); loadLogs(); };
+    window.deleteLog = async (id) => { if (!confirm("Delete log?")) return; await deleteDoc(doc(db, "operatorLogs", id)); showStatus("Deleted!"); loadLogs(); };
     window.loadLogs = async () => {
       const body = document.getElementById("logsTableBody"), snap = await getDocs(collection(db, "operatorLogs"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">No logs yet.</td></tr>`; return; }
       body.innerHTML = "";
       snap.forEach(d => {
         const l = d.data(); logCache[d.id] = l;
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${l.type}</td>
-            <td class="px-4 py-3"><div><b>${l.empName || l.username}</b></div><div class="text-[11px] text-slate-500">${l.machine || "-"}</div></td>
-            <td class="px-4 py-3"><div>${l.company || ""}</div><div class="text-[11px] text-slate-600">${l.summary || ""}</div></td>
-            <td class="px-4 py-3 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || ""}</td>
-            <td class="px-4 py-3">${statusBadge(l.status || "Pending")}</td>
-            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="approveLog('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button>
-              <button onclick="approveLog('${d.id}','Rejected')" class="bg-amber-500 text-white px-2 py-1 rounded-lg font-bold">Reject</button>
-              <button onclick="deleteLog('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${l.type}</td><td class="px-4 py-3"><div><b>${l.empName || l.username}</b></div><div class="text-[11px] text-slate-500">${l.machine || "-"}</div></td><td class="px-4 py-3"><div>${l.company || ""}</div><div class="text-[11px] text-slate-600">${l.summary || ""}</div></td><td class="px-4 py-3 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || ""}</td><td class="px-4 py-3">${statusBadge(l.status || "Pending")}</td><td class="px-4 py-3 text-right space-x-1 whitespace-nowrap"><button onclick="approveLog('${d.id}','Approved')" class="bg-green-600 text-white px-2 py-1 rounded-lg font-bold">Approve</button><button onclick="approveLog('${d.id}','Rejected')" class="bg-amber-500 text-white px-2 py-1 rounded-lg font-bold">Reject</button><button onclick="deleteLog('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
       });
     };
 
-    // 6. OTP REQUESTS
+    // 7. OTP REQUESTS
     window.loadOTPs = async () => {
-      const body = document.getElementById("otpTableBody");
-      const snap = await getDocs(collection(db, "passwordResets"));
+      const body = document.getElementById("otpTableBody"), snap = await getDocs(collection(db, "passwordResets"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">No OTP requests yet.</td></tr>`; return; }
       body.innerHTML = "";
       snap.forEach(d => {
         const o = d.data();
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${o.username}</td>
-            <td class="px-4 py-3 font-mono text-base font-black text-green-700 tracking-widest">${o.otp}</td>
-            <td class="px-4 py-3 text-slate-500">${o.requestedAt || "-"}</td>
-            <td class="px-4 py-3">${statusBadge(o.status || "Pending")}</td>
-            <td class="px-4 py-3 text-right">
-              <button onclick="deleteOTP('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Clear</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${o.username}</td><td class="px-4 py-3 font-mono text-base font-black text-green-700 tracking-widest">${o.otp}</td><td class="px-4 py-3 text-slate-500">${o.requestedAt || "-"}</td><td class="px-4 py-3">${statusBadge(o.status || "Pending")}</td><td class="px-4 py-3 text-right"><button onclick="deleteOTP('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Clear</button></td></tr>`;
       });
     };
     window.deleteOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); showStatus("OTP cleared!"); loadOTPs(); };
 
-    // 7. COMPANY PORTAL LOGINS
+    // 8. COMPANY PORTAL LOGINS
     window.genPortalPwd = () => {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$";
-      let p = "";
-      for (let i = 0; i < 10; i++) p += chars[Math.floor(Math.random() * chars.length)];
+      let p = ""; for (let i = 0; i < 10; i++) p += chars[Math.floor(Math.random() * chars.length)];
       document.getElementById("puPassword").value = p;
     };
-    window.resetPortalUserForm = () => {
-      document.getElementById("portalUserForm").reset();
-      document.getElementById("puUsername").readOnly = false;
-    };
+    window.resetPortalUserForm = () => { document.getElementById("portalUserForm").reset(); document.getElementById("puUsername").readOnly = false; };
     document.getElementById("portalUserForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const user = document.getElementById("puUsername").value.trim().toLowerCase();
       await setDoc(doc(db, "portalUsers", user), {
-        username: user,
-        company: document.getElementById("puCompany").value.trim().toUpperCase(),
-        password: document.getElementById("puPassword").value,
-        updatedAt: serverTimestamp()
+        username: user, company: document.getElementById("puCompany").value.trim().toUpperCase(),
+        password: document.getElementById("puPassword").value, updatedAt: serverTimestamp()
       }, { merge: true });
-      showStatus("Portal Login saved: " + user);
-      resetPortalUserForm();
-      loadPortalUsers();
+      showStatus("Portal Login saved: " + user); resetPortalUserForm(); loadPortalUsers();
     });
-    window.deletePortalUser = async (u) => {
-      if (!confirm("Delete portal login " + u + "?")) return;
-      await deleteDoc(doc(db, "portalUsers", u));
-      showStatus("Deleted!");
-      loadPortalUsers();
-    };
+    window.deletePortalUser = async (u) => { if (!confirm("Delete portal login " + u + "?")) return; await deleteDoc(doc(db, "portalUsers", u)); showStatus("Deleted!"); loadPortalUsers(); };
     window.loadPortalUsers = async () => {
-      const body = document.getElementById("puTableBody");
-      const snap = await getDocs(collection(db, "portalUsers"));
+      const body = document.getElementById("puTableBody"), snap = await getDocs(collection(db, "portalUsers"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-slate-400">No portal logins created yet.</td></tr>`; return; }
       body.innerHTML = "";
       snap.forEach(d => {
         const p = d.data();
-        body.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold text-[#062454]">${p.username}</td>
-            <td class="px-4 py-3">${p.company || "-"}</td>
-            <td class="px-4 py-3 font-mono font-bold text-green-700">${p.password}</td>
-            <td class="px-4 py-3 text-right">
-              <button onclick="deletePortalUser('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button>
-            </td>
-          </tr>`;
+        body.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${p.username}</td><td class="px-4 py-3">${p.company || "-"}</td><td class="px-4 py-3 font-mono font-bold text-green-700">${p.password}</td><td class="px-4 py-3 text-right"><button onclick="deletePortalUser('${d.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></td></tr>`;
       });
     };
 
+    loadAllSiteDropdowns();
+    loadAllConsumableDropdowns();
     loadEmployees();
     setNextEmpId();
-    loadSiteDropdown();
   </script>
 </body>
 </html>
