@@ -2,32 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Employees App - Kannadiga-Tech</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Employee App - Kannadiga-Tech</title>
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#062454" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <style>
-    .kbfs-bg {
-      background:
-        radial-gradient(circle at -10% 60%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 110% 55%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
-        linear-gradient(180deg, #eef6ff 0%, #f5f9ff 55%, #eaf3ff 100%);
-    }
-  </style>
 </head>
-<body class="bg-slate-200 min-h-screen font-sans text-slate-800">
+<body class="bg-slate-200 font-sans text-slate-800 min-h-screen">
 
-  <!-- LOGIN SCREEN (Top Photo Zone + Bottom Clean White Login Sheet) -->
+  <!-- 1. LOGIN SCREEN (Top Photo Zone + Bottom Clean White Login Sheet) -->
   <div id="loginScreen" class="max-w-md mx-auto min-h-[100dvh] w-full flex flex-col bg-[#f5f7f9] shadow-2xl overflow-hidden">
 
-    <!-- TOP PHOTO ZONE (Only here Admin background image shows) -->
+    <!-- TOP PHOTO ZONE -->
     <div class="relative w-full h-[42vh] min-h-[260px] max-h-[380px] overflow-hidden bg-[#062454] shrink-0">
-      <!-- Editable Background Image -->
       <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
            class="absolute inset-0 w-full h-full object-cover object-center" />
-      <!-- Soft bottom fade into white login sheet -->
       <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f5f7f9] via-[#f5f7f9]/70 to-transparent"></div>
 
       <!-- Top-Left Brand Badge -->
@@ -35,12 +25,12 @@
         K<span class="text-orange-500">.</span>
       </div>
 
-      <!-- Auto Festival Banner (Shows only on festival dates) -->
+      <!-- Auto Festival Banner -->
       <div id="festivalBanner" class="hidden absolute top-4 right-4 z-10 bg-white/95 text-[#062454] px-3 py-1 rounded-full shadow-md border border-yellow-400 text-[11px] font-extrabold whitespace-nowrap">
         ✨ Happy Festival!
       </div>
 
-      <!-- Centered Login Heading overlapping bottom edge -->
+      <!-- Centered Login Heading -->
       <div class="absolute inset-x-0 bottom-2 z-10 text-center">
         <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Login</h1>
       </div>
@@ -80,268 +70,213 @@
         </div>
       </form>
     </div>
-
-  </div>
- <!-- MAIN OPERATOR APP (Clean Dashboard Matching Screenshot) -->
-<div id="mainApp" class="hidden max-w-md mx-auto min-h-[100dvh] w-full bg-[#f8fafc] flex flex-col relative shadow-2xl overflow-x-hidden">
-
-  <!-- TOP PHOTO BANNER + HEADER BUTTONS -->
-  <div class="relative w-full h-44 bg-[#062454] overflow-hidden shrink-0">
-    <img id="dashBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
-         class="absolute inset-0 w-full h-full object-cover object-center" />
-    <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30"></div>
-
-    <!-- Top Left Menu Button (≡) -->
-    <button type="button" onclick="toggleOpDrawer()"
-            class="absolute top-4 left-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-slate-800 hover:bg-slate-50 active:scale-95 transition">
-      <i class="fa-solid fa-bars text-lg"></i>
-    </button>
-
-    <!-- Top Right Brand Logo Badge -->
-    <div class="absolute top-4 right-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center font-black text-lg text-[#062454]">
-      K<span class="text-orange-500">.</span>
-    </div>
   </div>
 
-  <!-- OVERLAPPING WELCOME PROFILE CARD -->
-  <div class="px-4 -mt-14 relative z-20">
-    <div onclick="toggleProfileDetails()"
-         class="bg-white rounded-3xl p-4 shadow-lg border border-slate-100 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
-      <!-- User Avatar Circle -->
-      <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 shrink-0">
-        <i class="fa-solid fa-user text-xl"></i>
-      </div>
+  <!-- 2. MAIN OPERATOR APP (Clean Dashboard) -->
+  <div id="mainApp" class="hidden max-w-md mx-auto min-h-[100dvh] w-full bg-[#f8fafc] flex flex-col relative shadow-2xl overflow-x-hidden">
 
-      <!-- Employee Info -->
-      <div class="flex-1 min-w-0">
-        <p class="text-[11px] font-bold text-[#2e7d32] leading-tight">Welcome</p>
-        <h2 id="dashEmpName" class="text-sm font-extrabold text-slate-900 uppercase truncate leading-snug">EMPLOYEE NAME</h2>
-        <p id="dashEmpCompany" class="text-[10px] font-semibold text-slate-600 uppercase leading-tight mt-0.5 line-clamp-2">COMPANY / SITE NAME</p>
-        <p id="dashEmpId" class="text-[11px] font-medium text-slate-400 mt-0.5">KBFS1001</p>
-      </div>
+    <!-- Side Drawer Overlay -->
+    <div id="opDrawerOverlay" onclick="toggleOpDrawer()" class="hidden fixed inset-0 bg-black/40 z-40"></div>
 
-      <!-- Right Chevron -->
-      <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
-    </div>
-  </div>
-
-  <!-- MAIN 3-ICON TILE GRID CARD -->
-  <div class="px-4 mt-5 pb-10">
-    <div class="bg-slate-100/80 rounded-[1.8rem] p-4 border border-slate-200/80 shadow-inner">
-      <!-- Top Row: 2 Equal Square Tiles -->
-      <div class="grid grid-cols-2 gap-3.5">
-        <!-- 1. Completed -->
-        <button type="button" onclick="openOpSection('completed')"
-                class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-          <i class="fa-regular fa-circle-check text-2xl text-[#2e7d32]"></i>
-          <span class="text-xs font-bold text-slate-700">Completed</span>
-        </button>
-
-        <!-- 2. DC Receipt -->
-        <button type="button" onclick="openOpSection('dc')"
-                class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-          <i class="fa-regular fa-file-lines text-2xl text-[#2e7d32]"></i>
-          <span class="text-xs font-bold text-slate-700">DC Receipt</span>
-        </button>
-      </div>
-
-      <!-- Bottom Row: 1 Centered Square Tile -->
-      <div class="flex justify-center mt-3.5">
-        <!-- 3. Machine Reading -->
-        <button type="button" onclick="openOpSection('reading')"
-                class="w-[calc(50%-0.4375rem)] bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-          <i class="fa-solid fa-gauge-high text-2xl text-[#2e7d32]"></i>
-          <span class="text-xs font-bold text-slate-700">Machine Reading</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-    <!-- Profile Card -->
-    <div class="relative z-20 px-4 -mt-9">
-      <div class="bg-white rounded-3xl shadow-lg p-4 border border-blue-100/80 flex items-center gap-3.5">
-        <div class="w-14 h-14 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0"><i class="fa-solid fa-user text-2xl text-blue-700"></i></div>
-        <div class="flex-1 min-w-0 leading-snug">
-          <p class="text-xs font-bold text-green-600">Welcome</p>
-          <h1 id="empName" class="text-base font-extrabold text-[#062454] truncate">Bharath K R</h1>
-          <p id="empSite" class="text-[11px] font-semibold text-slate-600 uppercase leading-tight truncate">-</p>
-          <p id="empId" class="text-[11px] text-slate-500 font-semibold">-</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="statusMsg" class="hidden mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center"></div>
-
-    <!-- Action Grid -->
-    <div class="px-4 mt-5 space-y-3.5">
-      <div class="grid grid-cols-2 gap-3.5">
-        <button id="checkInBtn" onclick="toggleCheckIn()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
-          <div class="relative w-12 h-11 flex items-center justify-center">
-            <i class="fa-solid fa-calendar-days text-4xl text-blue-600"></i>
-            <span id="checkInBadge" class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"><i id="checkInBadgeIcon" class="fa-solid fa-check text-[10px]"></i></span>
-          </div>
-          <span id="checkInLabel" class="text-sm font-extrabold text-[#062454]">Check In</span>
-        </button>
-
-        <button onclick="openDCModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
-          <div class="relative w-12 h-11 flex items-center justify-center">
-            <i class="fa-solid fa-file-lines text-4xl text-blue-600"></i>
-            <span class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"><i class="fa-solid fa-arrow-down text-[9px]"></i></span>
-          </div>
-          <span class="text-sm font-extrabold text-[#062454]">DC Receipt</span>
-        </button>
-
-        <button onclick="openReadingModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
-          <div class="w-14 h-11 flex items-center justify-center">
-            <svg viewBox="0 0 80 48" class="w-14 h-10">
-              <path d="M10 42 A30 30 0 0 1 28 15" fill="none" stroke="#22c55e" stroke-width="10" />
-              <path d="M29 14 A30 30 0 0 1 51 14" fill="none" stroke="#facc15" stroke-width="10" />
-              <path d="M52 15 A30 30 0 0 1 70 42" fill="none" stroke="#ef4444" stroke-width="10" />
-              <line x1="40" y1="38" x2="54" y2="20" stroke="#062454" stroke-width="3.5" stroke-linecap="round" />
-              <circle cx="40" cy="38" r="5" fill="#062454" />
-            </svg>
-          </div>
-          <span class="text-sm font-extrabold text-[#062454]">Machine Reading</span>
-        </button>
-
-        <button onclick="openConsumptionModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
-          <div class="relative w-12 h-11 flex items-center justify-center">
-            <i class="fa-solid fa-cart-shopping text-4xl text-blue-500"></i>
-            <span class="w-5 h-5 rounded-full bg-orange-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-1"><i class="fa-solid fa-plus text-[10px]"></i></span>
-          </div>
-          <span class="text-sm font-extrabold text-[#062454]">Consumption Entry</span>
-        </button>
-      </div>
-
-      <button onclick="openMedicalModal()" class="w-full bg-white rounded-2xl border border-blue-100 py-4 px-5 flex items-center justify-center gap-3.5 shadow-sm active:scale-[0.99] transition">
-        <div class="relative w-10 h-11 flex items-center justify-center">
-          <i class="fa-solid fa-clipboard text-4xl text-blue-600"></i>
-          <i class="fa-solid fa-plus text-sm font-black text-red-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 bg-white rounded px-0.5"></i>
-        </div>
-        <span class="text-base font-extrabold text-[#062454]">Medical Report</span>
-      </button>
-    </div>
-
-    <!-- Side Menu -->
-    <div id="menuOverlay" class="hidden fixed inset-0 bg-black/40 z-40"></div>
-    <aside id="sideMenu" class="fixed top-0 left-0 h-full w-64 bg-[#062454] text-white z-50 transform -translate-x-full transition-transform duration-300 p-5 flex flex-col justify-between shadow-2xl">
+    <!-- Side Drawer Menu -->
+    <aside id="opDrawer" class="fixed inset-y-0 left-0 w-64 bg-[#062454] text-white z-50 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-5 shadow-2xl">
       <div>
-        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
-          <h2 class="text-lg font-extrabold">Kannadiga<span class="text-yellow-400">-Tech</span></h2>
-          <button id="closeMenuBtn" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-yellow-400 text-[#062454] font-black flex items-center justify-center">K.</div>
+            <div>
+              <p class="text-sm font-extrabold leading-tight">Kannadiga-Tech</p>
+              <p class="text-[10px] text-sky-200">Operator App</p>
+            </div>
+          </div>
+          <button onclick="toggleOpDrawer()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
-        <nav class="space-y-2 text-sm">
-          <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Home</button>
-          <button onclick="closeMenu(); openModal('resetOtpModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
-          <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Contact Admin</button>
+
+        <nav class="space-y-1.5 text-xs font-bold">
+          <button onclick="openOpSection('home'); toggleOpDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left">
+            <i class="fa-solid fa-house w-4"></i> Home Dashboard
+          </button>
+          <button onclick="openOpSection('reading'); toggleOpDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left">
+            <i class="fa-solid fa-gauge-high w-4"></i> Machine Reading
+          </button>
+          <button onclick="openOpSection('dc'); toggleOpDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left">
+            <i class="fa-regular fa-file-lines w-4"></i> DC Receipt
+          </button>
+          <button onclick="openOpSection('completed'); toggleOpDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left">
+            <i class="fa-regular fa-circle-check w-4"></i> Completed Logs
+          </button>
+          <button onclick="openOpSection('consumables'); toggleOpDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left">
+            <i class="fa-solid fa-boxes-stacked w-4"></i> Site Consumables
+          </button>
         </nav>
       </div>
-      <button onclick="logoutOperator()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl text-sm font-semibold">
-        <i class="fa-solid fa-right-from-bracket"></i> Logout
+
+      <button onclick="logoutOp()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-xs font-bold">
+        <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout
       </button>
     </aside>
 
-    <!-- DC RECEIPT MODAL -->
-    <div id="dcModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[80vh] overflow-y-auto">
-        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">DC Receipts</h3><button onclick="closeModal('dcModal')" class="text-xl text-slate-400">&times;</button></div>
-        <div id="dcContent" class="space-y-2.5 text-sm">Loading...</div>
+    <!-- TOP PHOTO BANNER + HEADER BUTTONS -->
+    <div class="relative w-full h-44 bg-[#062454] overflow-hidden shrink-0">
+      <img id="dashBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
+           class="absolute inset-0 w-full h-full object-cover object-center" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30"></div>
+
+      <!-- Top Left Menu Button (≡) -->
+      <button type="button" onclick="toggleOpDrawer()"
+              class="absolute top-4 left-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-slate-800 hover:bg-slate-50 active:scale-95 transition">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+
+      <!-- Top Right Brand Logo Badge -->
+      <div class="absolute top-4 right-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center font-black text-lg text-[#062454]">
+        K<span class="text-orange-500">.</span>
       </div>
     </div>
 
-    <!-- DYNAMIC MACHINE READING MODAL -->
-    <div id="readingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4">
-      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
-        <div class="flex justify-between items-center sticky top-0 bg-white pb-2 border-b">
-          <h3 class="text-lg font-bold text-[#062454]">Machine Reading</h3>
-          <button onclick="closeModal('readingModal')" class="text-xl text-slate-400">&times;</button>
+    <!-- OVERLAPPING WELCOME PROFILE CARD -->
+    <div class="px-4 -mt-14 relative z-20">
+      <div onclick="toggleProfileDetails()"
+           class="bg-white rounded-3xl p-4 shadow-lg border border-slate-100 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
+        <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 shrink-0">
+          <i class="fa-solid fa-user text-xl"></i>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Select Machine Number</label>
-          <select id="machineSelect" onchange="renderBeverageInputs()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50 text-[#062454]">
-            <option value="">-- Loading Machines... --</option>
-          </select>
+        <div class="flex-1 min-w-0">
+          <p class="text-[11px] font-bold text-[#2e7d32] leading-tight">Welcome</p>
+          <h2 id="dashEmpName" class="text-sm font-extrabold text-slate-900 uppercase truncate leading-snug">EMPLOYEE NAME</h2>
+          <p id="dashEmpCompany" class="text-[10px] font-semibold text-slate-600 uppercase leading-tight mt-0.5 line-clamp-2">COMPANY / SITE NAME</p>
+          <p id="dashEmpId" class="text-[11px] font-medium text-slate-400 mt-0.5">KBFS1001</p>
         </div>
-        <div id="beverageList" class="space-y-2.5"></div>
-        <button id="saveMachReadingBtn" onclick="saveMachineReading()" class="hidden w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm">
-          Save Machine Readings
-        </button>
+        <i id="profileChev" class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0 transition-transform"></i>
+      </div>
+
+      <!-- Expandable Extra Profile Info -->
+      <div id="profileExtraBox" class="hidden mt-2 bg-white rounded-2xl p-3.5 shadow border border-slate-200 text-xs space-y-1.5">
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Phone:</span><span id="profPhone" class="font-bold text-slate-800">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Entry Mode:</span><span id="profMode" class="font-bold text-[#062454] uppercase">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Medical Expiry:</span><span id="profMedExp" class="font-bold text-red-600">-</span></div>
       </div>
     </div>
 
-    <!-- CONSUMPTION ENTRY MODAL -->
-    <div id="consumptionModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-        <div class="px-5 pt-4 pb-2 flex justify-between items-center border-b">
-          <h3 class="text-lg font-extrabold text-[#062454]">Consumption Entry</h3>
-          <button onclick="closeModal('consumptionModal')" class="text-2xl text-slate-400 hover:text-slate-600">&times;</button>
+    <!-- TOAST -->
+    <div id="opToast" class="hidden mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center"></div>
+
+    <!-- HOME 3-ICON TILE GRID -->
+    <div id="opHomeView" class="px-4 mt-5 pb-10">
+      <div class="bg-slate-100/80 rounded-[1.8rem] p-4 border border-slate-200/80 shadow-inner">
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- 1. Completed -->
+          <button type="button" onclick="openOpSection('completed')"
+                  class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+            <i class="fa-regular fa-circle-check text-2xl text-[#2e7d32]"></i>
+            <span class="text-xs font-bold text-slate-700">Completed</span>
+          </button>
+
+          <!-- 2. DC Receipt -->
+          <button type="button" onclick="openOpSection('dc')"
+                  class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+            <i class="fa-regular fa-file-lines text-2xl text-[#2e7d32]"></i>
+            <span class="text-xs font-bold text-slate-700">DC Receipt</span>
+          </button>
         </div>
-        <div class="px-4 py-2.5 bg-slate-100 border-b text-center">
-          <p id="ceDateHeader" class="text-sm font-extrabold text-[#062454]"></p>
-          <p id="modeBadge" class="text-[10px] font-bold text-blue-700 mt-0.5"></p>
-        </div>
-        <div class="grid grid-cols-12 gap-2 px-4 py-2 bg-white border-b text-[11px] font-extrabold text-slate-600">
-          <div class="col-span-4">Item</div>
-          <div class="col-span-2 text-center">Open</div>
-          <div id="ceInputColTitle" class="col-span-4 text-center">Today Cons.</div>
-          <div id="ceResultColTitle" class="col-span-2 text-right">Closing</div>
-        </div>
-        <div id="ceItemsList" class="flex-1 overflow-y-auto px-4 divide-y divide-slate-100"></div>
-        <div class="p-4 border-t bg-slate-50">
-          <button onclick="saveConsumption()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl text-sm shadow-md">
-            Save All Consumption Entries
+
+        <div class="flex justify-center mt-3.5">
+          <!-- 3. Machine Reading -->
+          <button type="button" onclick="openOpSection('reading')"
+                  class="w-[calc(50%-0.4375rem)] bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+            <i class="fa-solid fa-gauge-high text-2xl text-[#2e7d32]"></i>
+            <span class="text-xs font-bold text-slate-700">Machine Reading</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MEDICAL REPORT MODAL -->
-    <div id="medicalModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 text-center">
-        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">Medical Report</h3><button onclick="closeModal('medicalModal')" class="text-xl text-slate-400">&times;</button></div>
-        <div class="bg-slate-50 border rounded-xl p-4 space-y-2 text-sm">
-          <p>Testing Date: <b id="medTestShow" class="text-[#062454]">Not Set</b></p>
-          <p>Expiry Date: <b id="medExpShow" class="text-red-600">Not Set</b></p>
+    <!-- MACHINE READING VIEW -->
+    <div id="opReadingView" class="hidden px-4 mt-5 pb-10 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#062454]"><i class="fa-solid fa-gauge-high text-[#2e7d32] mr-1.5"></i> Machine Reading</h3>
+        <button onclick="openOpSection('home')" class="text-xs font-bold text-blue-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Select Machine</label>
+          <select id="readingMachineSelect" onchange="renderBeverageInputs()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50">
+            <option value="">-- Loading Machines --</option>
+          </select>
         </div>
+        <div id="beverageInputsBox" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+        <button type="button" onclick="submitMachineReading()" class="w-full bg-[#2e7d32] hover:bg-[#256628] text-white font-bold py-3 rounded-xl text-sm shadow">
+          Submit Reading
+        </button>
       </div>
     </div>
 
-    <!-- CONTACT ADMIN MODAL -->
-    <div id="contactModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
-        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">Contact Admin</h3><button onclick="closeModal('contactModal')" class="text-xl text-slate-400">&times;</button></div>
-        <a href="tel:+919876543210" class="block p-3 rounded-xl bg-slate-50 border font-bold text-[#062454]"><i class="fa-solid fa-phone text-green-600 mr-2"></i> +91 98765 43210</a>
-        <a href="mailto:info@kannadiga-tech.in" class="block p-3 rounded-xl bg-slate-50 border font-bold text-[#062454]"><i class="fa-solid fa-envelope text-blue-600 mr-2"></i> info@kannadiga-tech.in</a>
+    <!-- DC RECEIPT VIEW -->
+    <div id="opDcView" class="hidden px-4 mt-5 pb-10 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#062454]"><i class="fa-regular fa-file-lines text-[#2e7d32] mr-1.5"></i> DC Receipts</h3>
+        <button onclick="openOpSection('home')" class="text-xs font-bold text-blue-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
       </div>
+      <div id="opDcList" class="space-y-2.5"></div>
     </div>
 
-    <!-- RESET PASSWORD VIA ADMIN OTP MODAL -->
-    <div id="resetOtpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
-        <div class="flex justify-between items-center">
-          <h3 class="text-lg font-bold text-[#062454]">Reset Password (Admin OTP)</h3>
-          <button onclick="closeModal('resetOtpModal')" class="text-xl text-slate-400">&times;</button>
-        </div>
-        <div id="otpStep1" class="space-y-3">
-          <p class="text-xs text-slate-600">Enter your username. A 6-digit OTP will be sent to Admin Portal.</p>
-          <input id="rpUser" placeholder="Username (e.g., kbfs0001)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
-          <button onclick="requestAdminOTP()" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Request OTP from Admin</button>
-        </div>
-        <div id="otpStep2" class="hidden space-y-3">
-          <p class="text-xs text-green-700 font-semibold">OTP sent to Admin! Ask Admin for the 6-digit code.</p>
-          <input id="rpOtp" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full px-3 py-2.5 border rounded-xl text-sm font-mono tracking-widest text-center font-bold" />
-          <input id="rpNewPass" type="password" placeholder="Enter New Password (min 6 chars)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
-          <button onclick="verifyOTPAndReset()" class="w-full bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm">Change Password</button>
-        </div>
+    <!-- COMPLETED LOGS VIEW -->
+    <div id="opCompletedView" class="hidden px-4 mt-5 pb-10 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#062454]"><i class="fa-regular fa-circle-check text-[#2e7d32] mr-1.5"></i> Completed Logs</h3>
+        <button onclick="openOpSection('home')" class="text-xs font-bold text-blue-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
       </div>
+      <div id="opCompletedList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- SITE CONSUMABLES VIEW (Filtered to Assigned Consumables) -->
+    <div id="opConsumablesView" class="hidden px-4 mt-5 pb-10 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#062454]"><i class="fa-solid fa-boxes-stacked text-[#2e7d32] mr-1.5"></i> Site Consumables</h3>
+        <button onclick="openOpSection('home')" class="text-xs font-bold text-blue-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
+      </div>
+      <div id="opConsumablesList" class="grid grid-cols-2 gap-2.5"></div>
     </div>
 
   </div>
 
+  <!-- FORGOT PASSWORD OTP MODAL -->
+  <div id="resetOtpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#062454]">Request Reset OTP</h3>
+        <button onclick="closeModal('resetOtpModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-[11px] text-slate-500">Enter your User ID (e.g., kbfs1001). Admin will see the 6-digit OTP in Admin Portal.</p>
+      <input id="otpUsername" placeholder="User ID" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <button onclick="requestOtpReset()" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-xs">Send OTP Request</button>
+      <p id="otpMsg" class="text-[11px] font-bold text-center text-green-700"></p>
+    </div>
+  </div>
+
   <script type="module">
-    // Password Eye Toggle
+    import { db } from "./firebase-config.js";
+    import { doc, getDoc, getDocs, addDoc, setDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FLTR_BEVS = ["Filter Coffee", "Tea", "Strong Coffee", "Lemon Tea", "Hot Water", "Black Coffee", "Black Tea", "Milk"];
+    const INDP_BEVS = ["Coffee", "Tea", "Boost", "Horlicks", "Hot Water", "Milk"];
+
+    let currentEmp = null;
+    let siteMachines = [];
+
+    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    window.opToast = (msg, isErr = false) => {
+      const el = document.getElementById("opToast");
+      el.textContent = msg;
+      el.className = isErr
+        ? "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-red-50 text-red-700 border border-red-200"
+        : "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-green-50 text-green-700 border border-green-200";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    };
+
     window.togglePassEye = () => {
       const inp = document.getElementById("loginPass");
       const icon = document.getElementById("passEyeIcon");
@@ -354,326 +289,287 @@
       }
     };
 
-    // Load Admin-saved background ONLY into the top photo zone
-    (async function loadCustomBackground() {
-      try {
-        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
-        if (!snap.exists()) return;
-        const cfg = snap.data().operatorLogin;
-        if (!cfg || !cfg.imageData) return;
-
-        const img = document.getElementById("loginBgImg");
-        if (!img) return;
-        const isMobile = window.innerWidth < 768;
-        const viewCfg = (isMobile ? cfg.mobile : cfg.desktop) || cfg;
-
-        img.src = cfg.imageData;
-        img.style.objectFit = viewCfg.fit || "cover";
-        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
-        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
-      } catch (err) {
-        console.error("Background load error:", err);
-      }
-    })();
-    import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // AUTO-CHANGING INDIAN FESTIVAL THEME
-    (function applyFestivalTheme() {    
-    // LOAD CUSTOM MOBILE & DESKTOP BACKGROUND FROM ADMIN (FIRESTORE)
-    (async function loadCustomBackground() {
-      try {
-        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
-        if (!snap.exists()) return;
-        const cfg = snap.data().operatorLogin;
-        if (!cfg || !cfg.imageData) return;
-
-        const img = document.getElementById("loginBgImg");
-        if (!img) return;
-
-        // Detect Mobile vs Desktop screen width and apply exact saved settings
-        const isMobile = window.innerWidth < 768;
-        const viewCfg = (isMobile ? cfg.mobile : cfg.desktop) || cfg;
-
-        img.src = cfg.imageData;
-        img.style.objectFit = viewCfg.fit || "cover";
-        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
-        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
-      } catch (err) {
-        console.error("Background load error:", err);
-      }
-    })();
-      const now = new Date();
-      const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      const festivals = [
-        { from: "12-31", to: "01-02", label: "🎉 Happy New Year!", img: "./festival-newyear.png" },
-        { from: "01-14", to: "01-16", label: "🌾 Happy Makara Sankranti!", img: "./festival-sankranti.png" },
-        { from: "01-26", to: "01-26", label: "🇮🇳 Happy Republic Day!", img: "./festival-republic.png" },
-        { from: "08-15", to: "08-15", label: "🇮🇳 Happy Independence Day!", img: "./festival-independence.png" },
-        { from: "10-20", to: "10-25", label: "🪔 Happy Dasara / Vijayadashami!", img: "./festival-dasara.png" },
-        { from: "11-01", to: "11-01", label: "💛❤️ Kannada Rajyotsavada Shubhashayagalu!", img: "./festival-rajyotsava.png" },
-        { from: "11-07", to: "11-12", label: "🪔 Happy Deepavali!", img: "./festival-deepavali.png" },
-        { from: "12-24", to: "12-26", label: "🎄 Merry Christmas!", img: "./festival-christmas.png" }
-      ];
-      const inRange = (curr, from, to) => from <= to ? (curr >= from && curr <= to) : (curr >= from || curr <= to);
-      const active = festivals.find(f => inRange(mmdd, f.from, f.to));
-      if (!active) return;
-
-      const banner = document.getElementById("festivalBanner");
-      const bgImg = document.getElementById("loginBgImg");
-      if (banner) {
-        banner.textContent = active.label;
-        banner.classList.remove("hidden");
-      }
-      const testImg = new Image();
-      testImg.onload = () => { if (bgImg) bgImg.src = active.img; };
-      testImg.src = active.img;
-    })();
-
-    const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
-    const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
-
-    let currentEmp = null, isCheckedIn = false;
-    let machinesMap = {};
-    let ceRows = [];
-
-    window.showStatus = function(text, isErr = false) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = isErr ? "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-red-50 text-red-700 border border-red-200" : "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-green-50 text-green-700 border border-green-200";
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 4000);
+    window.toggleOpDrawer = () => {
+      document.getElementById("opDrawer").classList.toggle("-translate-x-full");
+      document.getElementById("opDrawerOverlay").classList.toggle("hidden");
     };
 
-    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-    window.closeMenu = () => { document.getElementById("sideMenu").classList.add("-translate-x-full"); document.getElementById("menuOverlay").classList.add("hidden"); };
-    document.getElementById("menuBtn").onclick = () => { document.getElementById("sideMenu").classList.remove("-translate-x-full"); document.getElementById("menuOverlay").classList.remove("hidden"); };
-    document.getElementById("menuOverlay").onclick = closeMenu;
-    document.getElementById("closeMenuBtn").onclick = closeMenu;
+    window.toggleProfileDetails = () => {
+      document.getElementById("profileExtraBox").classList.toggle("hidden");
+      document.getElementById("profileChev").classList.toggle("rotate-180");
+    };
 
+    // AUTO FESTIVAL BANNER
+    (function applyFestivalTheme() {
+      const d = new Date();
+      const mmdd = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const fests = {
+        "01-15": "🌾 Happy Makara Sankranti!",
+        "01-26": "🇮🇳 Happy Republic Day!",
+        "08-15": "🇮🇳 Happy Independence Day!",
+        "10-02": "🕊️ Gandhi Jayanti",
+        "11-01": "💛❤️ Kannada Rajyotsava!",
+        "12-25": "🎄 Merry Christmas!"
+      };
+      if (fests[mmdd]) {
+        const b = document.getElementById("festivalBanner");
+        b.textContent = fests[mmdd];
+        b.classList.remove("hidden");
+      }
+    })();
+
+    // LOAD ADMIN CUSTOM BACKGROUND (Applies to both Login Top Zone & Dashboard Top Banner)
+    (async function loadCustomBackground() {
+      try {
+        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
+        if (!snap.exists()) return;
+        const cfg = snap.data().operatorLogin;
+        if (!cfg || !cfg.imageData) return;
+
+        const isMobile = window.innerWidth < 768;
+        const viewCfg = (isMobile ? cfg.mobile : cfg.desktop) || cfg;
+
+        ["loginBgImg", "dashBgImg"].forEach(id => {
+          const img = document.getElementById(id);
+          if (!img) return;
+          img.src = cfg.imageData;
+          img.style.objectFit = viewCfg.fit || "cover";
+          img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+          img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+        });
+      } catch (err) {
+        console.error("Background load error:", err);
+      }
+    })();
+
+    // LOGIN
     document.getElementById("opLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const user = document.getElementById("loginUser").value.trim().toLowerCase(), pass = document.getElementById("loginPass").value;
-      const errEl = document.getElementById("loginErr");
-      const snap = await getDoc(doc(db, "employees", user));
-      if (!snap.exists() || snap.data().password !== pass) { errEl.textContent = "Invalid Username or Password."; errEl.classList.remove("hidden"); return; }
-      currentEmp = snap.data(); localStorage.setItem("kbfs_emp_user", user); initApp();
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value.trim();
+      const err = document.getElementById("loginErr");
+      err.classList.add("hidden");
+
+      const snap = await getDoc(doc(db, "employees", u));
+      if (!snap.exists() || snap.data().password !== p) {
+        err.textContent = "Invalid User ID or Password";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      currentEmp = { username: u, ...snap.data() };
+      localStorage.setItem("kbfs_op_user", u);
+      showDashboard();
     });
 
-    function initApp() {
+    window.logoutOp = () => {
+      localStorage.removeItem("kbfs_op_user");
+      location.reload();
+    };
+
+    function showDashboard() {
       document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      document.getElementById("empName").textContent = currentEmp.fullName;
-      document.getElementById("empSite").textContent = currentEmp.company;
-      document.getElementById("empId").textContent = currentEmp.empId;
-      isCheckedIn = localStorage.getItem("kbfs_checked_in_" + currentEmp.username) === "1";
-      updateCheckInUI();
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("dashEmpName").textContent = currentEmp.fullName || currentEmp.username;
+      document.getElementById("dashEmpCompany").textContent = currentEmp.company || "-";
+      document.getElementById("dashEmpId").textContent = currentEmp.empId || currentEmp.username.toUpperCase();
+      document.getElementById("profPhone").textContent = currentEmp.phone || "-";
+      document.getElementById("profMode").textContent = currentEmp.entryMode || "consumption";
+      document.getElementById("profMedExp").textContent = currentEmp.medExpiryDate || "-";
+      openOpSection("home");
     }
-    window.logoutOperator = () => { localStorage.removeItem("kbfs_emp_user"); location.reload(); };
 
-    // 1. Check In / Out
-    function updateCheckInUI() {
-      document.getElementById("checkInLabel").textContent = isCheckedIn ? "Check Out" : "Check In";
-      document.getElementById("checkInBadge").className = isCheckedIn
-        ? "w-5 h-5 rounded-full bg-red-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"
-        : "w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5";
-      document.getElementById("checkInBadgeIcon").className = isCheckedIn ? "fa-solid fa-right-from-bracket text-[9px]" : "fa-solid fa-check text-[10px]";
-    }
-    window.toggleCheckIn = async () => {
-      isCheckedIn = !isCheckedIn;
-      localStorage.setItem("kbfs_checked_in_" + currentEmp.username, isCheckedIn ? "1" : "0");
-      updateCheckInUI();
-      const action = isCheckedIn ? "Check In" : "Check Out";
-      await addDoc(collection(db, "operatorLogs"), { type: action, username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: "Attendance Marked", status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
-      showStatus(`${action} marked!`);
-    };
-
-    // 2. DC Receipt
-    window.openDCModal = async () => {
-      openModal("dcModal");
-      const box = document.getElementById("dcContent"); box.innerHTML = "Loading...";
-      const snap = await getDocs(collection(db, "dcReceipts")); box.innerHTML = "";
-      snap.forEach(d => {
-        const x = d.data();
-        if (x.company === currentEmp.company) box.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50"><p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item}</p><p class="text-xs text-slate-600">Qty: <b>${x.qty} ${x.unit}</b> • ${x.receivedDate}</p></div>`;
+    // NAVIGATION
+    window.openOpSection = (type) => {
+      ["opHomeView", "opReadingView", "opDcView", "opCompletedView", "opConsumablesView"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
       });
-      if (!box.innerHTML) box.innerHTML = `<p class="text-slate-400 text-center py-4">No DC receipts for your site yet.</p>`;
+      if (type === "home") document.getElementById("opHomeView").classList.remove("hidden");
+      if (type === "reading") {
+        document.getElementById("opReadingView").classList.remove("hidden");
+        loadSiteMachines();
+      }
+      if (type === "dc") {
+        document.getElementById("opDcView").classList.remove("hidden");
+        loadSiteDCs();
+      }
+      if (type === "completed") {
+        document.getElementById("opCompletedView").classList.remove("hidden");
+        loadCompletedLogs();
+      }
+      if (type === "consumables") {
+        document.getElementById("opConsumablesView").classList.remove("hidden");
+        loadSiteConsumables();
+      }
     };
 
-    // 3. Machine Reading
-    window.openReadingModal = async () => {
-      openModal("readingModal");
-      const sel = document.getElementById("machineSelect");
-      sel.innerHTML = `<option value="">-- Select Machine --</option>`;
-      document.getElementById("beverageList").innerHTML = "";
-      document.getElementById("saveMachReadingBtn").classList.add("hidden");
-      machinesMap = {};
+    // MACHINE READING
+    async function loadSiteMachines() {
+      const sel = document.getElementById("readingMachineSelect");
+      sel.innerHTML = `<option value="">-- Loading --</option>`;
       const snap = await getDocs(collection(db, "machines"));
+      siteMachines = [];
       snap.forEach(d => {
         const m = d.data();
-        if (!currentEmp.company || m.company === currentEmp.company) {
-          machinesMap[d.id] = m;
-          sel.innerHTML += `<option value="${d.id}">${m.machineNumber} (${m.machineType})</option>`;
+        if (!currentEmp.company || (m.company || "").toLowerCase() === currentEmp.company.toLowerCase()) {
+          siteMachines.push({ id: d.id, ...m });
         }
       });
-      if (Object.keys(machinesMap).length === 0) sel.innerHTML = `<option value="">No machines assigned by Admin yet</option>`;
-    };
+      if (!siteMachines.length) {
+        sel.innerHTML = `<option value="">No machines assigned</option>`;
+        document.getElementById("beverageInputsBox").innerHTML = "";
+        return;
+      }
+      sel.innerHTML = siteMachines.map((m, i) => `<option value="${i}">${m.machineNumber} (${m.machineType})</option>`).join("");
+      renderBeverageInputs();
+    }
 
     window.renderBeverageInputs = () => {
-      const key = document.getElementById("machineSelect").value;
-      const list = document.getElementById("beverageList");
-      const btn = document.getElementById("saveMachReadingBtn");
-      list.innerHTML = "";
-      if (!key || !machinesMap[key]) { btn.classList.add("hidden"); return; }
-      const m = machinesMap[key];
-      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
-      const prevReadings = m.readings || {};
-      btn.classList.remove("hidden");
-      bevs.forEach((bev, i) => {
-        const openVal = prevReadings[bev] || 0;
-        list.innerHTML += `
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50">
-            <div class="flex justify-between items-center mb-1.5">
-              <span class="text-xs font-extrabold text-[#062454]">${i + 1}. ${bev}</span>
-              <span id="cons-${i}" class="text-[11px] font-bold text-green-700">Cons: 0</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] text-slate-500">Opening / Prev</label><input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold text-slate-700" /></div>
-              <div><label class="block text-[10px] text-slate-500">Closing Reading</label><input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" /></div>
-            </div>
-          </div>`;
+      const idx = document.getElementById("readingMachineSelect").value;
+      const box = document.getElementById("beverageInputsBox");
+      if (idx === "" || !siteMachines[idx]) { box.innerHTML = ""; return; }
+      const m = siteMachines[idx];
+      const list = m.machineType === "INDP" ? INDP_BEVS : FLTR_BEVS;
+      box.innerHTML = list.map(b => `
+        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <label class="block text-[10px] font-bold text-slate-600 mb-1 truncate">${b}</label>
+          <input type="number" data-bev="${b}" placeholder="0" class="bev-inp w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" />
+        </div>
+      `).join("");
+    };
+
+    window.submitMachineReading = async () => {
+      const idx = document.getElementById("readingMachineSelect").value;
+      if (idx === "" || !siteMachines[idx]) return;
+      const m = siteMachines[idx];
+      const values = [];
+      document.querySelectorAll(".bev-inp").forEach(inp => {
+        const v = Number(inp.value || 0);
+        if (v > 0) values.push(`${inp.dataset.bev}: ${v}`);
       });
-    };
-
-    window.calcBevCons = (i) => {
-      const o = parseFloat(document.getElementById("open-" + i).value) || 0;
-      const c = parseFloat(document.getElementById("close-" + i).value) || 0;
-      document.getElementById("cons-" + i).textContent = c >= o ? `Cons: ${c - o}` : "Cons: Invalid";
-    };
-
-    window.saveMachineReading = async () => {
-      const key = document.getElementById("machineSelect").value;
-      const m = machinesMap[key]; if (!m) return;
-      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
-      const newReadings = { ...(m.readings || {}) };
-      const parts = [];
-      for (let i = 0; i < bevs.length; i++) {
-        const bev = bevs[i], o = parseFloat(document.getElementById("open-" + i).value) || 0, cStr = document.getElementById("close-" + i).value;
-        if (cStr !== "") {
-          const c = parseFloat(cStr);
-          if (c < o) { showStatus(`${bev}: Closing must be >= Opening`, true); return; }
-          newReadings[bev] = c;
-          parts.push(`${bev}: ${o}->${c} (${c - o})`);
-        }
+      if (!values.length) {
+        opToast("Enter at least one reading!", true);
+        return;
       }
-      if (!parts.length) { showStatus("Enter at least one closing reading.", true); return; }
-      await updateDoc(doc(db, "machines", key), { readings: newReadings, updatedAt: serverTimestamp() });
       await addDoc(collection(db, "operatorLogs"), {
-        type: "Machine Reading", username: currentEmp.username, empName: currentEmp.fullName,
-        company: currentEmp.company, machine: `${m.machineNumber} (${m.machineType})`,
-        summary: parts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp()
+        type: "Machine Reading",
+        empName: currentEmp.fullName || currentEmp.username,
+        username: currentEmp.username,
+        company: currentEmp.company || "",
+        machineNumber: m.machineNumber,
+        summary: `${m.machineNumber} → ${values.join(", ")}`,
+        dateStr: new Date().toLocaleDateString("en-GB"),
+        status: "Pending",
+        createdAt: serverTimestamp()
       });
-      closeModal("readingModal");
-      showStatus(`Saved ${m.machineNumber} readings!`);
+      opToast("Reading submitted!");
+      document.querySelectorAll(".bev-inp").forEach(inp => inp.value = "");
     };
 
-    // 4. Consumption Entry (Dynamic from Admin)
-    window.openConsumptionModal = async () => {
-      openModal("consumptionModal");
-      document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-      const isClosingMode = currentEmp.entryMode === "closing";
-      document.getElementById("modeBadge").textContent = isClosingMode ? "Mode: Enter Closing Stock (Auto-calc Consumption)" : "Mode: Enter Today Consumption (Auto-calc Closing)";
-      document.getElementById("ceInputColTitle").textContent = isClosingMode ? "Closing" : "Today Cons.";
-      document.getElementById("ceResultColTitle").textContent = isClosingMode ? "Cons." : "Closing";
-      const list = document.getElementById("ceItemsList");
-      list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
-      const [cSnap, sSnap] = await Promise.all([getDocs(collection(db, "consumables")), getDocs(collection(db, "stocks"))]);
-      // Employee ge assign maadida consumables maatra filter maadi
-const allowedCons = currentEmp.assignedConsumables || [];
-const visibleConsumables = allConsumables.filter(c => {
-  if (c.visibleToEmployees === false) return false;
-  if (allowedCons.length > 0) return allowedCons.includes(c.name);
-  return true;
-});
-      const dbMap = {};
-      sSnap.forEach(d => { const s = d.data(); if (s.company === currentEmp.company) dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 }; });
-      ceRows = [];
-      cSnap.forEach(d => { const c = d.data(); if (c.visibleToEmployees === false) return; const k = c.name.toLowerCase(); ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 }); });
-      if (ceRows.length === 0) { list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`; return; }
-      list.innerHTML = "";
-      ceRows.forEach((row, i) => {
-        list.innerHTML += `
-          <div class="grid grid-cols-12 gap-2 items-center py-3">
-            <div class="col-span-4 text-xs sm:text-sm font-bold text-slate-800 leading-tight">${row.item}</div>
-            <div class="col-span-2 text-center text-xs sm:text-sm font-extrabold text-blue-600">${row.open}</div>
-            <div class="col-span-4"><input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
-            <div id="ce-res-${i}" class="col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600">${row.open}</div>
-          </div>`;
+    // DC RECEIPTS
+    async function loadSiteDCs() {
+      const box = document.getElementById("opDcList");
+      box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Loading...</p>`;
+      const snap = await getDocs(collection(db, "dcReceipts"));
+      const items = [];
+      snap.forEach(d => {
+        const x = d.data();
+        if (!currentEmp.company || (x.company || "").toLowerCase() === currentEmp.company.toLowerCase()) {
+          items.push(x);
+        }
       });
-    };
-
-    window.calcStockRow = (i) => {
-      const open = ceRows[i].open, valStr = document.getElementById("ce-in-" + i).value, resEl = document.getElementById("ce-res-" + i);
-      if (valStr === "") { resEl.textContent = currentEmp.entryMode === "closing" ? "0" : open; return; }
-      const calc = open - (parseFloat(valStr) || 0);
-      resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
-      resEl.className = calc < 0 ? "col-span-2 text-right text-xs sm:text-sm font-extrabold text-red-600" : "col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600";
-    };
-
-    window.saveConsumption = async () => {
-      const isClosingMode = currentEmp.entryMode === "closing", summaryParts = [];
-      for (let i = 0; i < ceRows.length; i++) {
-        const valStr = document.getElementById("ce-in-" + i).value;
-        if (valStr === "") continue;
-        const val = parseFloat(valStr) || 0, row = ceRows[i];
-        const newClosing = isClosingMode ? val : (row.open - val), cons = isClosingMode ? (row.open - val) : val;
-        summaryParts.push(`${row.item}: ${cons} (Close: ${newClosing})`);
-        const key = row.id || (currentEmp.company + "_" + row.item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-        await setDoc(doc(db, "stocks", key), { company: currentEmp.company, item: row.item, openingStock: row.open, closingStock: newClosing, updatedAt: serverTimestamp() }, { merge: true });
+      if (!items.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">No DC Receipts found.</div>`;
+        return;
       }
-      if (!summaryParts.length) { showStatus("Enter at least one item value.", true); return; }
-      await addDoc(collection(db, "operatorLogs"), { type: "Consumption Entry", username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: summaryParts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
-      closeModal("consumptionModal");
-      showStatus(`Saved ${summaryParts.length} consumption entries!`);
-    };
+      box.innerHTML = items.map(x => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex justify-between items-center text-xs">
+          <div>
+            <p class="font-extrabold text-[#062454]">DC #${x.dcNumber}</p>
+            <p class="text-slate-600 font-semibold">${x.item} — ${x.qty} ${x.unit}</p>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400">${x.receivedDate || "-"}</span>
+        </div>
+      `).join("");
+    }
 
-    // 5. Medical Report
-    window.openMedicalModal = () => {
-      document.getElementById("medTestShow").textContent = currentEmp.medTestDate || "Not Set";
-      document.getElementById("medExpShow").textContent = currentEmp.medExpiryDate || "Not Set";
-      openModal("medicalModal");
-    };
+    // COMPLETED LOGS
+    async function loadCompletedLogs() {
+      const box = document.getElementById("opCompletedList");
+      box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Loading...</p>`;
+      const snap = await getDocs(collection(db, "operatorLogs"));
+      const items = [];
+      snap.forEach(d => {
+        const x = d.data();
+        if (x.username === currentEmp.username) items.push(x);
+      });
+      if (!items.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">No completed logs yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(x => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="font-extrabold text-[#062454]">${x.type}</span>
+            <span class="text-[10px] font-bold ${x.status === 'Approved' ? 'text-green-700' : 'text-amber-600'}">${x.status}</span>
+          </div>
+          <p class="text-slate-600">${x.summary || "-"}</p>
+          <p class="text-[10px] text-slate-400">${x.dateStr || "-"}</p>
+        </div>
+      `).join("");
+    }
 
-    // 6. Reset Password via Admin OTP
-    window.requestAdminOTP = async () => {
-      const user = (document.getElementById("rpUser").value || currentEmp?.username || "").trim().toLowerCase();
-      if (!user) { showStatus("Enter your username", true); return; }
-      const snap = await getDoc(doc(db, "employees", user));
-      if (!snap.exists()) { showStatus("Username not found!", true); return; }
+    // SITE CONSUMABLES (Filtered by Assigned Consumables from Admin Onboarding)
+    async function loadSiteConsumables() {
+      const box = document.getElementById("opConsumablesList");
+      box.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-4">Loading...</p>`;
+      const snap = await getDocs(collection(db, "consumables"));
+      const allConsumables = [];
+      snap.forEach(d => allConsumables.push({ id: d.id, ...d.data() }));
+
+      const allowedCons = currentEmp.assignedConsumables || [];
+      const visibleConsumables = allConsumables.filter(c => {
+        if (c.visibleToEmployees === false) return false;
+        if (allowedCons.length > 0) return allowedCons.includes(c.name);
+        return true;
+      });
+
+      if (!visibleConsumables.length) {
+        box.innerHTML = `<div class="col-span-2 bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">No consumables assigned.</div>`;
+        return;
+      }
+      box.innerHTML = visibleConsumables.map(c => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 text-xs">
+          <p class="font-extrabold text-[#062454] truncate">${c.name}</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">Unit: ${c.unit || "-"}</p>
+        </div>
+      `).join("");
+    }
+
+    // OTP RESET REQUEST
+    window.requestOtpReset = async () => {
+      const u = (document.getElementById("otpUsername").value || "").trim().toLowerCase();
+      const msg = document.getElementById("otpMsg");
+      if (!u) return;
       const otp = String(Math.floor(100000 + Math.random() * 900000));
-      await setDoc(doc(db, "passwordResets", user), { username: user, otp, status: "Pending", requestedAt: new Date().toLocaleString(), createdAt: serverTimestamp() });
-      document.getElementById("rpUser").value = user;
-      document.getElementById("otpStep1").classList.add("hidden");
-      document.getElementById("otpStep2").classList.remove("hidden");
+      await setDoc(doc(db, "passwordResets", u), {
+        username: u,
+        otp,
+        requestedAt: new Date().toLocaleString("en-GB")
+      });
+      msg.textContent = "OTP sent to Admin Portal!";
     };
 
-    window.verifyOTPAndReset = async () => {
-      const user = document.getElementById("rpUser").value.trim().toLowerCase(), otp = document.getElementById("rpOtp").value.trim(), newPass = document.getElementById("rpNewPass").value;
-      if (newPass.length < 6) { showStatus("Password min 6 characters", true); return; }
-      const snap = await getDoc(doc(db, "passwordResets", user));
-      if (!snap.exists() || snap.data().otp !== otp) { showStatus("Invalid OTP! Contact Admin.", true); return; }
-      await updateDoc(doc(db, "employees", user), { password: newPass, updatedAt: serverTimestamp() });
-      await deleteDoc(doc(db, "passwordResets", user));
-      closeModal("resetOtpModal");
-      document.getElementById("otpStep1").classList.remove("hidden");
-      document.getElementById("otpStep2").classList.add("hidden");
-      showStatus("Password changed successfully!");
-    };
-
-    const saved = localStorage.getItem("kbfs_emp_user");
-    if (saved) getDoc(doc(db, "employees", saved)).then(s => { if (s.exists()) { currentEmp = s.data(); initApp(); } });
+    // AUTO-RESTORE SESSION
+    (async function restoreSession() {
+      const saved = localStorage.getItem("kbfs_op_user");
+      if (!saved) return;
+      const snap = await getDoc(doc(db, "employees", saved));
+      if (snap.exists()) {
+        currentEmp = { username: saved, ...snap.data() };
+        showDashboard();
+      }
+    })();
   </script>
-  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
