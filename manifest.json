@@ -1,6 +1,6 @@
 {
-  "name": "Kannadiga-Tech Employee App",
-  "short_name": "KBFS App",
+  "name": "KBFS App",
+  "short_name": "Kannadiga-tech",
   "start_url": "operator.html",
   "display": "standalone",
   "background_color": "#ffffff",
