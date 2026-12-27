@@ -3,429 +3,495 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal - Kannadiga-Tech</title>
+  <title>Dynamics 365 Admin Portal - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    }
+    .d365-card {
+      background: #ffffff;
+      border: 1px solid #e1dfdd;
+      box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.05), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.04);
+      border-radius: 2px;
+    }
+    .d365-input {
+      border: 1px solid #8a8886;
+      border-radius: 2px;
+      background: #ffffff;
+      color: #323130;
+    }
+    .d365-input:focus {
+      outline: none;
+      border-color: #0078d4;
+      box-shadow: inset 0 0 0 1px #0078d4;
+    }
+    .d365-btn-primary {
+      background: #0078d4;
+      color: #ffffff;
+      border-radius: 2px;
+    }
+    .d365-btn-primary:hover {
+      background: #106ebe;
+    }
+    .d365-nav-item {
+      border-left: 3px solid transparent;
+      color: #323130;
+    }
+    .d365-nav-item:hover {
+      background: #edebe9;
+    }
+    .d365-nav-active {
+      background: #edebe9;
+      border-left: 3px solid #0078d4;
+      font-weight: 600;
+      color: #201f1e;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+<body class="bg-[#faf9f8] text-[#323130] min-h-screen">
 
-  <!-- ADMIN LOGIN SCREEN -->
-  <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#062454]">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-7 shadow-2xl border border-slate-200">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-2xl mb-3 shadow">K.</div>
-        <h1 class="text-xl font-extrabold text-[#062454]">Admin Portal Login</h1>
-        <p class="text-xs text-slate-500 mt-1">Kannadiga Beverages &amp; Facility Services</p>
+  <!-- ADMIN LOGIN SCREEN (Dynamics 365 Style) -->
+  <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#f3f2f1]" style="background-image: radial-gradient(#e1dfdd 1px, transparent 1px); background-size: 20px 20px;">
+    <div class="d365-card w-full max-w-[400px] p-9 bg-white">
+      <div class="mb-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 bg-[#002050] text-yellow-400 flex items-center justify-center font-bold text-sm rounded-[2px]">K.</div>
+          <div>
+            <span class="text-sm font-semibold text-[#201f1e] block leading-none">Kannadiga-Tech</span>
+            <span class="text-[11px] text-[#0078d4] font-medium">Dynamics 365 Business Portal</span>
+          </div>
+        </div>
+        <h1 class="text-2xl font-semibold text-[#201f1e]">Sign in</h1>
+        <p class="text-xs text-[#605e5c] mt-1">Kannadiga Beverages &amp; Facility Services</p>
       </div>
-      <div id="adminLoginErr" class="hidden mb-3 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
-      <form id="adminLoginForm" class="space-y-3.5">
-        <input id="adminUser" required placeholder="Admin Username" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <input id="adminPass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
-          Login to Admin Portal
-        </button>
+      <div id="adminLoginErr" class="hidden mb-4 p-2.5 bg-[#fde7e9] text-[#a4262c] text-xs border-l-4 border-[#a4262c]"></div>
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#323130] mb-1">Admin Username</label>
+          <input id="adminUser" required placeholder="Enter username" class="d365-input w-full px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#323130] mb-1">Password</label>
+          <input id="adminPass" type="password" required placeholder="Enter password" class="d365-input w-full px-3 py-2 text-sm" />
+        </div>
+        <div class="pt-2">
+          <button type="submit" class="d365-btn-primary w-full font-semibold py-2.5 text-sm transition">
+            Sign in to Admin Portal
+          </button>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- MAIN ADMIN WORKSPACE -->
-  <div id="adminApp" class="hidden min-h-screen flex">
+  <!-- MAIN ADMIN WORKSPACE (Dynamics 365 App Shell) -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- Mobile Overlay -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
+    <!-- DYNAMICS 365 TOP SUITE BAR -->
+    <header class="h-12 bg-[#002050] text-white px-3 sm:px-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden w-8 h-8 hover:bg-white/10 flex items-center justify-center rounded-[2px]">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-grip text-sm opacity-90"></i>
+          <span class="text-sm font-semibold tracking-tight">Dynamics 365</span>
+          <span class="hidden sm:inline text-white/40">|</span>
+          <span class="hidden sm:inline text-xs font-normal text-sky-200">Kannadiga-Tech Business Portal</span>
+        </div>
+      </div>
 
-    <!-- Left Navy Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-[#062454] text-white z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
-      <div>
-        <div class="flex items-center justify-between border-b border-white/15 pb-3.5 mb-4">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-yellow-400 text-[#062454] font-black flex items-center justify-center">K.</div>
-            <div>
-              <h2 class="text-sm font-extrabold leading-tight">Kannadiga-Tech</h2>
-              <p class="text-[10px] text-sky-300">Admin Console</p>
-            </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden md:inline text-xs text-slate-200"><i class="fa-solid fa-user-shield mr-1"></i> Admin</span>
+        <button onclick="logoutAdmin()" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="flex flex-1 min-h-0 relative">
+
+      <!-- Mobile Overlay -->
+      <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/30 z-30 lg:hidden"></div>
+
+      <!-- DYNAMICS 365 LEFT SITEMAP NAVIGATION -->
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-150 flex flex-col justify-between">
+        <div class="py-3">
+          <div class="px-4 pb-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#605e5c]">
+            Navigation
           </div>
-          <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          <nav class="space-y-0.5 text-[13px]">
+            <button onclick="showSection('empSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-users w-4 text-[#0078d4]"></i> Employees</button>
+            <button onclick="showSection('machSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-mug-hot w-4 text-[#0078d4]"></i> Machines</button>
+            <button onclick="showSection('consSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Consumables</button>
+            <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
+            <button onclick="showSection('logsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-clipboard-check w-4 text-[#0078d4]"></i> Operator Logs</button>
+            <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
+            <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
+          </nav>
         </div>
 
-        <nav class="space-y-1 text-xs font-semibold">
-          <button onclick="showSection('empSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-users w-4"></i> Employees</button>
-          <button onclick="showSection('machSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-mug-hot w-4"></i> Machines</button>
-          <button onclick="showSection('consSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-boxes-stacked w-4"></i> Consumables</button>
-          <button onclick="showSection('dcSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-file-invoice w-4"></i> DC Receipts</button>
-          <button onclick="showSection('logsSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-clipboard-check w-4"></i> Operator Logs</button>
-          <button onclick="showSection('otpSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-4"></i> OTP Resets</button>
-          <button onclick="showSection('bgEditorSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-image w-4"></i> Backgrounds</button>
-        </nav>
-      </div>
-
-      <div class="space-y-2 border-t border-white/15 pt-3 text-xs font-semibold">
-        <a href="operator.html" target="_blank" class="block text-center bg-white/10 hover:bg-white/20 py-2 rounded-xl"><i class="fa-solid fa-mobile-screen mr-1"></i> Open Operator App</a>
-        <a href="login.html" target="_blank" class="block text-center bg-white/10 hover:bg-white/20 py-2 rounded-xl"><i class="fa-solid fa-building mr-1"></i> Company Portal</a>
-        <button onclick="logoutAdmin()" class="w-full bg-red-600 hover:bg-red-700 py-2 rounded-xl font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Logout</button>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-
-      <!-- Top Header (With Direct Logout Button) -->
-      <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow-sm">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-[#062454]">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <h1 id="pageTitle" class="text-base sm:text-lg font-extrabold text-[#062454]">Employees</h1>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0 ml-2">
-          <span class="hidden sm:inline text-xs font-bold text-slate-600"><i class="fa-solid fa-user-shield text-[#062454] mr-1"></i> Admin</span>
-          <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+        <div class="p-3 border-t border-[#e1dfdd] space-y-1.5 text-xs bg-[#faf9f8]">
+          <a href="operator.html" target="_blank" class="flex items-center justify-center gap-1.5 bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] py-1.5 rounded-[2px] font-semibold">
+            <i class="fa-solid fa-mobile-screen text-[#0078d4]"></i> Open Operator App
+          </a>
+          <a href="login.html" target="_blank" class="flex items-center justify-center gap-1.5 bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] py-1.5 rounded-[2px] font-semibold">
+            <i class="fa-solid fa-building text-[#0078d4]"></i> Company Portal
+          </a>
+          <button onclick="logoutAdmin()" class="w-full bg-[#d13438] hover:bg-[#a4262c] text-white py-1.5 rounded-[2px] font-semibold">
             <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
           </button>
         </div>
-      </header>
+      </aside>
 
-      <!-- Toast Notification -->
-      <div id="adminToast" class="hidden mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center"></div>
+      <!-- MAIN CONTENT AREA -->
+      <div class="flex-1 flex flex-col min-w-0">
 
-      <main class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
-
-        <!-- 1. EMPLOYEES SECTION (Auto ID KBFS1001+, Auto Password, Site Dropdown & Consumables) -->
-        <section id="empSection" class="space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Employee Onboarding</h2>
-            <form id="empForm" class="space-y-4 text-xs">
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Full Name *</label>
-                  <input id="eFullName" required oninput="autoGeneratePassword()" placeholder="e.g., Ramesh Kumar" class="w-full px-3 py-2 border rounded-xl" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Phone Number *</label>
-                  <input id="ePhone" type="tel" maxlength="10" required oninput="autoGeneratePassword()" placeholder="10-digit Mobile No" class="w-full px-3 py-2 border rounded-xl" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Company / Site *</label>
-                  <select id="eCompany" required onchange="renderOnboardingConsumables()" class="w-full px-3 py-2 border rounded-xl bg-slate-50 font-semibold">
-                    <option value="">-- Select Company / Site --</option>
-                    <option value="Syngene">Syngene</option>
-                    <option value="Wipro">Wipro</option>
-                    <option value="HCLTech">HCLTech</option>
-                    <option value="Bosch">Bosch</option>
-                    <option value="ELCITA">ELCITA</option>
-                    <option value="IDFC First Bank">IDFC First Bank</option>
-                    <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Emp ID (Auto)</label>
-                  <input id="eEmpId" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-bold text-[#062454]" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">User ID (Auto)</label>
-                  <input id="eUsername" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-mono font-bold text-[#062454]" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Password (Auto: Name + Phone)</label>
-                  <input id="ePassword" readonly placeholder="Enter Name & Phone" class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-mono font-bold text-green-700" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Entry Mode</label>
-                  <select id="eEntryMode" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
-                    <option value="consumption">Mode: Today Consumption</option>
-                    <option value="closing">Mode: Closing Stock</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Medical Test Date</label>
-                  <input id="eMedTest" type="date" class="w-full px-3 py-2 border rounded-xl" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Medical Expiry Date</label>
-                  <input id="eMedExp" type="date" class="w-full px-3 py-2 border rounded-xl" />
-                </div>
-              </div>
-
-              <!-- Assign Site Consumables during Onboarding -->
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <label class="font-bold text-[#062454]">Assign Consumables for this Site (tick maadida items maatra Employee App alli kanutte):</label>
-                  <button type="button" onclick="toggleAllOnboardingCons()" class="text-[11px] font-bold text-blue-600 hover:underline">Select / Clear All</button>
-                </div>
-                <div id="eConsumablesBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
-                  <p class="text-slate-400 col-span-full">Loading consumables...</p>
-                </div>
-              </div>
-
-              <button type="submit" class="w-full sm:w-auto bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-6 rounded-xl shadow-sm">
-                <i class="fa-solid fa-user-plus mr-1.5"></i> Onboard &amp; Save Employee
-              </button>
-            </form>
+        <!-- DYNAMICS 365 COMMAND / TITLE BAR -->
+        <div class="bg-white border-b border-[#e1dfdd] px-5 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-[#605e5c]">Kannadiga Beverages &amp; Facility Services / Admin</p>
+            <h1 id="pageTitle" class="text-lg font-semibold text-[#201f1e]">Employees</h1>
           </div>
+        </div>
 
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Registered Employees</h2>
-            <table class="w-full text-xs text-left">
-              <thead>
-                <tr class="border-b text-slate-500">
-                  <th class="py-2 pr-3">Emp ID</th>
-                  <th class="py-2 pr-3">Name</th>
-                  <th class="py-2 pr-3">Phone</th>
-                  <th class="py-2 pr-3">User ID</th>
-                  <th class="py-2 pr-3">Password</th>
-                  <th class="py-2 pr-3">Site</th>
-                  <th class="py-2 pr-3">Consumables</th>
-                  <th class="py-2 pr-3">Medical Exp</th>
-                  <th class="py-2 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="empTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
+        <!-- Toast Notification -->
+        <div id="adminToast" class="hidden mx-5 mt-3 p-2.5 text-xs font-semibold text-center border-l-4"></div>
 
-        <!-- 2. MACHINES SECTION -->
-        <section id="machSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add Machine</h2>
-            <form id="machForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-              <input id="mNumber" required placeholder="Machine No (e.g., FLTR-00888)" class="px-3 py-2 border rounded-xl" />
-              <select id="mType" class="px-3 py-2 border rounded-xl bg-slate-50">
-                <option value="FLTR">FLTR (8 Beverages)</option>
-                <option value="INDP">INDP (6 Beverages)</option>
-              </select>
-              <input id="mCompany" required placeholder="Company / Site" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Add Machine</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Machine No</th><th class="py-2 pr-3">Type</th><th class="py-2 pr-3">Site</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="machTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
+        <main class="p-4 sm:p-5 space-y-4 max-w-6xl w-full">
 
-        <!-- 3. CONSUMABLES MASTER SECTION -->
-        <section id="consSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add Consumable Item</h2>
-            <form id="consForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <input id="cName" required placeholder="Item Name (e.g., Filter Coffee)" class="px-3 py-2 border rounded-xl" />
-              <input id="cUnit" required placeholder="Unit (e.g., Kg, Pkt, Box)" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Add Consumable</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Item</th><th class="py-2 pr-3">Unit</th><th class="py-2 pr-3">Employee Visibility</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="consTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 4. DC RECEIPTS SECTION -->
-        <section id="dcSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add DC Receipt</h2>
-            <form id="dcForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
-              <input id="dcNum" required placeholder="DC No" class="px-3 py-2 border rounded-xl" />
-              <input id="dcCompany" required placeholder="Site / Company" class="px-3 py-2 border rounded-xl" />
-              <input id="dcItem" required placeholder="Item" class="px-3 py-2 border rounded-xl" />
-              <input id="dcQty" type="number" step="0.01" required placeholder="Qty" class="px-3 py-2 border rounded-xl" />
-              <input id="dcUnit" required placeholder="Unit" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Save DC</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">DC No</th><th class="py-2 pr-3">Site</th><th class="py-2 pr-3">Item</th><th class="py-2 pr-3">Qty</th><th class="py-2 pr-3">Date</th></tr></thead>
-              <tbody id="dcTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 5. OPERATOR LOGS SECTION -->
-        <section id="logsSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Operator Logs &amp; Approvals</h2>
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Type</th><th class="py-2 pr-3">Employee</th><th class="py-2 pr-3">Summary</th><th class="py-2 pr-3">Status</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="logsTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 6. OTP PASSWORD RESETS -->
-        <section id="otpSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Operator OTP Reset Requests</h2>
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Username</th><th class="py-2 pr-3">6-Digit OTP</th><th class="py-2 pr-3">Requested At</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="otpTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 7. BACKGROUND PHOTO EDITOR (Exact 9:16 Mobile & 16:9 Desktop Mockup) -->
-        <section id="bgEditorSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-[#062454]">Background Photo Editor</h2>
-                <p class="text-[11px] text-slate-500">Choose a photo and drag/zoom directly inside <b>Mobile (9:16)</b> or <b>Desktop (16:9)</b></p>
-              </div>
-              <span id="bgSaveStatus" class="text-xs font-bold text-green-700"></span>
-            </div>
-
-            <!-- Page Selector + Active Screen Switcher -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">1. Select Page</label>
-                <select id="bgPageSelect" onchange="loadPageBgSettings()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold text-[#062454] bg-slate-50">
-                  <option value="operatorLogin">Operator Login Page (operator.html)</option>
-                  <option value="homePage">Home / Welcome Page (index.html)</option>
-                  <option value="companyPortal">Company Portal Login (login.html)</option>
-                  <option value="portalWorkspace">Company Portal Workspace (portal.html)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">2. Editing Screen</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" id="btnEditMobile" onclick="selectEditTarget('mobile')"
-                          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition">
-                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile (9:16)
-                  </button>
-                  <button type="button" id="btnEditDesktop" onclick="selectEditTarget('desktop')"
-                          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition">
-                    <i class="fa-solid fa-desktop mr-1"></i> Desktop (16:9)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Upload / Drag & Drop Zone -->
-            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-3.5 text-center cursor-pointer transition">
-              <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
-              <p class="text-xs font-bold text-[#062454]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
-            </div>
-
-            <!-- Controls (Applies to selected screen) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fit Mode</label>
-                <select id="bgFitMode" onchange="applyControlToActive()" class="w-full px-2 py-1.5 border rounded-lg text-xs font-bold bg-white">
-                  <option value="cover">Cover (Fill Screen)</option>
-                  <option value="contain">Fit (Full Photo)</option>
-                </select>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
-                  <span>Zoom</span><span id="bgZoomVal">100%</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="stepBgZoom(-10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">−</button>
-                  <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="applyControlToActive()" class="w-full" />
-                  <button type="button" onclick="stepBgZoom(10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">+</button>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
-                  <span>Left / Right</span><span id="bgPosXVal">50%</span>
-                </div>
-                <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
-                  <span>Up / Down</span><span id="bgPosYVal">50%</span>
-                </div>
-                <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
-              </div>
-            </div>
-
-            <!-- SIDE-BY-SIDE: MOBILE (9:16) & DESKTOP (16:9) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6">
-              <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-8">
-
-                <!-- MOBILE VIEW (PORTRAIT 9:16) -->
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="mb-2.5 bg-[#062454] text-white px-4 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-mobile-screen"></i> Mobile View
+          <!-- 1. EMPLOYEES SECTION (Auto ID KBFS1001+, Auto Password, Site Dropdown & Consumables) -->
+          <section id="empSection" class="space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-4">Employee Onboarding</h2>
+              <form id="empForm" class="space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Full Name *</label>
+                    <input id="eFullName" required oninput="autoGeneratePassword()" placeholder="e.g., Ramesh Kumar" class="d365-input w-full px-3 py-1.5" />
                   </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Phone Number *</label>
+                    <input id="ePhone" type="tel" maxlength="10" required oninput="autoGeneratePassword()" placeholder="10-digit Mobile No" class="d365-input w-full px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Company / Site *</label>
+                    <select id="eCompany" required onchange="renderOnboardingConsumables()" class="d365-input w-full px-3 py-1.5 font-semibold">
+                      <option value="">-- Select Company / Site --</option>
+                      <option value="Syngene">Syngene</option>
+                      <option value="Wipro">Wipro</option>
+                      <option value="HCLTech">HCLTech</option>
+                      <option value="Bosch">Bosch</option>
+                      <option value="ELCITA">ELCITA</option>
+                      <option value="IDFC First Bank">IDFC First Bank</option>
+                      <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Emp ID (Auto)</label>
+                    <input id="eEmpId" readonly class="d365-input w-full px-3 py-1.5 bg-[#f3f2f1] font-semibold text-[#0078d4]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">User ID (Auto)</label>
+                    <input id="eUsername" readonly class="d365-input w-full px-3 py-1.5 bg-[#f3f2f1] font-mono font-semibold text-[#0078d4]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Password (Auto: Name + Phone)</label>
+                    <input id="ePassword" readonly placeholder="Enter Name & Phone" class="d365-input w-full px-3 py-1.5 bg-[#f3f2f1] font-mono font-semibold text-[#107c10]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Entry Mode</label>
+                    <select id="eEntryMode" class="d365-input w-full px-3 py-1.5">
+                      <option value="consumption">Mode: Today Consumption</option>
+                      <option value="closing">Mode: Closing Stock</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Medical Test Date</label>
+                    <input id="eMedTest" type="date" class="d365-input w-full px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Medical Expiry Date</label>
+                    <input id="eMedExp" type="date" class="d365-input w-full px-3 py-1.5" />
+                  </div>
+                </div>
 
-                  <!-- iPhone-style Frame (9:16) -->
-                  <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
-                       class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#062454] transition cursor-pointer">
-                    <!-- Editable Screen -->
-                    <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                      <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
-                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-                      <!-- Top Status Bar & Dynamic Island -->
-                      <div class="relative z-10 flex items-center justify-between px-4 pt-2.5 text-[9px] font-bold text-slate-900 pointer-events-none">
-                        <span>9:41</span>
-                        <div class="w-16 h-4 bg-black rounded-full"></div>
-                        <div class="flex items-center gap-1"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></div>
+                <!-- Assign Site Consumables during Onboarding -->
+                <div class="bg-[#faf9f8] border border-[#e1dfdd] p-3.5 rounded-[2px]">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <label class="font-semibold text-[#201f1e]">Assign Consumables for this Site (tick maadida items maatra Employee App alli kanutte):</label>
+                    <button type="button" onclick="toggleAllOnboardingCons()" class="text-[11px] font-semibold text-[#0078d4] hover:underline">Select / Clear All</button>
+                  </div>
+                  <div id="eConsumablesBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
+                    <p class="text-[#605e5c] col-span-full">Loading consumables...</p>
+                  </div>
+                </div>
+
+                <button type="submit" class="d365-btn-primary w-full sm:w-auto font-semibold py-2 px-5">
+                  <i class="fa-solid fa-user-plus mr-1.5"></i> Onboard &amp; Save Employee
+                </button>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Registered Employees</h2>
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Emp ID</th>
+                    <th class="py-2 px-2">Name</th>
+                    <th class="py-2 px-2">Phone</th>
+                    <th class="py-2 px-2">User ID</th>
+                    <th class="py-2 px-2">Password</th>
+                    <th class="py-2 px-2">Site</th>
+                    <th class="py-2 px-2">Consumables</th>
+                    <th class="py-2 px-2">Medical Exp</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="empTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 2. MACHINES SECTION -->
+          <section id="machSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add Machine</h2>
+              <form id="machForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <input id="mNumber" required placeholder="Machine No (e.g., FLTR-00888)" class="d365-input px-3 py-1.5" />
+                <select id="mType" class="d365-input px-3 py-1.5">
+                  <option value="FLTR">FLTR (8 Beverages)</option>
+                  <option value="INDP">INDP (6 Beverages)</option>
+                </select>
+                <input id="mCompany" required placeholder="Company / Site" class="d365-input px-3 py-1.5" />
+                <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Add Machine</button>
+              </form>
+            </div>
+            <div class="d365-card p-5 overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">Machine No</th><th class="py-2 px-2">Type</th><th class="py-2 px-2">Site</th><th class="py-2 px-2 text-right">Action</th></tr></thead>
+                <tbody id="machTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 3. CONSUMABLES MASTER SECTION -->
+          <section id="consSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add Consumable Item</h2>
+              <form id="consForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <input id="cName" required placeholder="Item Name (e.g., Filter Coffee)" class="d365-input px-3 py-1.5" />
+                <input id="cUnit" required placeholder="Unit (e.g., Kg, Pkt, Box)" class="d365-input px-3 py-1.5" />
+                <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Add Consumable</button>
+              </form>
+            </div>
+            <div class="d365-card p-5 overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">Item</th><th class="py-2 px-2">Unit</th><th class="py-2 px-2">Employee Visibility</th><th class="py-2 px-2 text-right">Action</th></tr></thead>
+                <tbody id="consTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4. DC RECEIPTS SECTION -->
+          <section id="dcSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add DC Receipt</h2>
+              <form id="dcForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                <input id="dcNum" required placeholder="DC No" class="d365-input px-3 py-1.5" />
+                <input id="dcCompany" required placeholder="Site / Company" class="d365-input px-3 py-1.5" />
+                <input id="dcItem" required placeholder="Item" class="d365-input px-3 py-1.5" />
+                <input id="dcQty" type="number" step="0.01" required placeholder="Qty" class="d365-input px-3 py-1.5" />
+                <input id="dcUnit" required placeholder="Unit" class="d365-input px-3 py-1.5" />
+                <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Save DC</button>
+              </form>
+            </div>
+            <div class="d365-card p-5 overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">DC No</th><th class="py-2 px-2">Site</th><th class="py-2 px-2">Item</th><th class="py-2 px-2">Qty</th><th class="py-2 px-2">Date</th></tr></thead>
+                <tbody id="dcTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 5. OPERATOR LOGS SECTION -->
+          <section id="logsSection" class="hidden space-y-4">
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Operator Logs &amp; Approvals</h2>
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">Date</th><th class="py-2 px-2">Type</th><th class="py-2 px-2">Employee</th><th class="py-2 px-2">Summary</th><th class="py-2 px-2">Status</th><th class="py-2 px-2 text-right">Action</th></tr></thead>
+                <tbody id="logsTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 6. OTP PASSWORD RESETS -->
+          <section id="otpSection" class="hidden space-y-4">
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Operator OTP Reset Requests</h2>
+              <table class="w-full text-xs text-left">
+                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">Username</th><th class="py-2 px-2">6-Digit OTP</th><th class="py-2 px-2">Requested At</th><th class="py-2 px-2 text-right">Action</th></tr></thead>
+                <tbody id="otpTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 7. BACKGROUND PHOTO EDITOR (Exact 9:16 Mobile & 16:9 Desktop Mockup) -->
+          <section id="bgEditorSection" class="hidden space-y-4">
+            <div class="d365-card p-4 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#edebe9] pb-3">
+                <div>
+                  <h2 class="text-base font-semibold text-[#201f1e]">Background Photo Editor</h2>
+                  <p class="text-[11px] text-[#605e5c]">Choose a photo and drag/zoom directly inside <b>Mobile (9:16)</b> or <b>Desktop (16:9)</b></p>
+                </div>
+                <span id="bgSaveStatus" class="text-xs font-semibold text-[#107c10]"></span>
+              </div>
+
+              <!-- Page Selector + Active Screen Switcher -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#323130] mb-1">1. Select Page</label>
+                  <select id="bgPageSelect" onchange="loadPageBgSettings()" class="d365-input w-full px-3 py-2 text-sm font-semibold">
+                    <option value="operatorLogin">Operator Login Page (operator.html)</option>
+                    <option value="homePage">Home / Welcome Page (index.html)</option>
+                    <option value="companyPortal">Company Portal Login (login.html)</option>
+                    <option value="portalWorkspace">Company Portal Workspace (portal.html)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#323130] mb-1">2. Editing Screen</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btnEditMobile" onclick="selectEditTarget('mobile')"
+                            class="py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#0078d4] text-white border border-[#0078d4] transition">
+                      <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile (9:16)
+                    </button>
+                    <button type="button" id="btnEditDesktop" onclick="selectEditTarget('desktop')"
+                            class="py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#faf9f8] text-[#323130] border border-[#8a8886] transition">
+                      <i class="fa-solid fa-desktop mr-1"></i> Desktop (16:9)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload / Drag & Drop Zone -->
+              <div id="bgDropZone" class="border border-dashed border-[#0078d4] bg-[#eff6fc] hover:bg-[#deecf9] p-3.5 text-center cursor-pointer transition rounded-[2px]">
+                <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+                <p class="text-xs font-semibold text-[#004578]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
+              </div>
+
+              <!-- Controls (Applies to selected screen) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#faf9f8] p-3 border border-[#e1dfdd]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#323130] mb-1">Fit Mode</label>
+                  <select id="bgFitMode" onchange="applyControlToActive()" class="d365-input w-full px-2 py-1 text-xs font-semibold">
+                    <option value="cover">Cover (Fill Screen)</option>
+                    <option value="contain">Fit (Full Photo)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-[#323130] mb-1">
+                    <span>Zoom</span><span id="bgZoomVal">100%</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="stepBgZoom(-10)" class="px-2 py-0.5 bg-white border border-[#8a8886] font-bold text-xs">−</button>
+                    <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="applyControlToActive()" class="w-full" />
+                    <button type="button" onclick="stepBgZoom(10)" class="px-2 py-0.5 bg-white border border-[#8a8886] font-bold text-xs">+</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-[#323130] mb-1">
+                    <span>Left / Right</span><span id="bgPosXVal">50%</span>
+                  </div>
+                  <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-[#323130] mb-1">
+                    <span>Up / Down</span><span id="bgPosYVal">50%</span>
+                  </div>
+                  <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
+                </div>
+              </div>
+
+              <!-- SIDE-BY-SIDE: MOBILE (9:16) & DESKTOP (16:9) -->
+              <div class="bg-[#f3f2f1] border border-[#e1dfdd] p-4 sm:p-6">
+                <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-8">
+
+                  <!-- MOBILE VIEW (PORTRAIT 9:16) -->
+                  <div class="flex flex-col items-center shrink-0">
+                    <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
+                      <i class="fa-solid fa-mobile-screen"></i> Mobile View
+                    </div>
+
+                    <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
+                         class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#0078d4] transition cursor-pointer">
+                      <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                        <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
+                             class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                        <div class="relative z-10 flex items-center justify-between px-4 pt-2.5 text-[9px] font-bold text-slate-900 pointer-events-none">
+                          <span>9:41</span>
+                          <div class="w-16 h-4 bg-black rounded-full"></div>
+                          <div class="flex items-center gap-1"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
+                      <i class="fa-solid fa-mobile-screen text-lg text-[#0078d4]"></i>
+                      <div class="leading-tight">
+                        <p class="text-xs font-semibold">Mobile View</p>
+                        <p class="text-[11px] text-[#605e5c]">Portrait (9:16)</p>
                       </div>
                     </div>
                   </div>
 
-                  <div class="mt-2.5 flex items-center gap-2 text-[#062454]">
-                    <i class="fa-solid fa-mobile-screen text-lg text-blue-600"></i>
-                    <div class="leading-tight">
-                      <p class="text-xs font-extrabold">Mobile View</p>
-                      <p class="text-[11px] font-semibold text-slate-600">Portrait (9:16)</p>
+                  <!-- DESKTOP VIEW (LANDSCAPE 16:9) -->
+                  <div class="flex flex-col items-center w-full max-w-[660px]">
+                    <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
+                      <i class="fa-solid fa-desktop"></i> Desktop View
+                    </div>
+
+                    <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
+                         class="w-full bg-neutral-900 rounded-xl p-[8px] pb-[14px] shadow-2xl ring-2 ring-transparent transition cursor-pointer">
+                      <div id="desktopScreenBox" class="relative w-full aspect-video bg-white rounded-md overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                        <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop View" draggable="false"
+                             class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                      </div>
+                    </div>
+                    <div class="w-28 h-12 bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner"></div>
+                    <div class="w-48 h-2.5 bg-gradient-to-b from-neutral-600 to-neutral-900 rounded-t-sm rounded-b-md shadow-md"></div>
+
+                    <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
+                      <i class="fa-solid fa-desktop text-lg text-[#0078d4]"></i>
+                      <div class="leading-tight">
+                        <p class="text-xs font-semibold">Desktop View</p>
+                        <p class="text-[11px] text-[#605e5c]">Landscape (16:9)</p>
+                      </div>
                     </div>
                   </div>
+
                 </div>
+              </div>
 
-                <!-- DESKTOP VIEW (LANDSCAPE 16:9) -->
-                <div class="flex flex-col items-center w-full max-w-[660px]">
-                  <div class="mb-2.5 bg-[#062454] text-white px-4 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-desktop"></i> Desktop View
-                  </div>
-
-                  <!-- Thin-Bezel Monitor Frame (16:9) -->
-                  <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
-                       class="w-full bg-neutral-900 rounded-xl p-[8px] pb-[14px] shadow-2xl ring-2 ring-transparent transition cursor-pointer">
-                    <!-- Editable Screen -->
-                    <div id="desktopScreenBox" class="relative w-full aspect-video bg-white rounded-md overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                      <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop View" draggable="false"
-                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-                    </div>
-                  </div>
-                  <!-- Monitor Stand -->
-                  <div class="w-28 h-12 bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner"></div>
-                  <div class="w-48 h-2.5 bg-gradient-to-b from-neutral-600 to-neutral-900 rounded-t-sm rounded-b-md shadow-md"></div>
-
-                  <div class="mt-2.5 flex items-center gap-2 text-[#062454]">
-                    <i class="fa-solid fa-desktop text-lg text-blue-600"></i>
-                    <div class="leading-tight">
-                      <p class="text-xs font-extrabold">Desktop View</p>
-                      <p class="text-[11px] font-semibold text-slate-600">Landscape (16:9)</p>
-                    </div>
-                  </div>
-                </div>
-
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button onclick="saveBgToFirebase()" class="d365-btn-primary flex-1 font-semibold py-2 px-4 text-sm">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Backgrounds
+                </button>
+                <button onclick="resetBgControls()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold py-2 px-4 text-sm rounded-[2px]">
+                  Reset Screen
+                </button>
+                <button onclick="clearPageBg()" class="bg-[#fde7e9] hover:bg-[#f8c4c9] text-[#a4262c] border border-[#f1707b] font-semibold py-2 px-4 text-sm rounded-[2px]">
+                  Remove Custom
+                </button>
               </div>
             </div>
+          </section>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap gap-2.5 pt-1">
-              <button onclick="saveBgToFirebase()" class="flex-1 bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Backgrounds
-              </button>
-              <button onclick="resetBgControls()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Reset Screen
-              </button>
-              <button onclick="clearPageBg()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Remove Custom
-              </button>
-            </div>
-          </div>
-        </section>
-
-      </main>
+        </main>
+      </div>
     </div>
   </div>
 
@@ -450,8 +516,8 @@
       const el = document.getElementById("adminToast");
       el.textContent = msg;
       el.className = isErr
-        ? "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-red-50 text-red-700 border border-red-200"
-        : "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-green-50 text-green-700 border border-green-200";
+        ? "mx-5 mt-3 p-2.5 text-xs font-semibold text-center bg-[#fde7e9] text-[#a4262c] border-l-4 border-[#a4262c]"
+        : "mx-5 mt-3 p-2.5 text-xs font-semibold text-center bg-[#dff6dd] text-[#107c10] border-l-4 border-[#107c10]";
       el.classList.remove("hidden");
       setTimeout(() => el.classList.add("hidden"), 3500);
     };
@@ -465,6 +531,14 @@
       Object.keys(titles).forEach(k => document.getElementById(k).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.getElementById("pageTitle").textContent = titles[id] || "Admin Portal";
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("d365-nav-active");
+        if ((btn.getAttribute("onclick") || "").includes(id)) {
+          btn.classList.add("d365-nav-active");
+        }
+      });
+
       document.getElementById("sidebar").classList.add("-translate-x-full");
       document.getElementById("sidebarOverlay").classList.add("hidden");
       if (id === "empSection") loadEmployees();
@@ -522,13 +596,13 @@
       const box = document.getElementById("eConsumablesBox");
       if (!box) return;
       if (!allConsumablesList.length) {
-        box.innerHTML = `<p class="text-slate-400 col-span-full">Consumables illa. Modalu "Consumables" tab alli items add maadi.</p>`;
+        box.innerHTML = `<p class="text-[#605e5c] col-span-full">Consumables illa. Modalu "Consumables" tab alli items add maadi.</p>`;
         return;
       }
       box.innerHTML = allConsumablesList.map(c => `
-        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-[#062454]">
-          <input type="checkbox" name="empCons" value="${c.name}" class="rounded text-[#062454]" />
-          <span class="font-semibold text-slate-700 truncate">${c.name} <span class="text-slate-400">(${c.unit || '-'})</span></span>
+        <label class="flex items-center gap-2 bg-white border border-[#e1dfdd] rounded-[2px] px-2.5 py-2 cursor-pointer hover:border-[#0078d4]">
+          <input type="checkbox" name="empCons" value="${c.name}" class="accent-[#0078d4]" />
+          <span class="font-semibold text-[#323130] truncate">${c.name} <span class="text-[#605e5c] font-normal">(${c.unit || '-'})</span></span>
         </label>
       `).join("");
     };
@@ -609,7 +683,7 @@
 
     async function loadEmployees() {
       const tb = document.getElementById("empTableBody");
-      tb.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
       await loadCompaniesAndConsumables();
       await prepareNextEmpId();
 
@@ -620,16 +694,16 @@
         const consText = (x.assignedConsumables && x.assignedConsumables.length)
           ? x.assignedConsumables.join(", ")
           : "All";
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${x.empId || "-"}</td>
-          <td class="py-2 pr-3">${x.fullName || "-"}</td>
-          <td class="py-2 pr-3">${x.phone || "-"}</td>
-          <td class="py-2 pr-3 font-mono">${x.username || d.id}</td>
-          <td class="py-2 pr-3 font-mono font-bold text-green-700">${x.password || "-"}</td>
-          <td class="py-2 pr-3 font-semibold">${x.company || "-"}</td>
-          <td class="py-2 pr-3 max-w-[160px] truncate text-[11px]">${consText}</td>
-          <td class="py-2 pr-3 text-red-600">${x.medExpiryDate || "-"}</td>
-          <td class="py-2 text-right"><button onclick="delEmp('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold text-[#0078d4]">${x.empId || "-"}</td>
+          <td class="py-2 px-2">${x.fullName || "-"}</td>
+          <td class="py-2 px-2">${x.phone || "-"}</td>
+          <td class="py-2 px-2 font-mono">${x.username || d.id}</td>
+          <td class="py-2 px-2 font-mono font-semibold text-[#107c10]">${x.password || "-"}</td>
+          <td class="py-2 px-2 font-semibold">${x.company || "-"}</td>
+          <td class="py-2 px-2 max-w-[160px] truncate text-[11px]">${consText}</td>
+          <td class="py-2 px-2 text-[#a4262c]">${x.medExpiryDate || "-"}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delEmp('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
         </tr>`;
       });
     }
@@ -657,11 +731,11 @@
       const snap = await getDocs(collection(db, "machines"));
       snap.forEach(d => {
         const m = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${m.machineNumber}</td>
-          <td class="py-2 pr-3">${m.machineType}</td>
-          <td class="py-2 pr-3">${m.company}</td>
-          <td class="py-2 text-right"><button onclick="delMach('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold text-[#0078d4]">${m.machineNumber}</td>
+          <td class="py-2 px-2">${m.machineType}</td>
+          <td class="py-2 px-2">${m.company}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delMach('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
         </tr>`;
       });
     }
@@ -688,15 +762,15 @@
       snap.forEach(d => {
         const c = d.data();
         const vis = c.visibleToEmployees !== false;
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${c.name}</td>
-          <td class="py-2 pr-3">${c.unit || "-"}</td>
-          <td class="py-2 pr-3">
-            <button onclick="toggleConsVis('${d.id}', ${!vis})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${vis ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}">
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold">${c.name}</td>
+          <td class="py-2 px-2">${c.unit || "-"}</td>
+          <td class="py-2 px-2">
+            <button onclick="toggleConsVis('${d.id}', ${!vis})" class="px-2.5 py-0.5 text-[10px] font-semibold border ${vis ? 'bg-[#dff6dd] text-[#107c10] border-[#107c10]/30' : 'bg-[#f3f2f1] text-[#605e5c] border-[#c8c6c4]'}">
               ${vis ? "Visible" : "Hidden"}
             </button>
           </td>
-          <td class="py-2 text-right"><button onclick="delCons('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
+          <td class="py-2 px-2 text-right"><button onclick="delCons('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
         </tr>`;
       });
     }
@@ -726,12 +800,12 @@
       const snap = await getDocs(collection(db, "dcReceipts"));
       snap.forEach(d => {
         const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${x.dcNumber}</td>
-          <td class="py-2 pr-3">${x.company}</td>
-          <td class="py-2 pr-3">${x.item}</td>
-          <td class="py-2 pr-3">${x.qty} ${x.unit}</td>
-          <td class="py-2 pr-3">${x.receivedDate}</td>
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold text-[#0078d4]">${x.dcNumber}</td>
+          <td class="py-2 px-2">${x.company}</td>
+          <td class="py-2 px-2">${x.item}</td>
+          <td class="py-2 px-2">${x.qty} ${x.unit}</td>
+          <td class="py-2 px-2">${x.receivedDate}</td>
         </tr>`;
       });
     }
@@ -743,13 +817,13 @@
       const snap = await getDocs(collection(db, "operatorLogs"));
       snap.forEach(d => {
         const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 text-[11px]">${x.dateStr || "-"}</td>
-          <td class="py-2 pr-3 font-bold">${x.type}</td>
-          <td class="py-2 pr-3">${x.empName || x.username}</td>
-          <td class="py-2 pr-3 max-w-xs truncate">${x.summary || "-"}</td>
-          <td class="py-2 pr-3 font-bold ${x.status === 'Approved' ? 'text-green-700' : 'text-amber-600'}">${x.status}</td>
-          <td class="py-2 text-right">${x.status !== 'Approved' ? `<button onclick="approveLog('${d.id}')" class="bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button>` : 'Done'}</td>
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 text-[11px]">${x.dateStr || "-"}</td>
+          <td class="py-2 px-2 font-semibold">${x.type}</td>
+          <td class="py-2 px-2">${x.empName || x.username}</td>
+          <td class="py-2 px-2 max-w-xs truncate">${x.summary || "-"}</td>
+          <td class="py-2 px-2 font-semibold ${x.status === 'Approved' ? 'text-[#107c10]' : 'text-[#8a5700]'}">${x.status}</td>
+          <td class="py-2 px-2 text-right">${x.status !== 'Approved' ? `<button onclick="approveLog('${d.id}')" class="bg-[#107c10] text-white px-2.5 py-1 rounded-[2px] font-semibold">Approve</button>` : 'Done'}</td>
         </tr>`;
       });
     }
@@ -762,11 +836,11 @@
       const snap = await getDocs(collection(db, "passwordResets"));
       snap.forEach(d => {
         const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-mono font-bold">${x.username}</td>
-          <td class="py-2 pr-3 font-mono text-base font-extrabold text-[#062454]">${x.otp}</td>
-          <td class="py-2 pr-3">${x.requestedAt || "-"}</td>
-          <td class="py-2 text-right"><button onclick="delOTP('${d.id}')" class="text-red-600 font-bold">Clear</button></td>
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-mono font-semibold">${x.username}</td>
+          <td class="py-2 px-2 font-mono text-base font-bold text-[#0078d4]">${x.otp}</td>
+          <td class="py-2 px-2">${x.requestedAt || "-"}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delOTP('${d.id}')" class="text-[#a4262c] font-semibold">Clear</button></td>
         </tr>`;
       });
     }
@@ -784,11 +858,11 @@
     const fileInput = document.getElementById("bgFileInput");
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => handleBgFile(e.target.files[0]));
-    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("border-[#062454]"); });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-[#062454]"));
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("border-[#004578]"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-[#004578]"));
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
-      dropZone.classList.remove("border-[#062454]");
+      dropZone.classList.remove("border-[#004578]");
       if (e.dataTransfer.files[0]) handleBgFile(e.dataTransfer.files[0]);
     });
 
@@ -822,15 +896,15 @@
       const wrapD = document.getElementById("desktopFrameWrap");
 
       if (target === "mobile") {
-        btnM.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition";
-        btnD.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition";
-        wrapM.classList.add("ring-4", "ring-[#062454]");
-        wrapD.classList.remove("ring-4", "ring-[#062454]");
+        btnM.className = "py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#0078d4] text-white border border-[#0078d4] transition";
+        btnD.className = "py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#faf9f8] text-[#323130] border border-[#8a8886] transition";
+        wrapM.classList.add("ring-4", "ring-[#0078d4]");
+        wrapD.classList.remove("ring-4", "ring-[#0078d4]");
       } else {
-        btnD.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition";
-        btnM.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition";
-        wrapD.classList.add("ring-4", "ring-[#062454]");
-        wrapM.classList.remove("ring-4", "ring-[#062454]");
+        btnD.className = "py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#0078d4] text-white border border-[#0078d4] transition";
+        btnM.className = "py-2 px-3 rounded-[2px] text-xs font-semibold bg-[#faf9f8] text-[#323130] border border-[#8a8886] transition";
+        wrapD.classList.add("ring-4", "ring-[#0078d4]");
+        wrapM.classList.remove("ring-4", "ring-[#0078d4]");
       }
       syncSlidersFromActive();
     };
