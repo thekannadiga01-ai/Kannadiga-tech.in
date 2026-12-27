@@ -202,13 +202,13 @@
           </div>
         </section>
 
-        <!-- 7. BACKGROUND PHOTO EDITOR (Real Mobile & Desktop Screen Frames) -->
+        <!-- 7. BACKGROUND PHOTO EDITOR (Exact 9:16 Mobile & 16:9 Desktop Mockup) -->
         <section id="bgEditorSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-extrabold text-[#062454]">Background Photo Editor</h2>
-                <p class="text-[11px] text-slate-500">Select target page, choose photo, then edit directly inside <b>Mobile</b> &amp; <b>Desktop</b> screens</p>
+                <p class="text-[11px] text-slate-500">Choose a photo and drag/zoom directly inside <b>Mobile (9:16)</b> or <b>Desktop (16:9)</b></p>
               </div>
               <span id="bgSaveStatus" class="text-xs font-bold text-green-700"></span>
             </div>
@@ -216,7 +216,7 @@
             <!-- Page Selector + Active Screen Switcher -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">1. Select Target Page</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">1. Select Page</label>
                 <select id="bgPageSelect" onchange="loadPageBgSettings()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold text-[#062454] bg-slate-50">
                   <option value="operatorLogin">Operator Login Page (operator.html)</option>
                   <option value="homePage">Home / Welcome Page (index.html)</option>
@@ -229,137 +229,128 @@
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" id="btnEditMobile" onclick="selectEditTarget('mobile')"
                           class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition">
-                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile Screen
+                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile (9:16)
                   </button>
                   <button type="button" id="btnEditDesktop" onclick="selectEditTarget('desktop')"
                           class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition">
-                    <i class="fa-solid fa-desktop mr-1"></i> Desktop Screen
+                    <i class="fa-solid fa-desktop mr-1"></i> Desktop (16:9)
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Gallery Upload / Drag & Drop Zone -->
-            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-4 text-center cursor-pointer transition">
+            <!-- Upload / Drag & Drop Zone -->
+            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-3.5 text-center cursor-pointer transition">
               <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
-              <i class="fa-solid fa-cloud-arrow-up text-xl text-[#062454] mb-1"></i>
-              <p class="text-xs font-bold text-[#062454]">Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
+              <p class="text-xs font-bold text-[#062454]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
             </div>
 
-            <!-- Zoom, Fit & Position Controls (Applies to currently selected screen) -->
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border">
+            <!-- Controls (Applies to selected screen) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Fit Mode</label>
-                <select id="bgFitMode" onchange="applyControlToActive()" class="w-full px-2.5 py-1.5 border rounded-lg text-xs font-bold bg-white">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fit Mode</label>
+                <select id="bgFitMode" onchange="applyControlToActive()" class="w-full px-2 py-1.5 border rounded-lg text-xs font-bold bg-white">
                   <option value="cover">Cover (Fill Screen)</option>
                   <option value="contain">Fit (Full Photo)</option>
                 </select>
               </div>
               <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                   <span>Zoom</span><span id="bgZoomVal">100%</span>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1">
                   <button type="button" onclick="stepBgZoom(-10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">−</button>
                   <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="applyControlToActive()" class="w-full" />
                   <button type="button" onclick="stepBgZoom(10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">+</button>
                 </div>
               </div>
               <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                   <span>Left / Right</span><span id="bgPosXVal">50%</span>
                 </div>
                 <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                   <span>Up / Down</span><span id="bgPosYVal">50%</span>
                 </div>
                 <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
               </div>
             </div>
 
-            <!-- REAL SIDE-BY-SIDE MOBILE & DESKTOP SCREEN FRAMES -->
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start bg-slate-200/70 p-4 rounded-2xl border border-slate-300">
+            <!-- SIDE-BY-SIDE: MOBILE (9:16) & DESKTOP (16:9) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6">
+              <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-8">
 
-              <!-- MOBILE PHONE FRAME -->
-              <div class="xl:col-span-4 flex flex-col items-center">
-                <span class="text-xs font-extrabold text-[#062454] mb-2"><i class="fa-solid fa-mobile-screen mr-1"></i> Mobile View (Drag to adjust)</span>
-                <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
-                     class="relative w-[260px] h-[500px] bg-slate-900 rounded-[2.2rem] p-2.5 shadow-2xl ring-4 ring-[#062454] transition">
-                  <!-- Top Speaker Notch -->
-                  <div class="w-20 h-3.5 bg-slate-900 rounded-b-xl mx-auto absolute top-2 left-1/2 -translate-x-1/2 z-30"></div>
-                  <!-- Actual Editable Mobile Screen -->
-                  <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[1.7rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                    <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile Preview" draggable="false"
-                         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-                    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
-                    <!-- Sample Login Card -->
-                    <div class="relative z-10 w-full h-full flex items-center justify-center p-3 pointer-events-none">
-                      <div class="bg-white/95 shadow-lg border border-slate-200 p-3 rounded-lg w-full max-w-[195px]">
-                        <div class="flex items-center gap-1.5 mb-2">
-                          <div class="w-5 h-5 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-[10px]">K.</div>
-                          <span class="text-[10px] font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
-                        </div>
-                        <p class="text-xs font-semibold text-[#1b1b1b] mb-1.5">Sign in</p>
-                        <div class="h-4 border-b border-slate-400 text-[8px] text-slate-400 flex items-end pb-0.5 mb-1.5">Username</div>
-                        <div class="h-4 border-b border-slate-400 text-[8px] text-slate-400 flex items-end pb-0.5 mb-2">Password</div>
-                        <div class="flex justify-end"><span class="bg-[#0067b8] text-white text-[8px] font-semibold px-2.5 py-0.5">Sign in</span></div>
+                <!-- MOBILE VIEW (PORTRAIT 9:16) -->
+                <div class="flex flex-col items-center shrink-0">
+                  <div class="mb-2.5 bg-[#062454] text-white px-4 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-mobile-screen"></i> Mobile View
+                  </div>
+
+                  <!-- iPhone-style Frame (9:16) -->
+                  <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
+                       class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#062454] transition cursor-pointer">
+                    <!-- Editable Screen -->
+                    <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                      <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
+                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                      <!-- Top Status Bar & Dynamic Island -->
+                      <div class="relative z-10 flex items-center justify-between px-4 pt-2.5 text-[9px] font-bold text-slate-900 pointer-events-none">
+                        <span>9:41</span>
+                        <div class="w-16 h-4 bg-black rounded-full"></div>
+                        <div class="flex items-center gap-1"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <!-- DESKTOP MONITOR FRAME -->
-              <div class="xl:col-span-8 flex flex-col items-center w-full">
-                <span class="text-xs font-extrabold text-[#062454] mb-2"><i class="fa-solid fa-desktop mr-1"></i> Desktop View (Drag to adjust)</span>
-                <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
-                     class="w-full max-w-[680px] bg-slate-900 rounded-2xl p-2.5 shadow-2xl ring-2 ring-transparent transition">
-                  <!-- Top Browser Bar -->
-                  <div class="flex items-center gap-1.5 px-2 pb-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-                    <div class="ml-2 bg-slate-800 text-slate-300 text-[10px] px-3 py-0.5 rounded-md flex-1 truncate">https://kannadiga-tech.in</div>
-                  </div>
-                  <!-- Actual Editable Desktop Screen -->
-                  <div id="desktopScreenBox" class="relative w-full h-[360px] bg-white rounded-lg overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                    <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop Preview" draggable="false"
-                         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-                    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
-                    <!-- Sample Login Card -->
-                    <div class="relative z-10 w-full h-full flex items-center justify-center p-4 pointer-events-none">
-                      <div class="bg-white/95 shadow-xl border border-slate-200 p-5 rounded-xl w-full max-w-[260px]">
-                        <div class="flex items-center gap-2 mb-3">
-                          <div class="w-6 h-6 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-xs">K.</div>
-                          <div class="leading-none">
-                            <span class="text-xs font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
-                            <span class="block text-[9px] font-semibold text-[#0067b8]">Operations • KBFS</span>
-                          </div>
-                        </div>
-                        <p class="text-sm font-semibold text-[#1b1b1b] mb-2">Sign in</p>
-                        <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-2">Username (kbfs0001)</div>
-                        <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-3">Password</div>
-                        <div class="flex justify-end"><span class="bg-[#0067b8] text-white text-[10px] font-semibold px-3 py-1">Sign in</span></div>
-                      </div>
+                  <div class="mt-2.5 flex items-center gap-2 text-[#062454]">
+                    <i class="fa-solid fa-mobile-screen text-lg text-blue-600"></i>
+                    <div class="leading-tight">
+                      <p class="text-xs font-extrabold">Mobile View</p>
+                      <p class="text-[11px] font-semibold text-slate-600">Portrait (9:16)</p>
                     </div>
                   </div>
                 </div>
-                <!-- Monitor Stand -->
-                <div class="w-24 h-4 bg-slate-700 rounded-b-md"></div>
-                <div class="w-40 h-2 bg-slate-600 rounded-full"></div>
-              </div>
 
+                <!-- DESKTOP VIEW (LANDSCAPE 16:9) -->
+                <div class="flex flex-col items-center w-full max-w-[660px]">
+                  <div class="mb-2.5 bg-[#062454] text-white px-4 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-desktop"></i> Desktop View
+                  </div>
+
+                  <!-- Thin-Bezel Monitor Frame (16:9) -->
+                  <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
+                       class="w-full bg-neutral-900 rounded-xl p-[8px] pb-[14px] shadow-2xl ring-2 ring-transparent transition cursor-pointer">
+                    <!-- Editable Screen -->
+                    <div id="desktopScreenBox" class="relative w-full aspect-video bg-white rounded-md overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                      <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop View" draggable="false"
+                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                    </div>
+                  </div>
+                  <!-- Monitor Stand -->
+                  <div class="w-28 h-12 bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner"></div>
+                  <div class="w-48 h-2.5 bg-gradient-to-b from-neutral-600 to-neutral-900 rounded-t-sm rounded-b-md shadow-md"></div>
+
+                  <div class="mt-2.5 flex items-center gap-2 text-[#062454]">
+                    <i class="fa-solid fa-desktop text-lg text-blue-600"></i>
+                    <div class="leading-tight">
+                      <p class="text-xs font-extrabold">Desktop View</p>
+                      <p class="text-[11px] font-semibold text-slate-600">Landscape (16:9)</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
             </div>
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-2.5 pt-1">
               <button onclick="saveBgToFirebase()" class="flex-1 bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Settings
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Backgrounds
               </button>
               <button onclick="resetBgControls()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Reset Current Screen
+                Reset Screen
               </button>
               <button onclick="clearPageBg()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 px-4 rounded-xl text-sm">
                 Remove Custom
@@ -621,7 +612,7 @@
     }
     window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
 
-    // 7. BACKGROUND PHOTO EDITOR (Separate Mobile & Desktop State)
+    // 7. BACKGROUND PHOTO EDITOR (Separate Mobile 9:16 & Desktop 16:9 State)
     let currentBgDataUrl = "";
     let activeTarget = "mobile";
     let bgState = {
@@ -723,7 +714,6 @@
       });
     }
 
-    // Enable Direct Dragging inside BOTH Mobile & Desktop Screens
     function attachDrag(boxId, target) {
       const box = document.getElementById(boxId);
       let dragging = false, sx = 0, sy = 0, ox = 50, oy = 50;
