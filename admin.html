@@ -123,7 +123,7 @@
                   <input id="eEmpId" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-bold text-[#062454]" />
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-600 mb-1">User ID <th class="py-2 pr-3">Password</th> (Auto)</label>
+                  <label class="block font-bold text-slate-600 mb-1">User ID (Auto)</label>
                   <input id="eUsername" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-mono font-bold text-[#062454]" />
                 </div>
                 <div>
@@ -173,6 +173,7 @@
                   <th class="py-2 pr-3">Name</th>
                   <th class="py-2 pr-3">Phone</th>
                   <th class="py-2 pr-3">User ID</th>
+                  <th class="py-2 pr-3">Password</th>
                   <th class="py-2 pr-3">Site</th>
                   <th class="py-2 pr-3">Consumables</th>
                   <th class="py-2 pr-3">Medical Exp</th>
@@ -608,31 +609,6 @@
 
     async function loadEmployees() {
       const tb = document.getElementById("empTableBody");
-      tb.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-slate-400">Loading...</td><td class="py-2 pr-3 font-mono font-bold text-green-700">${x.password || "-"}</td></tr>`;
-      await loadCompaniesAndConsumables();
-      await prepareNextEmpId();
-
-      const snap = await getDocs(collection(db, "employees"));
-      tb.innerHTML = "";
-      snap.forEach(d => {
-        const x = d.data();
-        const consText = (x.assignedConsumables && x.assignedConsumables.length)
-          ? x.assignedConsumables.join(", ")
-          : "All";
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${x.empId || "-"}</td>
-          <td class="py-2 pr-3">${x.fullName || "-"}</td>
-          <td class="py-2 pr-3">${x.phone || "-"}</td>
-          <td class="py-2 pr-3 font-mono">${x.username || d.id}</td>
-          <td class="py-2 pr-3 font-semibold">${x.company || "-"}</td>
-          <td class="py-2 pr-3 max-w-[160px] truncate text-[11px]">${consText}</td>
-          <td class="py-2 pr-3 text-red-600">${x.medExpiryDate || "-"}</td>
-          <td class="py-2 text-right"><button onclick="delEmp('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
-        </tr>`;
-      });
-    }
-    window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(async function loadEmployees() {
-      const tb = document.getElementById("empTableBody");
       tb.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
       await loadCompaniesAndConsumables();
       await prepareNextEmpId();
@@ -656,7 +632,8 @@
           <td class="py-2 text-right"><button onclick="delEmp('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
         </tr>`;
       });
-    }); };
+    }
+    window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(); };
 
     // 2. MACHINES
     document.getElementById("machForm").addEventListener("submit", async (e) => {
