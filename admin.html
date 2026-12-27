@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -267,12 +267,53 @@
               </div>
             </div>
 
-            <!-- Interactive Drag-to-Position Preview -->
-            <div>
-              <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Live Preview (Photo mele finger/mouse inda <b>drag</b> maadi position adjust maadi):</p>
-              <div id="bgPreviewBox" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-300 bg-slate-200 cursor-grab active:cursor-grabbing select-none">
-                <img id="bgPreviewImg" src="./login-bg.png" alt="Preview" draggable="false"
-                     class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-75" />
+            <!-- View Switcher (Mobile / Desktop) & Live Sample Preview -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-600">
+                  Live Sample Preview (Photo mele <b>drag</b> maadi position adjust maadi):
+                </p>
+                <div class="inline-flex rounded-xl bg-slate-200 p-1 text-xs font-bold">
+                  <button type="button" id="btnViewMobile" onclick="setPreviewMode('mobile')"
+                          class="px-3 py-1 rounded-lg bg-[#062454] text-white transition">
+                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile View
+                  </button>
+                  <button type="button" id="btnViewDesktop" onclick="setPreviewMode('desktop')"
+                          class="px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition">
+                    <i class="fa-solid fa-desktop mr-1"></i> Desktop View
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preview Container -->
+              <div class="flex justify-center bg-slate-200/80 p-3 rounded-2xl border border-slate-300">
+                <div id="bgPreviewBox"
+                     class="relative w-full h-[520px] max-w-[320px] rounded-2xl overflow-hidden border-2 border-slate-400 bg-white cursor-grab active:cursor-grabbing select-none shadow-lg transition-all duration-300">
+                  <!-- Background Image -->
+                  <img id="bgPreviewImg" src="./login-bg.png" alt="Preview" draggable="false"
+                       class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-75" />
+                  <!-- Soft Overlay -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
+
+                  <!-- Sample Login Card Overlay (Shows how it looks on live page) -->
+                  <div id="sampleOverlay" class="relative z-10 w-full h-full flex items-center justify-center p-4 pointer-events-none">
+                    <div class="bg-white/95 backdrop-blur-sm shadow-xl border border-slate-200/80 p-4 rounded-xl w-full max-w-[230px]">
+                      <div class="flex items-center gap-2 mb-2.5">
+                        <div class="w-6 h-6 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-xs">K.</div>
+                        <div class="leading-none">
+                          <span class="text-xs font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
+                          <span class="block text-[9px] font-semibold text-[#0067b8]">Operations • KBFS</span>
+                        </div>
+                      </div>
+                      <p class="text-sm font-semibold text-[#1b1b1b] mb-2">Sign in</p>
+                      <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-2">Username (kbfs0001)</div>
+                      <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-3">Password</div>
+                      <div class="flex justify-end">
+                        <span class="bg-[#0067b8] text-white text-[10px] font-semibold px-3 py-1">Sign in</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -602,6 +643,24 @@
     previewBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
     previewBox.addEventListener("touchmove", (e) => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
     previewBox.addEventListener("touchend", () => { isDraggingBg = false; });
+
+    window.setPreviewMode = (mode) => {
+      const box = document.getElementById("bgPreviewBox");
+      const btnM = document.getElementById("btnViewMobile");
+      const btnD = document.getElementById("btnViewDesktop");
+      if (mode === "mobile") {
+        box.style.maxWidth = "320px";
+        box.style.height = "520px";
+        btnM.className = "px-3 py-1 rounded-lg bg-[#062454] text-white transition";
+        btnD.className = "px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition";
+      } else {
+        box.style.maxWidth = "100%";
+        box.style.height = "340px";
+        btnD.className = "px-3 py-1 rounded-lg bg-[#062454] text-white transition";
+        btnM.className = "px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition";
+      }
+      updateBgPreview();
+    };
 
     window.stepBgZoom = (delta) => {
       const el = document.getElementById("bgZoomRange");
