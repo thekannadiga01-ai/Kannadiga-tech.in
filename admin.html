@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Portal - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -10,18 +10,26 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex">
 
-  <!-- LEFT NAVY SIDEBAR -->
-  <aside class="w-64 bg-[#062454] text-white flex flex-col justify-between min-h-screen sticky top-0 h-screen shrink-0 shadow-xl">
+  <!-- MOBILE MENU OVERLAY -->
+  <div id="adminMenuOverlay" onclick="toggleAdminMenu()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
+
+  <!-- SIDEBAR (Mobile Slide-Out / Desktop Fixed) -->
+  <aside id="adminSidebar" class="fixed lg:sticky top-0 left-0 z-40 w-64 bg-[#062454] text-white flex flex-col justify-between min-h-screen h-screen shrink-0 shadow-xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
     <div>
       <!-- Brand -->
-      <div class="px-5 py-5 border-b border-white/15 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white text-[#062454] flex items-center justify-center font-black text-2xl shrink-0">
-          K<span class="text-orange-500 text-lg">.</span>
+      <div class="px-5 py-5 border-b border-white/15 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white text-[#062454] flex items-center justify-center font-black text-2xl shrink-0">
+            K<span class="text-orange-500 text-lg">.</span>
+          </div>
+          <div class="leading-tight">
+            <h1 class="text-base font-extrabold tracking-tight">Kannadiga-Tech</h1>
+            <p class="text-[11px] text-sky-300 font-semibold">Admin Portal • KBFS</p>
+          </div>
         </div>
-        <div class="leading-tight">
-          <h1 class="text-base font-extrabold tracking-tight">Kannadiga-Tech</h1>
-          <p class="text-[11px] text-sky-300 font-semibold">Admin Portal • KBFS</p>
-        </div>
+        <button onclick="closeAdminMenu()" class="lg:hidden text-slate-300 hover:text-white text-xl" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
       <!-- Navigation -->
@@ -59,34 +67,39 @@
   </aside>
 
   <!-- RIGHT FULL-WIDTH WORKSPACE -->
-  <div class="flex-1 flex flex-col min-w-0">
+  <div class="flex-1 flex flex-col min-w-0 w-full">
 
     <!-- Top Header Bar -->
-    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-20 shadow-sm">
-      <div>
-        <h2 id="pageTitle" class="text-xl font-extrabold text-[#062454]">Employee Onboarding &amp; Medical Report</h2>
-        <p class="text-xs text-slate-500">Manage employees, machines, DC receipts, stocks, OTP resets &amp; daily approvals</p>
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+      <div class="flex items-center min-w-0">
+        <button onclick="toggleAdminMenu()" class="lg:hidden mr-3 w-10 h-10 rounded-xl bg-slate-100 text-[#062454] flex items-center justify-center shrink-0 hover:bg-slate-200" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 id="pageTitle" class="text-base sm:text-xl font-extrabold text-[#062454] truncate">Employee Onboarding &amp; Medical Report</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Manage employees, machines, DC receipts, stocks, OTP resets &amp; daily approvals</p>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5 shrink-0 ml-2">
         <div class="text-right hidden sm:block">
           <p class="text-xs font-extrabold text-[#062454]">Bharath K R</p>
           <p class="text-[11px] text-slate-500">ADMIN • KBFS0001</p>
         </div>
-        <div class="w-10 h-10 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
-          <i class="fa-solid fa-user-shield"></i>
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
+          <i class="fa-solid fa-user-shield text-sm sm:text-base"></i>
         </div>
       </div>
     </header>
 
     <!-- Main Content -->
-    <main class="p-6 space-y-6">
+    <main class="p-4 sm:p-6 space-y-6 w-full max-w-full overflow-x-hidden">
 
       <!-- Status Toast -->
       <div id="statusMsg" class="hidden rounded-xl px-4 py-3 text-sm font-semibold"></div>
 
       <!-- SECTION 1: ONBOARDING -->
-      <section id="sec-onboard" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 h-fit">
+      <section id="sec-onboard" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 id="empFormTitle" class="text-sm font-extrabold text-[#062454]">Onboard New Employee</h3>
             <button type="button" onclick="resetEmpForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
@@ -133,8 +146,8 @@
                 <button type="button" onclick="generateStrongPassword()" class="text-xs bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Generate</button>
               </div>
               <div class="flex gap-2">
-                <input id="empPassword" required readonly class="flex-1 px-3 py-2 border rounded-lg text-xs font-mono bg-white font-bold text-green-700" />
-                <button type="button" onclick="copyPwd()" class="bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold">Copy</button>
+                <input id="empPassword" required readonly class="flex-1 min-w-0 px-3 py-2 border rounded-lg text-xs font-mono bg-white font-bold text-green-700" />
+                <button type="button" onclick="copyPwd()" class="bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copy</button>
               </div>
             </div>
             <button type="submit" id="saveEmpBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl">Save Employee</button>
@@ -142,12 +155,12 @@
         </div>
 
         <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b flex justify-between items-center">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-[#062454]">Onboarded Employees</h3>
             <button onclick="loadEmployees()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[680px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th class="px-4 py-3">Employee</th>
@@ -165,8 +178,8 @@
       </section>
 
       <!-- SECTION 2: MACHINES (FLTR / INDP) + EXCEL BULK UPLOAD -->
-      <section id="sec-machines" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 h-fit">
+      <section id="sec-machines" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 id="machFormTitle" class="text-sm font-extrabold text-[#062454]">Add Machine</h3>
             <button type="button" onclick="resetMachForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
@@ -207,12 +220,12 @@
         </div>
 
         <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b flex justify-between items-center">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-[#062454]">Registered Machines</h3>
             <button onclick="loadMachines()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[540px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th class="px-4 py-3">Machine No</th>
@@ -229,8 +242,8 @@
       </section>
 
       <!-- SECTION 3: DC RECEIPTS -->
-      <section id="sec-dc" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 h-fit">
+      <section id="sec-dc" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 id="dcFormTitle" class="text-sm font-extrabold text-[#062454]">Add DC Receipt</h3>
             <button type="button" onclick="resetDCForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
@@ -240,7 +253,7 @@
             <input id="dcCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl" />
             <div class="grid grid-cols-2 gap-3">
               <input id="dcNumber" required placeholder="DC Number" class="w-full px-3 py-2 border rounded-xl" />
-              <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl" />
+              <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl text-xs" />
             </div>
             <input id="dcItem" required placeholder="Consumable Item" class="w-full px-3 py-2 border rounded-xl" />
             <div class="grid grid-cols-2 gap-3">
@@ -254,12 +267,12 @@
         </div>
 
         <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b flex justify-between items-center">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-[#062454]">DC Receipts History</h3>
             <button onclick="loadDCs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[600px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th class="px-4 py-3">DC No</th>
@@ -277,8 +290,8 @@
       </section>
 
       <!-- SECTION 4: STOCK & READINGS -->
-      <section id="sec-stock" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 h-fit">
+      <section id="sec-stock" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 id="stockFormTitle" class="text-sm font-extrabold text-[#062454]">Set Stock &amp; Reading</h3>
             <button type="button" onclick="resetStockForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
@@ -297,12 +310,12 @@
         </div>
 
         <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b flex justify-between items-center">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-[#062454]">Current Site Stocks</h3>
             <button onclick="loadStocks()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[600px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th class="px-4 py-3">Item</th>
@@ -321,8 +334,8 @@
       </section>
 
       <!-- SECTION 5: ATTENDANCE & APPROVALS -->
-      <section id="sec-records" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 h-fit">
+      <section id="sec-records" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 h-fit">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 id="logFormTitle" class="text-sm font-extrabold text-[#062454]">Add / Edit Log</h3>
             <button type="button" onclick="resetLogForm()" class="text-xs text-blue-600 font-semibold hover:underline">Clear</button>
@@ -348,12 +361,12 @@
         </div>
 
         <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b flex justify-between items-center">
+          <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-[#062454]">Attendance, Readings &amp; Consumption Approvals</h3>
             <button onclick="loadLogs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto w-full">
+            <table class="w-full min-w-[660px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th class="px-4 py-3">Type</th>
@@ -372,12 +385,12 @@
 
       <!-- SECTION 6: OTP REQUESTS -->
       <section id="sec-otp" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b flex justify-between items-center">
+        <div class="px-4 sm:px-5 py-4 border-b flex justify-between items-center">
           <h3 class="text-sm font-extrabold text-[#062454]">Password Reset OTP Requests</h3>
           <button onclick="loadOTPs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
+        <div class="overflow-x-auto w-full">
+          <table class="w-full min-w-[540px] text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
               <tr>
                 <th class="px-4 py-3">Username</th>
@@ -410,6 +423,15 @@
       otp: "Password Reset OTP Requests"
     };
 
+    window.toggleAdminMenu = () => {
+      document.getElementById("adminSidebar").classList.toggle("-translate-x-full");
+      document.getElementById("adminMenuOverlay").classList.toggle("hidden");
+    };
+    window.closeAdminMenu = () => {
+      document.getElementById("adminSidebar").classList.add("-translate-x-full");
+      document.getElementById("adminMenuOverlay").classList.add("hidden");
+    };
+
     function showStatus(text, isErr = false) {
       const el = document.getElementById("statusMsg");
       el.textContent = text;
@@ -435,6 +457,7 @@
           : "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-semibold text-left transition";
       });
       document.getElementById("pageTitle").textContent = titles[name];
+      closeAdminMenu();
       if (name === "onboard") await loadEmployees();
       if (name === "machines") await loadMachines();
       if (name === "dc") await loadDCs();
@@ -496,6 +519,7 @@
       document.getElementById("empPassword").value = e.password || "";
       document.getElementById("empFormTitle").textContent = "Edit: " + e.username;
       document.getElementById("saveEmpBtn").textContent = "Update Employee";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.approveEmp = async (u, status) => { await updateDoc(doc(db, "employees", u), { status }); showStatus("Employee " + status); loadEmployees(); };
     window.deleteEmp = async (u) => { if (!confirm("Delete " + u + "?")) return; await deleteDoc(doc(db, "employees", u)); showStatus("Employee deleted!"); loadEmployees(); };
@@ -575,6 +599,7 @@
       document.getElementById("machLocation").value = m.location || "";
       document.getElementById("machFormTitle").textContent = "Edit: " + m.machineNumber;
       document.getElementById("saveMachBtn").textContent = "Update Machine";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.deleteMach = async (k) => { if (!confirm("Delete machine?")) return; await deleteDoc(doc(db, "machines", k)); showStatus("Machine deleted!"); loadMachines(); };
     window.loadMachines = async () => {
@@ -607,7 +632,7 @@
       if (id) await updateDoc(doc(db, "dcReceipts", id), p); else { p.status = "Approved"; p.createdAt = serverTimestamp(); await addDoc(collection(db, "dcReceipts"), p); }
       showStatus("DC Receipt saved!"); resetDCForm(); loadDCs();
     });
-    window.editDC = (id) => { const x = dcCache[id]; if (!x) return; document.getElementById("dcEditId").value = id; document.getElementById("dcCompany").value = x.company; document.getElementById("dcNumber").value = x.dcNumber; document.getElementById("dcDate").value = x.receivedDate; document.getElementById("dcItem").value = x.item; document.getElementById("dcQty").value = x.qty; document.getElementById("dcUnit").value = x.unit; document.getElementById("saveDcBtn").textContent = "Update DC"; };
+    window.editDC = (id) => { const x = dcCache[id]; if (!x) return; document.getElementById("dcEditId").value = id; document.getElementById("dcCompany").value = x.company; document.getElementById("dcNumber").value = x.dcNumber; document.getElementById("dcDate").value = x.receivedDate; document.getElementById("dcItem").value = x.item; document.getElementById("dcQty").value = x.qty; document.getElementById("dcUnit").value = x.unit; document.getElementById("saveDcBtn").textContent = "Update DC"; window.scrollTo({ top: 0, behavior: "smooth" }); };
     window.approveDC = async (id, status) => { await updateDoc(doc(db, "dcReceipts", id), { status }); showStatus("DC " + status); loadDCs(); };
     window.deleteDC = async (id) => { if (!confirm("Delete DC?")) return; await deleteDoc(doc(db, "dcReceipts", id)); showStatus("DC deleted!"); loadDCs(); };
     window.loadDCs = async () => {
@@ -642,7 +667,7 @@
       await setDoc(doc(db, "stocks", key), { company, item, openingStock: op, receivedStock: rec, closingStock: op + rec, month: document.getElementById("stMonth").value, updatedAt: serverTimestamp() }, { merge: true });
       showStatus("Stock saved!"); resetStockForm(); loadStocks();
     });
-    window.editStock = (id) => { const s = stockCache[id]; if (!s) return; document.getElementById("stockEditId").value = id; document.getElementById("stCompany").value = s.company; document.getElementById("stItem").value = s.item; document.getElementById("stOpening").value = s.openingStock; document.getElementById("stReceived").value = s.receivedStock; document.getElementById("stMonth").value = s.month; document.getElementById("saveStockBtn").textContent = "Update Stock"; };
+    window.editStock = (id) => { const s = stockCache[id]; if (!s) return; document.getElementById("stockEditId").value = id; document.getElementById("stCompany").value = s.company; document.getElementById("stItem").value = s.item; document.getElementById("stOpening").value = s.openingStock; document.getElementById("stReceived").value = s.receivedStock; document.getElementById("stMonth").value = s.month; document.getElementById("saveStockBtn").textContent = "Update Stock"; window.scrollTo({ top: 0, behavior: "smooth" }); };
     window.deleteStock = async (id) => { if (!confirm("Delete stock?")) return; await deleteDoc(doc(db, "stocks", id)); showStatus("Stock deleted!"); loadStocks(); };
     window.loadStocks = async () => {
       const body = document.getElementById("stockTableBody"), snap = await getDocs(collection(db, "stocks"));
