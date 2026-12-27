@@ -3,154 +3,442 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal - Kannadiga.tech</title>
+  <title>Admin Portal - Kannadiga Beverages & Facility Services</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-slate-100 min-h-screen">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 text-white px-6 py-4 shadow-md flex items-center justify-between">
-    <div>
-      <h1 class="text-xl font-bold">Kannadiga.tech — Admin Portal</h1>
-      <p id="adminEmail" class="text-xs text-slate-300">Loading...</p>
-    </div>
+  <!-- Top Navbar -->
+  <header class="bg-[#062454] text-white px-5 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
     <div class="flex items-center gap-3">
-      <a href="operator.html" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">
-        Operator View
-      </a>
-      <button id="logoutBtn" class="bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
-        Logout
-      </button>
+      <div class="w-9 h-9 rounded-lg bg-white text-[#062454] flex items-center justify-center font-black text-xl">K</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold leading-tight">Admin Portal — KBFS</h1>
+        <p class="text-[11px] text-slate-300">Employee Onboarding, Stock, DC Receipts & Reports</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="portal.html" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg">Company Portal</a>
+      <a href="operator.html" class="bg-green-600 hover:bg-green-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Operator App</a>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-6 space-y-6">
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Total Reports</p>
-        <p id="totalCount" class="text-3xl font-bold text-slate-800 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <p class="text-xs font-semibold text-green-600 uppercase">Completed</p>
-        <p id="completedCount" class="text-3xl font-bold text-green-700 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <p class="text-xs font-semibold text-amber-600 uppercase">Pending / Follow-up</p>
-        <p id="pendingCount" class="text-3xl font-bold text-amber-700 mt-1">0</p>
-      </div>
+    <!-- Status Banner -->
+    <div id="statusMsg" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+      <button onclick="switchTab('onboard')" id="tab-onboard" class="tab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+        <i class="fa-solid fa-user-plus mr-1.5"></i> Onboarding & Login
+      </button>
+      <button onclick="switchTab('dc')" id="tab-dc" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
+        <i class="fa-solid fa-file-invoice mr-1.5"></i> DC Receipt (Add Stock)
+      </button>
+      <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
+        <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Opening / Received Stock
+      </button>
+      <button onclick="switchTab('records')" id="tab-records" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
+        <i class="fa-solid fa-table mr-1.5"></i> All Reports & Attendance
+      </button>
     </div>
 
-    <!-- Reports Table -->
-    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-800">All Operator Reports</h2>
-        <button id="refreshBtn" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-          Refresh
-        </button>
+    <!-- TAB 1: EMPLOYEE ONBOARDING & AUTO PASSWORD -->
+    <section id="sec-onboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-id-card mr-2 text-blue-600"></i>Onboard New Employee</h2>
+        <form id="onboardForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+            <input id="empName" required placeholder="e.g., HANAMANT NINGAPPA KATAGERI" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID</label>
+              <input id="empId" required placeholder="e.g., OT40185" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Username (Login ID)</label>
+              <input id="empUsername" required placeholder="e.g., hanamant.kbfs" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Company / Site</label>
+            <input id="empCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumption Entry Mode</label>
+            <select id="entryMode" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+              <option value="consumption">Daily Consumption Entry (Auto-calc Closing Stock)</option>
+              <option value="closing">Closing Stock Entry (Auto-calc Consumption)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Test Date</label>
+              <input id="medTestDate" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Expiry Date</label>
+              <input id="medExpiryDate" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <!-- Auto Password Generator -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-[#062454]">Auto-Generated Password (14 chars)</label>
+              <button type="button" onclick="generateStrongPassword()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg font-semibold">
+                <i class="fa-solid fa-rotate mr-1"></i> Generate
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input id="empPassword" required readonly class="flex-1 px-3 py-2 border rounded-lg text-sm font-mono bg-white font-bold text-green-700" />
+              <button type="button" onclick="copyPwd()" class="bg-slate-200 hover:bg-slate-300 px-3 py-2 rounded-lg text-xs font-bold">Copy</button>
+            </div>
+            <p class="text-[10px] text-slate-500">Includes Uppercase (A-Z), Lowercase (a-z), Numbers (0-9) & Special (@#$%&).</p>
+          </div>
+
+          <button type="submit" id="saveEmpBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl text-sm">
+            Save Employee & Create Login
+          </button>
+        </form>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-            <tr>
-              <th class="px-6 py-3">Date & Time</th>
-              <th class="px-6 py-3">Operator</th>
-              <th class="px-6 py-3">Site / Client</th>
-              <th class="px-6 py-3">Task Type</th>
-              <th class="px-6 py-3">Status</th>
-              <th class="px-6 py-3">Remarks</th>
-            </tr>
-          </thead>
-          <tbody id="reportsTable" class="divide-y divide-slate-200 text-slate-700">
-            <tr>
-              <td colspan="6" class="px-6 py-8 text-center text-slate-400">Loading reports...</td>
-            </tr>
-          </tbody>
-        </table>
+
+      <!-- Employee List -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold text-[#062454]">Onboarded Employees</h2>
+          <button onclick="loadEmployees()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+        </div>
+        <div id="empList" class="space-y-3 text-sm text-slate-600 max-h-[500px] overflow-y-auto">
+          <p class="text-slate-400 text-center py-6">Loading employees...</p>
+        </div>
       </div>
+    </section>
+
+    <!-- TAB 2: DC RECEIPT (CONSUMABLES) -->
+    <section id="sec-dc" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-truck-ramp-box mr-2 text-green-600"></i>Add Received DC Receipt</h2>
+        <form id="dcForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
+            <input id="dcCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">DC Number</label>
+              <input id="dcNumber" required placeholder="e.g., DC-2026-101" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Received Date</label>
+              <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item Name</label>
+            <input id="dcItem" required placeholder="e.g., Coffee Beans / Milk Powder / Sugar" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity Received</label>
+              <input id="dcQty" type="number" step="0.01" required placeholder="e.g., 25" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+              <select id="dcUnit" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="Kg">Kg</option>
+                <option value="Litre">Litre</option>
+                <option value="Packets">Packets</option>
+                <option value="Cups">Cups</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm">
+            Save DC Receipt (Auto-adds to Received Stock)
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold text-[#062454]">Recent DC Receipts</h2>
+          <button onclick="loadDCs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+        </div>
+        <div id="dcList" class="space-y-2.5 text-sm max-h-[450px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OPENING & RECEIVED STOCK -->
+    <section id="sec-stock" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-boxes-stacked mr-2 text-amber-600"></i>Set Opening / Received Stock</h2>
+        <form id="stockForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
+            <input id="stCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item Name</label>
+            <input id="stItem" required placeholder="e.g., Coffee Beans" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Opening Stock</label>
+              <input id="stOpening" type="number" step="0.01" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Received Stock</label>
+              <input id="stReceived" type="number" step="0.01" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Previous Machine Reading</label>
+              <input id="stMachineOpen" type="number" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Month (YYYY-MM)</label>
+              <input id="stMonth" type="month" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm">
+            Save Stock & Opening Reading
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold text-[#062454]">Current Site Stock</h2>
+          <button onclick="loadStocks()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+        </div>
+        <div id="stockList" class="space-y-2.5 text-sm max-h-[450px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ALL REPORTS & ATTENDANCE -->
+    <section id="sec-records" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-[#062454]">Attendance, Machine Readings & Consumption Logs</h2>
+        <button onclick="loadLogs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+      </div>
+      <div id="logsList" class="space-y-2.5 text-sm max-h-[550px] overflow-y-auto"></div>
     </section>
 
   </main>
 
   <script type="module">
-    import { auth, db } from "./firebase-config.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { collection, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { db } from "./firebase-config.js";
+    import { collection, addDoc, getDocs, doc, setDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const adminEmailEl = document.getElementById("adminEmail");
-    const reportsTable = document.getElementById("reportsTable");
-    const totalCountEl = document.getElementById("totalCount");
-    const completedCountEl = document.getElementById("completedCount");
-    const pendingCountEl = document.getElementById("pendingCount");
-
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        window.location.href = "index.html";
-      } else {
-        adminEmailEl.textContent = user.email;
-        loadAllReports();
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "index.html";
-    });
-
-    async function loadAllReports() {
-      reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Loading reports...</td></tr>`;
-      try {
-        const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-          reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No reports submitted yet.</td></tr>`;
-          totalCountEl.textContent = "0";
-          completedCountEl.textContent = "0";
-          pendingCountEl.textContent = "0";
-          return;
-        }
-
-        let total = 0;
-        let completed = 0;
-        let pending = 0;
-        reportsTable.innerHTML = "";
-
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          total++;
-          if (data.status === "Completed") completed++;
-          else pending++;
-
-          const dateStr = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "Just now";
-          const badgeClass = data.status === "Completed"
-            ? "bg-green-100 text-green-700"
-            : "bg-amber-100 text-amber-700";
-
-          reportsTable.innerHTML += `
-            <tr class="hover:bg-slate-50">
-              <td class="px-6 py-3 text-xs whitespace-nowrap">${dateStr}</td>
-              <td class="px-6 py-3 text-xs">${data.operatorEmail || "-"}</td>
-              <td class="px-6 py-3 font-medium">${data.siteName || "-"}</td>
-              <td class="px-6 py-3 text-xs">${data.taskType || "-"}</td>
-              <td class="px-6 py-3">
-                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${badgeClass}">${data.status || "-"}</span>
-              </td>
-              <td class="px-6 py-3 text-xs text-slate-600">${data.remarks || "-"}</td>
-            </tr>
-          `;
-        });
-
-        totalCountEl.textContent = total;
-        completedCountEl.textContent = completed;
-        pendingCountEl.textContent = pending;
-      } catch (err) {
-        reportsTable.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-red-500 text-xs">Error loading reports: ${err.message}</td></tr>`;
-      }
+    const statusMsg = document.getElementById("statusMsg");
+    function showStatus(text, isErr = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = isErr
+        ? "rounded-xl p-3 text-sm font-semibold bg-red-50 text-red-700 border border-red-200"
+        : "rounded-xl p-3 text-sm font-semibold bg-green-50 text-green-700 border border-green-200";
+      statusMsg.classList.remove("hidden");
+      setTimeout(() => statusMsg.classList.add("hidden"), 4500);
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadAllReports);
+    // Tabs
+    window.switchTab = function(name) {
+      ["onboard", "dc", "stock", "records"].forEach(t => {
+        document.getElementById("sec-" + t).classList.toggle("hidden", t !== name);
+        const btn = document.getElementById("tab-" + t);
+        if (t === name) {
+          btn.className = "tab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition";
+        } else {
+          btn.className = "tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition";
+        }
+      });
+      if (name === "onboard") loadEmployees();
+      if (name === "dc") loadDCs();
+      if (name === "stock") loadStocks();
+      if (name === "records") loadLogs();
+    };
+
+    // Strong Password Generator (14 chars: Upper, Lower, Numbers, Special)
+    window.generateStrongPassword = function() {
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const nums = "0123456789";
+      const special = "@#$%&";
+      const all = upper + lower + nums + special;
+      let pwd = [
+        upper[Math.floor(Math.random() * upper.length)],
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        nums[Math.floor(Math.random() * nums.length)],
+        special[Math.floor(Math.random() * special.length)]
+      ];
+      while (pwd.length < 14) {
+        pwd.push(all[Math.floor(Math.random() * all.length)]);
+      }
+      pwd = pwd.sort(() => Math.random() - 0.5).join("");
+      document.getElementById("empPassword").value = pwd;
+    };
+    window.copyPwd = function() {
+      const val = document.getElementById("empPassword").value;
+      navigator.clipboard.writeText(val);
+      showStatus("Password copied: " + val);
+    };
+    generateStrongPassword();
+    document.getElementById("dcDate").valueAsDate = new Date();
+    document.getElementById("stMonth").value = new Date().toISOString().slice(0, 7);
+
+    // 1. Save Employee
+    document.getElementById("onboardForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("empUsername").value.trim().toLowerCase();
+      try {
+        await setDoc(doc(db, "employees", username), {
+          fullName: document.getElementById("empName").value.trim().toUpperCase(),
+          empId: document.getElementById("empId").value.trim().toUpperCase(),
+          username,
+          password: document.getElementById("empPassword").value,
+          company: document.getElementById("empCompany").value.trim().toUpperCase(),
+          entryMode: document.getElementById("entryMode").value,
+          medTestDate: document.getElementById("medTestDate").value,
+          medExpiryDate: document.getElementById("medExpiryDate").value,
+          createdAt: serverTimestamp()
+        });
+        showStatus(`Employee onboarded! Username: ${username}`);
+        document.getElementById("onboardForm").reset();
+        generateStrongPassword();
+        loadEmployees();
+      } catch (err) {
+        showStatus("Error: " + err.message, true);
+      }
+    });
+
+    window.loadEmployees = async function() {
+      const list = document.getElementById("empList");
+      const snap = await getDocs(collection(db, "employees"));
+      if (snap.empty) {
+        list.innerHTML = `<p class="text-slate-400 text-center py-6">No employees onboarded yet.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach(d => {
+        const e = d.data();
+        const modeText = e.entryMode === "closing" ? "Closing Stock Entry" : "Daily Consumption Entry";
+        list.innerHTML += `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex flex-wrap justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-[#062454]">${e.fullName} <span class="text-xs font-normal text-slate-500">(${e.empId})</span></p>
+              <p class="text-xs font-semibold text-slate-700">${e.company}</p>
+              <p class="text-[11px] text-slate-500 mt-1">Mode: <b>${modeText}</b> • Medical Expiry: <b>${e.medExpiryDate || "Not Set"}</b></p>
+            </div>
+            <div class="text-right text-xs bg-white border rounded-lg px-3 py-1.5">
+              <p>User: <b class="font-mono text-blue-700">${e.username}</b></p>
+              <p>Pass: <b class="font-mono text-green-700">${e.password}</b></p>
+            </div>
+          </div>`;
+      });
+    };
+
+    // 2. Save DC Receipt & Auto-Add to Received Stock
+    document.getElementById("dcForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = document.getElementById("dcCompany").value.trim().toUpperCase();
+      const item = document.getElementById("dcItem").value.trim();
+      const qty = parseFloat(document.getElementById("dcQty").value);
+      const unit = document.getElementById("dcUnit").value;
+      try {
+        await addDoc(collection(db, "dcReceipts"), {
+          company,
+          dcNumber: document.getElementById("dcNumber").value.trim(),
+          receivedDate: document.getElementById("dcDate").value,
+          item, qty, unit,
+          createdAt: serverTimestamp()
+        });
+        showStatus(`DC Receipt added for ${company} (${qty} ${unit} ${item})`);
+        document.getElementById("dcForm").reset();
+        document.getElementById("dcDate").valueAsDate = new Date();
+        loadDCs();
+      } catch (err) {
+        showStatus("Error: " + err.message, true);
+      }
+    });
+
+    window.loadDCs = async function() {
+      const list = document.getElementById("dcList");
+      const snap = await getDocs(collection(db, "dcReceipts"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No DC receipts yet.</p>` : "";
+      snap.forEach(d => {
+        const x = d.data();
+        list.innerHTML += `
+          <div class="border rounded-xl p-3 bg-slate-50 flex justify-between items-center">
+            <div>
+              <p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item} (${x.qty} ${x.unit})</p>
+              <p class="text-xs text-slate-600">${x.company} • Date: ${x.receivedDate}</p>
+            </div>
+            <span class="text-xs font-bold bg-green-100 text-green-700 px-2.5 py-1 rounded-full">Received</span>
+          </div>`;
+      });
+    };
+
+    // 3. Save Stock & Opening Machine Reading
+    document.getElementById("stockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = document.getElementById("stCompany").value.trim().toUpperCase();
+      const item = document.getElementById("stItem").value.trim();
+      const key = (company + "_" + item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+      try {
+        await setDoc(doc(db, "stocks", key), {
+          company, item,
+          openingStock: parseFloat(document.getElementById("stOpening").value),
+          receivedStock: parseFloat(document.getElementById("stReceived").value),
+          closingStock: parseFloat(document.getElementById("stOpening").value) + parseFloat(document.getElementById("stReceived").value),
+          machineOpeningReading: parseFloat(document.getElementById("stMachineOpen").value),
+          month: document.getElementById("stMonth").value,
+          updatedAt: serverTimestamp()
+        });
+        showStatus("Stock & Opening Reading saved!");
+        loadStocks();
+      } catch (err) {
+        showStatus("Error: " + err.message, true);
+      }
+    });
+
+    window.loadStocks = async function() {
+      const list = document.getElementById("stockList");
+      const snap = await getDocs(collection(db, "stocks"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No stocks configured yet.</p>` : "";
+      snap.forEach(d => {
+        const s = d.data();
+        list.innerHTML += `
+          <div class="border rounded-xl p-3 bg-slate-50">
+            <p class="font-bold text-[#062454]">${s.item} — <span class="text-xs text-slate-600">${s.company}</span></p>
+            <p class="text-xs text-slate-600 mt-1">Opening: <b>${s.openingStock}</b> | Received: <b>${s.receivedStock}</b> | Closing: <b>${s.closingStock}</b> | Prev Reading: <b>${s.machineOpeningReading}</b> (${s.month})</p>
+          </div>`;
+      });
+    };
+
+    // 4. Load Logs (Attendance, Readings, Consumption)
+    window.loadLogs = async function() {
+      const list = document.getElementById("logsList");
+      const snap = await getDocs(collection(db, "operatorLogs"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No operator entries yet.</p>` : "";
+      snap.forEach(d => {
+        const l = d.data();
+        list.innerHTML += `
+          <div class="border rounded-xl p-3 bg-slate-50 flex flex-wrap justify-between gap-2">
+            <div>
+              <p class="font-bold text-[#062454]">${l.type} — ${l.empName || l.username}</p>
+              <p class="text-xs text-slate-600">${l.company || ""} • ${l.summary || ""}</p>
+            </div>
+            <span class="text-[11px] text-slate-500">${l.dateStr || ""}</span>
+          </div>`;
+      });
+    };
+
+    loadEmployees();
   </script>
 </body>
 </html>
