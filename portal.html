@@ -2,323 +2,300 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Portal - Kannadiga Beverages & Facility Services</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Company Portal - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
 
-  <!-- Top Header Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 px-4 py-2.5 flex items-center justify-between gap-4 shadow-sm">
-    <!-- Logo & Brand -->
-    <a href="index.html" class="flex items-center gap-2.5 shrink-0">
-      <div class="relative w-10 h-10 flex items-center justify-center">
-        <span class="text-3xl font-black text-[#062454] tracking-tighter">K</span>
-        <i class="fa-solid fa-leaf text-green-600 text-xs absolute -left-0.5 bottom-1 -rotate-12"></i>
-        <i class="fa-solid fa-droplet text-sky-500 text-[9px] absolute right-0.5 bottom-1.5"></i>
+  <!-- COMPANY PORTAL LOGIN SCREEN -->
+  <div id="portalLoginScreen" class="fixed inset-0 bg-slate-100 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl p-6 space-y-4 border border-slate-200">
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-3xl mb-2 shadow-md">K</div>
+        <h1 class="text-xl font-extrabold text-[#062454]">Company Portal Login</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Enter Username &amp; Password given by Admin</p>
       </div>
-      <div class="leading-tight hidden sm:block">
-        <h1 class="text-sm font-extrabold text-[#062454]">Kannadiga Beverages &amp; Facility Services</h1>
-        <p class="text-[10px] italic text-green-700 font-medium">Service Beyond Expectations</p>
-      </div>
-    </a>
-
-    <!-- Search Bar -->
-    <div class="flex-1 max-w-md">
-      <div class="relative">
-        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input 
-          type="text" 
-          placeholder="Search here..." 
-          class="w-full pl-9 pr-4 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-    </div>
-
-    <!-- Right Notifications & Profile -->
-    <div class="flex items-center gap-4 shrink-0">
-      <button class="relative text-[#062454] hover:text-blue-700">
-        <i class="fa-regular fa-bell text-xl"></i>
-        <span class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
-      </button>
-
-      <div class="flex items-center gap-2.5 border-l border-slate-200 pl-3">
-        <div class="w-9 h-9 rounded-full bg-[#062454] text-white flex items-center justify-center font-bold text-sm">
-          BK
+      <div id="pLoginErr" class="hidden p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+      <form id="portalLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Username</label>
+          <input id="pUser" required placeholder="e.g., admin or bosch" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
         </div>
-        <div class="hidden md:block leading-tight text-left">
-          <p class="text-[10px] text-slate-500">Welcome Back!</p>
-          <p id="userName" class="text-xs font-bold text-[#062454]">Bharath K R <i class="fa-solid fa-chevron-down text-[9px] ml-0.5"></i></p>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+          <input id="pPass" type="password" required placeholder="Enter Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
         </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Body Layout: Sidebar + Content -->
-  <div class="flex flex-1">
-
-    <!-- Left Dark Blue Sidebar -->
-    <aside class="w-56 bg-[#062454] text-white hidden md:flex flex-col justify-between shrink-0">
-      <nav class="p-3 space-y-1 text-xs font-medium">
-        <a href="portal.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#0d6efd] text-white shadow-sm">
-          <i class="fa-solid fa-house w-4 text-center"></i> Dashboard
-        </a>
-        <a href="operator.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-user w-4 text-center"></i> My Profile
-        </a>
-        <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-users w-4 text-center"></i> HR Services</span>
-          <i class="fa-solid fa-chevron-down text-[10px]"></i>
-        </a>
-        <a href="operator.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-calendar-check w-4 text-center"></i> Attendance
-        </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-plane-departure w-4 text-center"></i> Leave Management
-        </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i> Payslips
-        </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-graduation-cap w-4 text-center"></i> Training &amp; Development
-        </a>
-        <a href="admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-chart-line w-4 text-center"></i> Performance
-        </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-shield-halved w-4 text-center"></i> Company Policies
-        </a>
-        <a href="ticket.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 transition">
-          <i class="fa-solid fa-headset w-4 text-center"></i> Support
-        </a>
-        <button id="logoutBtn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 hover:bg-red-600/20 transition mt-2">
-          <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Logout
+        <button type="submit" id="pLoginBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl text-sm transition shadow-md">
+          Login to Portal
         </button>
-      </nav>
+      </form>
+      <p class="text-[11px] text-center text-slate-400">Kannadiga Beverages &amp; Facility Services</p>
+    </div>
+  </div>
 
-      <!-- Bottom Sidebar Banner -->
-      <div class="m-3 p-4 rounded-xl bg-gradient-to-br from-green-600 to-[#0a367d] text-center shadow-inner">
-        <p class="text-lg font-extrabold italic leading-tight tracking-wide">Together<br />We Grow</p>
+  <!-- MAIN COMPANY PORTAL -->
+  <div id="portalMain" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-[#062454] text-white px-5 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white text-[#062454] flex items-center justify-center font-black text-xl">K<span class="text-orange-500 text-sm">.</span></div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">Company Portal — KBFS</h1>
+          <p id="loggedUserLabel" class="text-[11px] text-sky-300 font-semibold">Welcome</p>
+        </div>
       </div>
-    </aside>
+      <div class="flex items-center gap-2">
+        <a href="admin.html" class="hidden sm:inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </a>
+        <a href="operator.html" class="hidden sm:inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          <i class="fa-solid fa-mobile-screen"></i> Operator
+        </a>
+        <button onclick="logoutPortal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+      </div>
+    </header>
 
-    <!-- Main Dashboard Area -->
-    <main class="flex-1 p-4 sm:p-5 space-y-5 overflow-x-hidden">
+    <!-- Dashboard Body -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
 
-      <!-- Welcome Hero Banner -->
-      <section class="relative rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-gradient-to-r from-sky-100 via-white to-blue-50">
-        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div class="lg:col-span-6 p-6 sm:p-8 space-y-1.5 z-10">
-            <p class="text-lg sm:text-xl font-medium text-[#062454]">Welcome to</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#062454] leading-tight">
-              Kannadiga Beverages &amp;<br />
-              Facility Services
-            </h2>
-            <p class="text-2xl sm:text-3xl font-extrabold italic text-green-600">Company Portal</p>
-            <div class="flex items-center gap-2 pt-1">
-              <span class="text-xs italic font-semibold text-[#062454]">Service Beyond Expectations</span>
-              <span class="h-0.5 w-16 bg-green-600 rounded"></span>
-            </div>
-          </div>
-          <div class="lg:col-span-6 hidden lg:block h-48">
-            <img 
-              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" 
-              alt="Corporate Building" 
-              class="w-full h-full object-cover"
-            />
-          </div>
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Registered Machines</p>
+          <p id="statMachines" class="text-2xl font-black text-[#062454] mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">DC Receipts</p>
+          <p id="statDC" class="text-2xl font-black text-green-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Stock Items</p>
+          <p id="statStock" class="text-2xl font-black text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Activity Logs</p>
+          <p id="statLogs" class="text-2xl font-black text-blue-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="switchPortalTab('logs')" id="ptab-logs" class="ptab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">
+          <i class="fa-solid fa-clipboard-list mr-1.5"></i> Daily Logs &amp; Readings
+        </button>
+        <button onclick="switchPortalTab('machines')" id="ptab-machines" class="ptab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200">
+          <i class="fa-solid fa-gauge-high mr-1.5"></i> Machines
+        </button>
+        <button onclick="switchPortalTab('dc')" id="ptab-dc" class="ptab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200">
+          <i class="fa-solid fa-file-invoice mr-1.5"></i> DC Receipts
+        </button>
+        <button onclick="switchPortalTab('stock')" id="ptab-stock" class="ptab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200">
+          <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Current Stock
+        </button>
+      </div>
+
+      <!-- 1. DAILY LOGS TABLE -->
+      <section id="psec-logs" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b flex justify-between items-center">
+          <h2 class="text-sm font-extrabold text-[#062454]">Daily Attendance, Machine Readings &amp; Consumption</h2>
+          <button onclick="loadPortalData()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
+              <tr>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Employee &amp; Machine</th>
+                <th class="px-4 py-3">Company / Site</th>
+                <th class="px-4 py-3">Summary</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pLogsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </section>
 
-      <!-- 5 KPI Stat Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <!-- Total Employees -->
-        <div class="bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-          <i class="fa-solid fa-users text-3xl opacity-90"></i>
-          <div>
-            <p class="text-[11px] text-blue-100 font-medium">Total Employees</p>
-            <p class="text-2xl font-extrabold leading-tight">248</p>
-            <p class="text-[10px] text-green-300 font-semibold">+2% <i class="fa-solid fa-arrow-trend-up"></i></p>
-          </div>
-        </div>
-
-        <!-- Today's Attendance -->
-        <div class="bg-gradient-to-br from-green-600 to-green-800 text-white rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-          <i class="fa-solid fa-calendar-check text-3xl opacity-90"></i>
-          <div>
-            <p class="text-[11px] text-green-100 font-medium">Today's Attendance</p>
-            <p class="text-2xl font-extrabold leading-tight">96%</p>
-            <p class="text-[10px] text-green-200 font-semibold">On Track <i class="fa-solid fa-check"></i></p>
-          </div>
-        </div>
-
-        <!-- Pending Leaves -->
-        <div class="bg-gradient-to-br from-indigo-500 to-purple-700 text-white rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-          <i class="fa-solid fa-plane text-3xl opacity-90"></i>
-          <div>
-            <p class="text-[11px] text-purple-100 font-medium">Pending Leaves</p>
-            <p class="text-2xl font-extrabold leading-tight">12</p>
-            <a href="#" class="text-[10px] text-purple-100 hover:underline">View Details →</a>
-          </div>
-        </div>
-
-        <!-- Upcoming Training -->
-        <div class="bg-gradient-to-br from-orange-500 to-amber-600 text-white rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-          <i class="fa-solid fa-graduation-cap text-3xl opacity-90"></i>
-          <div>
-            <p class="text-[11px] text-orange-100 font-medium">Upcoming Training</p>
-            <p class="text-lg font-extrabold leading-tight">Aug 25, 2025</p>
-            <a href="#" class="text-[10px] text-orange-100 hover:underline">View Schedule →</a>
-          </div>
-        </div>
-
-        <!-- Latest Circulars -->
-        <div class="bg-gradient-to-br from-teal-500 to-emerald-700 text-white rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-          <i class="fa-solid fa-file-lines text-3xl opacity-90"></i>
-          <div>
-            <p class="text-[11px] text-teal-100 font-medium">Latest Circulars</p>
-            <p class="text-2xl font-extrabold leading-tight">3</p>
-            <a href="#" class="text-[10px] text-teal-100 hover:underline">View All →</a>
-          </div>
+      <!-- 2. MACHINES TABLE -->
+      <section id="psec-machines" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b"><h2 class="text-sm font-extrabold text-[#062454]">Installed Machines</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[520px] text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
+              <tr>
+                <th class="px-4 py-3">Machine No</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Company / Site</th>
+                <th class="px-4 py-3">Location</th>
+              </tr>
+            </thead>
+            <tbody id="pMachBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </section>
 
-      <!-- Bottom 3 Cards Row -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- Latest Announcements -->
-        <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="bg-[#062454] text-white px-4 py-2.5 flex items-center justify-between">
-            <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-bullhorn text-xs"></i> Latest Announcements</h3>
-            <a href="#" class="text-[11px] text-slate-200 hover:underline">View All →</a>
-          </div>
-          <div class="divide-y divide-slate-100 text-xs">
-            <div class="px-4 py-3 flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2 text-slate-700 font-medium">
-                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span> Independence Day Celebration – Office Closure
-              </span>
-              <span class="text-slate-400 text-[10px] shrink-0">Aug 14, 2025</span>
-            </div>
-            <div class="px-4 py-3 flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2 text-slate-700 font-medium">
-                <span class="w-2 h-2 rounded-full bg-yellow-400 shrink-0"></span> New HR Policy Updates
-              </span>
-              <span class="text-slate-400 text-[10px] shrink-0">Aug 10, 2025</span>
-            </div>
-            <div class="px-4 py-3 flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2 text-slate-700 font-medium">
-                <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span> Annual Health Checkup Camp
-              </span>
-              <span class="text-slate-400 text-[10px] shrink-0">Aug 05, 2025</span>
-            </div>
-          </div>
+      <!-- 3. DC RECEIPTS TABLE -->
+      <section id="psec-dc" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b"><h2 class="text-sm font-extrabold text-[#062454]">DC Receipts</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
+              <tr>
+                <th class="px-4 py-3">DC No</th>
+                <th class="px-4 py-3">Company / Site</th>
+                <th class="px-4 py-3">Item &amp; Qty</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pDcBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
-
-        <!-- My Quick Links -->
-        <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="bg-[#062454] text-white px-4 py-2.5">
-            <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-regular fa-calendar-check text-xs"></i> My Quick Links</h3>
-          </div>
-          <div class="p-3 grid grid-cols-3 gap-2.5 text-center">
-            <a href="#" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-plane text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">Apply Leave</p>
-            </a>
-            <a href="#" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-file-invoice-dollar text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">View Payslip</p>
-            </a>
-            <a href="#" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-graduation-cap text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">Training Portal</p>
-            </a>
-            <a href="#" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-book-open text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">Employee Handbook</p>
-            </a>
-            <a href="operator.html" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-mobile-screen-button text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">Employees App</p>
-            </a>
-            <a href="admin.html" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg p-3 transition">
-              <i class="fa-solid fa-user-shield text-blue-600 text-lg mb-1"></i>
-              <p class="text-[11px] font-semibold text-[#062454]">Admin Page</p>
-            </a>
-          </div>
-        </div>
-
-        <!-- Our Values -->
-        <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="bg-[#062454] text-white px-4 py-2.5">
-            <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-trophy text-yellow-400 text-xs"></i> Our Values</h3>
-          </div>
-          <div class="p-4 grid grid-cols-4 gap-2 text-center">
-            <div class="space-y-1.5">
-              <div class="w-11 h-11 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-leaf text-lg"></i>
-              </div>
-              <p class="text-[11px] font-bold text-[#062454]">Integrity</p>
-            </div>
-            <div class="space-y-1.5">
-              <div class="w-11 h-11 mx-auto rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-handshake text-lg"></i>
-              </div>
-              <p class="text-[11px] font-bold text-[#062454]">Teamwork</p>
-            </div>
-            <div class="space-y-1.5">
-              <div class="w-11 h-11 mx-auto rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-award text-lg"></i>
-              </div>
-              <p class="text-[11px] font-bold text-[#062454]">Excellence</p>
-            </div>
-            <div class="space-y-1.5">
-              <div class="w-11 h-11 mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-users text-lg"></i>
-              </div>
-              <p class="text-[11px] font-bold text-[#062454]">Customer First</p>
-            </div>
-          </div>
-        </div>
-
       </section>
+
+      <!-- 4. STOCK TABLE -->
+      <section id="psec-stock" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b"><h2 class="text-sm font-extrabold text-[#062454]">Current Stock</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
+              <tr>
+                <th class="px-4 py-3">Item</th>
+                <th class="px-4 py-3">Company / Site</th>
+                <th class="px-4 py-3">Opening</th>
+                <th class="px-4 py-3">Received</th>
+                <th class="px-4 py-3">Closing</th>
+                <th class="px-4 py-3">Month</th>
+              </tr>
+            </thead>
+            <tbody id="pStockBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
   </div>
 
-  <!-- Bottom Footer Bar -->
-  <footer class="bg-gradient-to-r from-green-600 via-[#0a4b3f] to-[#062454] text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
-    <p class="text-sm sm:text-base font-semibold italic">Building a Healthier, Cleaner and Better Tomorrow</p>
-    <div class="flex flex-wrap items-center gap-6">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-headset text-lg"></i>
-        <div class="leading-tight">
-          <p class="text-[10px] text-slate-200">Need Help? Contact HR Support</p>
-          <p class="font-bold">+91 98765 43210</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <i class="fa-regular fa-envelope text-lg"></i>
-        <div class="leading-tight">
-          <p class="text-[10px] text-slate-200">Email Us</p>
-          <p class="font-bold">hr@kannadiga-tech.in</p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Logout Action -->
   <script type="module">
-    import { auth } from "./firebase-config.js";
-    import { signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { db } from "./firebase-config.js";
+    import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const logoutBtn = document.getElementById("logoutBtn");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", async () => {
-        try {
-          await signOut(auth);
-        } catch (e) {}
-        window.location.href = "index.html";
+    const loginScreen = document.getElementById("portalLoginScreen");
+    const portalMain = document.getElementById("portalMain");
+    const errEl = document.getElementById("pLoginErr");
+
+    function showPortal(user) {
+      loginScreen.classList.add("hidden");
+      portalMain.classList.remove("hidden");
+      document.getElementById("loggedUserLabel").textContent = `Logged in as: ${user.toUpperCase()}`;
+      loadPortalData();
+    }
+
+    function statusBadge(s) {
+      if (s === "Approved") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 text-green-700">Approved</span>`;
+      if (s === "Rejected") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Rejected</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Pending</span>`;
+    }
+
+    window.switchPortalTab = (name) => {
+      ["logs", "machines", "dc", "stock"].forEach(t => {
+        document.getElementById("psec-" + t).classList.toggle("hidden", t !== name);
+        document.getElementById("ptab-" + t).className = t === name
+          ? "ptab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold"
+          : "ptab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200";
       });
+    };
+
+    window.loadPortalData = async () => {
+      const [lSnap, mSnap, dSnap, sSnap] = await Promise.all([
+        getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "machines")),
+        getDocs(collection(db, "dcReceipts")),
+        getDocs(collection(db, "stocks"))
+      ]);
+
+      document.getElementById("statLogs").textContent = lSnap.size;
+      document.getElementById("statMachines").textContent = mSnap.size;
+      document.getElementById("statDC").textContent = dSnap.size;
+      document.getElementById("statStock").textContent = sSnap.size;
+
+      // Logs
+      const lBody = document.getElementById("pLogsBody");
+      lBody.innerHTML = lSnap.empty ? `<tr><td colspan="6" class="text-center py-6 text-slate-400">No logs yet.</td></tr>` : "";
+      lSnap.forEach(d => {
+        const l = d.data();
+        lBody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${l.type}</td><td class="px-4 py-3"><b>${l.empName || l.username}</b><div class="text-[11px] text-slate-500">${l.machine || "-"}</div></td><td class="px-4 py-3">${l.company || "-"}</td><td class="px-4 py-3 text-slate-600">${l.summary || "-"}</td><td class="px-4 py-3 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || "-"}</td><td class="px-4 py-3">${statusBadge(l.status || "Pending")}</td></tr>`;
+      });
+
+      // Machines
+      const mBody = document.getElementById("pMachBody");
+      mBody.innerHTML = mSnap.empty ? `<tr><td colspan="4" class="text-center py-6 text-slate-400">No machines registered.</td></tr>` : "";
+      mSnap.forEach(d => {
+        const m = d.data();
+        const badge = m.machineType === "FLTR" ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">FLTR (8 Bev)</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">INDP (6 Bev)</span>`;
+        mBody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${m.machineNumber}</td><td class="px-4 py-3">${badge}</td><td class="px-4 py-3">${m.company}</td><td class="px-4 py-3 text-slate-500">${m.location || "-"}</td></tr>`;
+      });
+
+      // DC Receipts
+      const dBody = document.getElementById("pDcBody");
+      dBody.innerHTML = dSnap.empty ? `<tr><td colspan="5" class="text-center py-6 text-slate-400">No DC receipts yet.</td></tr>` : "";
+      dSnap.forEach(d => {
+        const x = d.data();
+        dBody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${x.dcNumber}</td><td class="px-4 py-3">${x.company}</td><td class="px-4 py-3 font-semibold">${x.item} (${x.qty} ${x.unit})</td><td class="px-4 py-3 text-slate-500">${x.receivedDate}</td><td class="px-4 py-3">${statusBadge(x.status || "Pending")}</td></tr>`;
+      });
+
+      // Stocks
+      const sBody = document.getElementById("pStockBody");
+      sBody.innerHTML = sSnap.empty ? `<tr><td colspan="6" class="text-center py-6 text-slate-400">No stock records yet.</td></tr>` : "";
+      sSnap.forEach(d => {
+        const s = d.data();
+        sBody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-[#062454]">${s.item}</td><td class="px-4 py-3">${s.company}</td><td class="px-4 py-3">${s.openingStock || 0}</td><td class="px-4 py-3">${s.receivedStock || 0}</td><td class="px-4 py-3 font-bold text-green-700">${s.closingStock || 0}</td><td class="px-4 py-3 text-slate-500">${s.month || "-"}</td></tr>`;
+      });
+    };
+
+    // Login Form Handler
+    document.getElementById("portalLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("pUser").value.trim().toLowerCase();
+      const pass = document.getElementById("pPass").value;
+      errEl.classList.add("hidden");
+
+      try {
+        const snap = await getDoc(doc(db, "portalUsers", user));
+        if (snap.exists() && snap.data().password === pass) {
+          localStorage.setItem("kbfs_portal_logged_in", "1");
+          localStorage.setItem("kbfs_portal_user", user);
+          showPortal(user);
+          return;
+        }
+        if (user === "admin" && pass === "KBFS@2026") {
+          localStorage.setItem("kbfs_portal_logged_in", "1");
+          localStorage.setItem("kbfs_portal_user", user);
+          showPortal(user);
+          return;
+        }
+        errEl.textContent = "Invalid Username or Password!";
+        errEl.classList.remove("hidden");
+      } catch (err) {
+        errEl.textContent = "Error: " + err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    window.logoutPortal = () => {
+      localStorage.removeItem("kbfs_portal_logged_in");
+      localStorage.removeItem("kbfs_portal_user");
+      location.reload();
+    };
+
+    if (localStorage.getItem("kbfs_portal_logged_in") === "1") {
+      showPortal(localStorage.getItem("kbfs_portal_user") || "admin");
     }
   </script>
 </body>
