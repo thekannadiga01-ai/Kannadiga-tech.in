@@ -9,11 +9,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- TOP NAVBAR -->
+  <!-- TOP NAVBAR (Clean — No Duplicate Buttons) -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-2xl">
+        <div class="w-10 h-10 rounded-xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-2xl shrink-0">
           K<span class="text-orange-500 text-lg">.</span>
         </div>
         <div class="leading-tight">
@@ -22,28 +22,21 @@
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+      <nav class="hidden sm:flex items-center gap-6 text-sm font-semibold text-slate-600">
         <a href="#services" class="hover:text-[#062454]">Services</a>
-        <a href="#why-us" class="hover:text-[#062454]">Why Us</a>
+        <a href="#portals" class="hover:text-[#062454]">Portals</a>
         <a href="#contact" class="hover:text-[#062454]">Contact</a>
       </nav>
-
-      <div class="flex items-center gap-2">
-        <a href="operator.html" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          <i class="fa-solid fa-mobile-screen mr-1"></i> Employee App
-        </a>
-        <a href="login.html" class="bg-[#062454] hover:bg-[#0a367d] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          <i class="fa-solid fa-user mr-1"></i> Portal Login
-        </a>
-      </div>
     </div>
   </header>
 
   <!-- HERO SECTION -->
   <section class="bg-[#062454] text-white">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 bg-white/10 text-sky-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      
+      <!-- Left Info -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 text-sky-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
           <span>Cleaning</span>
           <span>•</span>
           <span>Facility Services</span>
@@ -60,7 +53,7 @@
         </p>
 
         <!-- Trust Badges -->
-        <div class="grid grid-cols-2 gap-4 pt-2 max-w-md text-sm font-semibold text-white">
+        <div class="grid grid-cols-2 gap-3.5 pt-2 max-w-md text-sm font-semibold text-white">
           <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-handshake text-yellow-400"></i>
             <span>Trusted Partner</span>
@@ -78,43 +71,32 @@
             <span>A Sustainable Future</span>
           </div>
         </div>
-
-        <!-- CTA BUTTONS -->
-        <div class="flex flex-wrap gap-3 pt-4">
-          <a href="login.html" class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-[#062454] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-lg transition">
-            <i class="fa-solid fa-user"></i>
-            <span>Open Company Portal &rarr;</span>
-          </a>
-          <a href="operator.html" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl border border-white/20 transition">
-            <i class="fa-solid fa-mobile-screen"></i>
-            <span>Operator App</span>
-          </a>
-        </div>
       </div>
 
-      <!-- Right Hero Card -->
-      <div class="lg:col-span-5">
+      <!-- Right Single Portal Box (Each Portal Shown ONCE) -->
+      <div id="portals" class="lg:col-span-5">
         <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-extrabold text-yellow-400">Digital Operations Portal</h3>
+          <h3 class="text-lg font-extrabold text-yellow-400">Login Portals</h3>
           <p class="text-xs text-slate-200 leading-relaxed">
             Real-time tracking for vending machine readings (FLTR &amp; INDP), DC receipts, daily consumable consumption, and employee attendance.
           </p>
-          <div class="space-y-2.5 text-xs">
-            <a href="login.html" class="flex items-center justify-between bg-white text-[#062454] font-bold px-4 py-3 rounded-xl hover:bg-slate-100 transition">
-              <span><i class="fa-solid fa-table-columns text-blue-600 mr-2"></i> Company Portal Login</span>
-              <i class="fa-solid fa-chevron-right text-slate-400"></i>
+          <div class="space-y-3 text-sm">
+            <a href="login.html" class="flex items-center justify-between bg-yellow-400 text-[#062454] font-extrabold px-4 py-3.5 rounded-xl hover:bg-yellow-300 shadow-md transition">
+              <span><i class="fa-solid fa-table-columns mr-2.5"></i> Company Portal</span>
+              <i class="fa-solid fa-chevron-right text-xs"></i>
             </a>
-            <a href="admin.html" class="flex items-center justify-between bg-white/15 text-white font-bold px-4 py-3 rounded-xl hover:bg-white/25 transition">
-              <span><i class="fa-solid fa-user-shield text-yellow-400 mr-2"></i> Admin Management Portal</span>
-              <i class="fa-solid fa-chevron-right text-slate-300"></i>
+            <a href="admin.html" class="flex items-center justify-between bg-white text-[#062454] font-bold px-4 py-3.5 rounded-xl hover:bg-slate-100 shadow-md transition">
+              <span><i class="fa-solid fa-user-shield text-blue-600 mr-2.5"></i> Admin Portal</span>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
             </a>
-            <a href="operator.html" class="flex items-center justify-between bg-white/15 text-white font-bold px-4 py-3 rounded-xl hover:bg-white/25 transition">
-              <span><i class="fa-solid fa-mobile-screen text-green-400 mr-2"></i> KBFS Employee Mobile App</span>
-              <i class="fa-solid fa-chevron-right text-slate-300"></i>
+            <a href="operator.html" class="flex items-center justify-between bg-green-600 text-white font-bold px-4 py-3.5 rounded-xl hover:bg-green-700 shadow-md transition">
+              <span><i class="fa-solid fa-mobile-screen mr-2.5"></i> Employee App</span>
+              <i class="fa-solid fa-chevron-right text-green-200 text-xs"></i>
             </a>
           </div>
         </div>
       </div>
+
     </div>
   </section>
 
