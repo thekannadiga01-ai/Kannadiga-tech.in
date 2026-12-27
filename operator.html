@@ -19,74 +19,69 @@
 </head>
 <body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-  <!-- LOGIN SCREEN (Single Dynamics 365 Enterprise Style) -->
-  <div id="loginScreen" class="min-h-[100dvh] w-full relative flex flex-col justify-between items-center p-4 sm:p-6 overflow-hidden bg-[#f2f2f2]">
+  <!-- LOGIN SCREEN (Top Photo Zone + Bottom Clean White Login Sheet) -->
+  <div id="loginScreen" class="max-w-md mx-auto min-h-[100dvh] w-full flex flex-col bg-[#f5f7f9] shadow-2xl overflow-hidden">
 
-    <!-- Full-Screen Background Image -->
-    <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
-         class="absolute inset-0 w-full h-full object-cover object-center opacity-90" />
-    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/20 via-transparent to-[#062454]/30"></div>
+    <!-- TOP PHOTO ZONE (Only here Admin background image shows) -->
+    <div class="relative w-full h-[42vh] min-h-[260px] max-h-[380px] overflow-hidden bg-[#062454] shrink-0">
+      <!-- Editable Background Image -->
+      <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
+           class="absolute inset-0 w-full h-full object-cover object-center" />
+      <!-- Soft bottom fade into white login sheet -->
+      <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f5f7f9] via-[#f5f7f9]/70 to-transparent"></div>
 
-    <!-- Top Auto Festival Banner (Shows only on festival dates) -->
-    <div id="festivalBanner" class="hidden relative z-10 mt-2 bg-white/95 text-[#062454] px-4 py-1.5 rounded-full shadow-md border border-yellow-400 text-xs font-extrabold whitespace-nowrap">
-      ✨ Happy Festival!
-    </div>
-
-    <!-- Single Center Crisp White Enterprise Card -->
-    <div class="relative z-10 my-auto w-full max-w-[420px] bg-white p-8 sm:p-10 shadow-[0_2px_12px_rgba(0,0,0,0.18)] border border-slate-200/80">
-      
-      <!-- Brand Row -->
-      <div class="flex items-center gap-2.5 mb-6">
-        <div class="w-8 h-8 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-lg shrink-0">
-          K<span class="text-orange-500 text-sm">.</span>
-        </div>
-        <div class="leading-none">
-          <span class="text-base font-bold text-[#1b1b1b] tracking-tight">Kannadiga-Tech</span>
-          <span class="block text-[10px] font-semibold text-[#0067b8] mt-0.5">Operations • KBFS</span>
-        </div>
+      <!-- Top-Left Brand Badge -->
+      <div class="absolute top-4 left-4 z-10 w-10 h-10 rounded-xl bg-[#062454] text-yellow-400 shadow-lg flex items-center justify-center font-black text-lg border border-white/30">
+        K<span class="text-orange-500">.</span>
       </div>
 
-      <!-- Heading -->
-      <h1 class="text-2xl font-semibold text-[#1b1b1b] mb-1">Sign in</h1>
-      <p class="text-xs text-[#616161] mb-6">to continue to Employee Operations App</p>
+      <!-- Auto Festival Banner (Shows only on festival dates) -->
+      <div id="festivalBanner" class="hidden absolute top-4 right-4 z-10 bg-white/95 text-[#062454] px-3 py-1 rounded-full shadow-md border border-yellow-400 text-[11px] font-extrabold whitespace-nowrap">
+        ✨ Happy Festival!
+      </div>
 
-      <!-- Error Alert -->
-      <div id="loginErr" class="hidden mb-4 p-2.5 bg-red-50 text-red-700 text-xs font-semibold border-l-4 border-red-600"></div>
+      <!-- Centered Login Heading overlapping bottom edge -->
+      <div class="absolute inset-x-0 bottom-2 z-10 text-center">
+        <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Login</h1>
+      </div>
+    </div>
 
-      <!-- Clean Bottom-Border Inputs -->
-      <form id="opLoginForm" class="space-y-5">
+    <!-- BOTTOM WHITE LOGIN SHEET -->
+    <div class="flex-1 bg-[#f5f7f9] px-6 pt-3 pb-8 flex flex-col justify-start">
+      <p class="text-center text-xs font-medium text-slate-500 mb-6">Enter your User ID and Password</p>
+
+      <div id="loginErr" class="hidden mb-4 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+
+      <form id="opLoginForm" class="space-y-4">
         <div>
-          <input id="loginUser" required placeholder="Username (e.g., kbfs0001)"
-                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
+          <input id="loginUser" required placeholder="User ID"
+                 class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-green-600 focus:border-green-600 focus:outline-none shadow-sm" />
         </div>
-        <div>
+
+        <div class="relative">
           <input id="loginPass" type="password" required placeholder="Password"
-                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
-        </div>
-
-        <div class="flex items-center justify-between pt-1 text-xs">
-          <button type="button" onclick="openModal('resetOtpModal')" class="text-[#0067b8] hover:underline font-medium">
-            Forgot password?
+                 class="w-full px-4 py-3.5 pr-11 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-green-600 focus:border-green-600 focus:outline-none shadow-sm" />
+          <button type="button" onclick="togglePassEye()"
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900">
+            <i id="passEyeIcon" class="fa-solid fa-eye text-base"></i>
           </button>
         </div>
 
-        <div class="flex justify-end pt-2">
-          <button type="submit"
-                  class="min-w-[110px] bg-[#0067b8] hover:bg-[#005da6] text-white font-semibold py-2 px-6 text-sm transition cursor-pointer">
-            Sign in
+        <button type="submit"
+                class="w-full bg-[#4a9f43] hover:bg-[#3e8b38] text-white font-bold py-3.5 rounded-2xl text-sm tracking-wide shadow-md transition active:scale-[0.99] mt-2">
+          LOGIN
+        </button>
+
+        <div class="text-center pt-2">
+          <button type="button" onclick="openModal('resetOtpModal')"
+                  class="text-xs font-semibold text-slate-600 hover:text-[#062454] hover:underline">
+            Forgot Password
           </button>
         </div>
       </form>
     </div>
 
-    <!-- Subtle Enterprise Footer Bar -->
-    <div class="relative z-10 w-full max-w-[420px] flex items-center justify-between text-[11px] text-white/90 drop-shadow-sm pt-3">
-      <span>© 2026 Kannadiga-Tech</span>
-      <a href="index.html" class="hover:underline">Back to Home</a>
-    </div>
-
   </div>
-
   <!-- MAIN OPERATOR APP -->
   <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
 
@@ -300,6 +295,40 @@
   </div>
 
   <script type="module">
+    // Password Eye Toggle
+    window.togglePassEye = () => {
+      const inp = document.getElementById("loginPass");
+      const icon = document.getElementById("passEyeIcon");
+      if (inp.type === "password") {
+        inp.type = "text";
+        icon.className = "fa-solid fa-eye-slash text-base";
+      } else {
+        inp.type = "password";
+        icon.className = "fa-solid fa-eye text-base";
+      }
+    };
+
+    // Load Admin-saved background ONLY into the top photo zone
+    (async function loadCustomBackground() {
+      try {
+        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
+        if (!snap.exists()) return;
+        const cfg = snap.data().operatorLogin;
+        if (!cfg || !cfg.imageData) return;
+
+        const img = document.getElementById("loginBgImg");
+        if (!img) return;
+        const isMobile = window.innerWidth < 768;
+        const viewCfg = (isMobile ? cfg.mobile : cfg.desktop) || cfg;
+
+        img.src = cfg.imageData;
+        img.style.objectFit = viewCfg.fit || "cover";
+        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+      } catch (err) {
+        console.error("Background load error:", err);
+      }
+    })();
     import { db } from "./firebase-config.js";
     import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
