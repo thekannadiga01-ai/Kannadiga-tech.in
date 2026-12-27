@@ -182,7 +182,7 @@
       </div>
     </div>
 
-    <!-- CONSUMPTION ENTRY MODAL (TABLE VIEW LIKE SCREENSHOT) -->
+    <!-- CONSUMPTION ENTRY MODAL (DYNAMIC FROM ADMIN CONSUMABLES MASTER) -->
     <div id="consumptionModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         <div class="px-5 pt-4 pb-2 flex justify-between items-center border-b">
@@ -267,12 +267,6 @@
 
     const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
     const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
-
-    const DEFAULT_ITEMS = [
-      "Coffee Powder", "Tea powder", "Lemon Tea", "Sugar Crystal",
-      "Badam Powder", "Green Tea", "Coffee Beans", "Wooden stirrer",
-      "Horlicks", "Boost", "Sugar Sachets", "Brown Sugar", "Sugar Free"
-    ];
 
     let currentEmp = null, isCheckedIn = false;
     let machinesMap = {};
@@ -440,7 +434,7 @@
       showStatus(`Saved ${m.machineNumber} readings!`);
     };
 
-    // 4. CONSUMPTION ENTRY (TABLE VIEW)
+    // 4. CONSUMPTION ENTRY (ONLY SHOW CONSUMABLES ENABLED BY ADMIN)
     window.openConsumptionModal = async () => {
       openModal("consumptionModal");
       const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -456,9 +450,13 @@
       const list = document.getElementById("ceItemsList");
       list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
 
-      const snap = await getDocs(collection(db, "stocks"));
+      const [cSnap, sSnap] = await Promise.all([
+        getDocs(collection(db, "consumables")),
+        getDocs(collection(db, "stocks"))
+      ]);
+
       const dbMap = {};
-      snap.forEach(d => {
+      sSnap.forEach(d => {
         const s = d.data();
         if (s.company === currentEmp.company) {
           dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 };
@@ -466,17 +464,17 @@
       });
 
       ceRows = [];
-      const used = new Set();
-      DEFAULT_ITEMS.forEach(name => {
-        const k = name.toLowerCase();
-        if (dbMap[k]) {
-          ceRows.push(dbMap[k]);
-          used.add(k);
-        } else {
-          ceRows.push({ id: null, item: name, open: 0 });
-        }
+      cSnap.forEach(d => {
+        const c = d.data();
+        if (c.visibleToEmployees === false) return; // Hidden by Admin
+        const k = c.name.toLowerCase();
+        ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 });
       });
-      Object.keys(dbMap).forEach(k => { if (!used.has(k)) ceRows.push(dbMap[k]); });
+
+      if (ceRows.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`;
+        return;
+      }
 
       list.innerHTML = "";
       ceRows.forEach((row, i) => {
