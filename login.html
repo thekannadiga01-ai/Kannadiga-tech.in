@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Kannadiga.tech | KBFS Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-slate-100 relative overflow-x-hidden">
+
+  <!-- Full Background Corporate Building -->
+  <div 
+    class="fixed inset-0 bg-cover bg-center z-0"
+    style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=80');"
+  ></div>
+  <!-- Soft Sky-Blue Overlay -->
+  <div class="fixed inset-0 bg-gradient-to-br from-sky-100/95 via-sky-200/80 to-blue-900/50 z-0"></div>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col lg:flex-row items-center justify-between gap-10">
+
+    <!-- Left Branding Section -->
+    <div class="text-center lg:text-left max-w-xl space-y-4">
+      <!-- Top Arc + Logo -->
+      <div class="inline-block relative pt-4">
+        <div class="h-1.5 w-32 bg-[#facc15] rounded-full mx-auto mb-0.5"></div>
+        <div class="h-1 w-24 bg-red-600 rounded-full mx-auto mb-1"></div>
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-[#062454]">
+          Kannadiga<span class="text-red-600">.tech</span>
+        </h1>
+      </div>
+
+      <!-- Tagline -->
+      <div class="flex items-center justify-center lg:justify-start gap-2.5 text-sm sm:text-base font-bold italic text-[#062454]">
+        <span class="h-px bg-[#062454]/40 w-8 sm:w-12"></span>
+        <span>Innovate</span>
+        <span class="text-red-600">•</span>
+        <span>Build</span>
+        <span class="text-red-600">•</span>
+        <span>Grow</span>
+        <span class="h-px bg-[#062454]/40 w-8 sm:w-12"></span>
+      </div>
+
+      <p class="text-base sm:text-lg font-extrabold text-[#062454]">
+        Kannadiga Beverages &amp; Facility Services (KBFS)
+      </p>
+
+      <div class="pt-3 inline-block">
+        <p class="text-2xl sm:text-3xl font-extrabold italic text-[#062454] leading-tight">
+          Together<br />for a Better Tomorrow
+        </p>
+        <div class="h-1 w-36 bg-red-600 rounded-full mt-2 mx-auto lg:mx-0"></div>
+      </div>
+    </div>
+
+    <!-- Right White Login Card -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 p-7 sm:p-9 relative overflow-hidden">
+      <!-- Top-Right Corner Accent -->
+      <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-[#062454]"></div>
+      <div class="absolute -top-2 -right-2 w-20 h-20 rounded-full border-4 border-[#facc15]"></div>
+
+      <!-- Card Header Icon -->
+      <div class="relative z-10 flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-[#062454] text-white flex items-center justify-center text-2xl shadow-md mb-3">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-[#062454]">Login to Your Account</h2>
+        <p class="text-xs text-slate-500 mt-1">Access your portal securely</p>
+      </div>
+
+      <!-- Error / Status Message -->
+      <div id="authMsg" class="hidden mb-4 p-3 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-200"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-4">
+        <!-- Email / Username -->
+        <div class="relative">
+          <i class="fa-solid fa-user text-[#062454] text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="email" 
+            id="email" 
+            required 
+            placeholder="Username / Email ID"
+            class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#062454]"
+          />
+        </div>
+
+        <!-- Password -->
+        <div class="relative">
+          <i class="fa-solid fa-lock text-[#062454] text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="password" 
+            id="password" 
+            required 
+            placeholder="Password"
+            class="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#062454]"
+          />
+          <button type="button" id="togglePwd" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#062454]">
+            <i id="eyeIcon" class="fa-regular fa-eye-slash text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+            <input type="checkbox" id="rememberMe" class="rounded border-slate-300 text-[#062454] focus:ring-[#062454]" />
+            Remember Me
+          </label>
+          <button type="button" id="forgotBtn" class="text-blue-700 font-semibold hover:underline">
+            Forgot Password?
+          </button>
+        </div>
+
+        <!-- Login Button -->
+        <button 
+          type="submit" 
+          id="loginBtn"
+          class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-md"
+        >
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 my-2">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-[10px] font-bold text-slate-400 uppercase px-2 py-0.5 bg-slate-100 rounded-full">OR</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <!-- Login with SSO -->
+        <button 
+          type="button" 
+          id="ssoBtn"
+          class="w-full bg-white hover:bg-slate-50 border border-[#062454]/30 text-[#062454] font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition"
+        >
+          <i class="fa-brands fa-microsoft text-blue-600"></i> Login with SSO
+        </button>
+      </form>
+
+      <!-- Back to Home & Copyright -->
+      <div class="text-center mt-5 space-y-1">
+        <a href="index.html" class="text-xs text-blue-700 hover:underline font-medium">← Back to Home</a>
+        <p class="text-[11px] text-slate-400">© 2026 Kannadiga.tech. All Rights Reserved.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navy Feature Bar -->
+  <footer class="relative z-10 bg-[#062454] text-white py-4 px-6 border-t-4 border-blue-500">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+      <div class="flex flex-col items-center gap-1 border-r border-white/15 last:border-r-0">
+        <i class="fa-regular fa-lightbulb text-xl text-white"></i>
+        <p class="text-xs font-bold leading-tight">Innovative<br /><span class="font-normal text-slate-200">Solutions</span></p>
+      </div>
+      <div class="flex flex-col items-center gap-1 sm:border-r border-white/15">
+        <i class="fa-solid fa-gear text-xl text-white"></i>
+        <p class="text-xs font-bold leading-tight">Operational<br /><span class="font-normal text-slate-200">Excellence</span></p>
+      </div>
+      <div class="flex flex-col items-center gap-1 border-r border-white/15">
+        <i class="fa-solid fa-users text-xl text-white"></i>
+        <p class="text-xs font-bold leading-tight">People<br /><span class="font-normal text-slate-200">First</span></p>
+      </div>
+      <div class="flex flex-col items-center gap-1">
+        <i class="fa-solid fa-chart-line text-xl text-white"></i>
+        <p class="text-xs font-bold leading-tight">Sustainable<br /><span class="font-normal text-slate-200">Growth</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase Authentication Script -->
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { 
+      signInWithEmailAndPassword, 
+      sendPasswordResetEmail,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const authMsg = document.getElementById("authMsg");
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const pwdInput = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    function showMsg(text, isError = true) {
+      authMsg.textContent = text;
+      authMsg.className = isError
+        ? "mb-4 p-3 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-200"
+        : "mb-4 p-3 rounded-lg text-xs font-medium bg-green-50 text-green-700 border border-green-200";
+      authMsg.classList.remove("hidden");
+    }
+
+    // Already logged in -> go directly to portal
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.href = "portal.html";
+      }
+    });
+
+    // Show / Hide Password Toggle
+    document.getElementById("togglePwd").addEventListener("click", () => {
+      if (pwdInput.type === "password") {
+        pwdInput.type = "text";
+        eyeIcon.classList.replace("fa-eye-slash", "fa-eye");
+      } else {
+        pwdInput.type = "password";
+        eyeIcon.classList.replace("fa-eye", "fa-eye-slash");
+      }
+    });
+
+    // Login Submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = pwdInput.value;
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Signing in...`;
+      authMsg.classList.add("hidden");
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        window.location.href = "portal.html";
+      } catch (err) {
+        showMsg("Login failed: " + err.message, true);
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Login`;
+      }
+    });
+
+    // Forgot Password
+    document.getElementById("forgotBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        showMsg("Please enter your Email ID first, then click Forgot Password.", true);
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMsg("Password reset link sent to your email!", false);
+      } catch (err) {
+        showMsg("Could not send reset email: " + err.message, true);
+      }
+    });
+
+    // SSO Button notice
+    document.getElementById("ssoBtn").addEventListener("click", () => {
+      showMsg("Microsoft SSO will be enabled soon. Please login using your Email ID and Password.", false);
+    });
+  </script>
+</body>
+</html>
