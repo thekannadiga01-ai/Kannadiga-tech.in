@@ -286,7 +286,46 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    // AUTO-CHANGING INDIAN FESTIVAL THEME FOR OPERATOR LOGIN
+    (function applyFestivalTheme() {
+      const now = new Date();
+      const m = now.getMonth() + 1; // 1-12
+      const d = now.getDate();      // 1-31
+      const mmdd = `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
+      const festivals = [
+        { from: "12-31", to: "01-02", label: "🎉 Happy New Year!", img: "festival-newyear.png" },
+        { from: "01-14", to: "01-16", label: "🌾 Happy Makara Sankranti!", img: "festival-sankranti.png" },
+        { from: "01-26", to: "01-26", label: "🇮🇳 Happy Republic Day!", img: "festival-republic.png" },
+        { from: "08-15", to: "08-15", label: "🇮🇳 Happy Independence Day!", img: "festival-independence.png" },
+        { from: "10-20", to: "10-25", label: "🪔 Happy Dasara / Vijayadashami!", img: "festival-dasara.png" },
+        { from: "11-01", to: "11-01", label: "💛❤️ Kannada Rajyotsavada Shubhashayagalu!", img: "festival-rajyotsava.png" },
+        { from: "11-07", to: "11-12", label: "🪔 Happy Deepavali!", img: "festival-deepavali.png" },
+        { from: "12-24", to: "12-26", label: "🎄 Merry Christmas!", img: "festival-christmas.png" }
+      ];
+
+      function inRange(curr, from, to) {
+        if (from <= to) return curr >= from && curr <= to;
+        return curr >= from || curr <= to; // crosses year end (Dec 31 - Jan 2)
+      }
+
+      const active = festivals.find(f => inRange(mmdd, f.from, f.to));
+      if (!active) return;
+
+      const banner = document.getElementById("festivalBanner");
+      const screen = document.getElementById("loginScreen");
+      if (banner) {
+        banner.textContent = active.label;
+        banner.classList.remove("hidden");
+      }
+
+      // Check if festival image exists in GitHub repo; if not, keep default login-bg.png
+      const testImg = new Image();
+      testImg.onload = () => {
+        screen.style.backgroundImage = `url('${active.img}')`;
+      };
+      testImg.src = active.img;
+    })();
     const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
     const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
 
