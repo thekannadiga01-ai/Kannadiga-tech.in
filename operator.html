@@ -82,36 +82,82 @@
     </div>
 
   </div>
-  <!-- MAIN OPERATOR APP -->
-  <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
+ <!-- MAIN OPERATOR APP (Clean Dashboard Matching Screenshot) -->
+<div id="mainApp" class="hidden max-w-md mx-auto min-h-[100dvh] w-full bg-[#f8fafc] flex flex-col relative shadow-2xl overflow-x-hidden">
 
-    <!-- Top Hero Banner -->
-    <div class="relative h-56 overflow-hidden rounded-b-3xl bg-[#062454]">
-      <div class="absolute inset-0 bg-cover bg-right" style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80');"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-sky-50/85 to-[#062454]/20"></div>
-      <div class="relative z-20 flex items-center justify-between px-4 pt-5">
-        <button id="menuBtn" aria-label="Open menu" class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#062454]"><i class="fa-solid fa-bars text-lg"></i></button>
-        <div class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center"><span class="text-lg font-black text-[#062454]">K<span class="text-orange-500">.</span></span></div>
+  <!-- TOP PHOTO BANNER + HEADER BUTTONS -->
+  <div class="relative w-full h-44 bg-[#062454] overflow-hidden shrink-0">
+    <img id="dashBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
+         class="absolute inset-0 w-full h-full object-cover object-center" />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30"></div>
+
+    <!-- Top Left Menu Button (≡) -->
+    <button type="button" onclick="toggleOpDrawer()"
+            class="absolute top-4 left-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-slate-800 hover:bg-slate-50 active:scale-95 transition">
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+
+    <!-- Top Right Brand Logo Badge -->
+    <div class="absolute top-4 right-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center font-black text-lg text-[#062454]">
+      K<span class="text-orange-500">.</span>
+    </div>
+  </div>
+
+  <!-- OVERLAPPING WELCOME PROFILE CARD -->
+  <div class="px-4 -mt-14 relative z-20">
+    <div onclick="toggleProfileDetails()"
+         class="bg-white rounded-3xl p-4 shadow-lg border border-slate-100 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
+      <!-- User Avatar Circle -->
+      <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 shrink-0">
+        <i class="fa-solid fa-user text-xl"></i>
       </div>
-      <div class="relative z-10 px-5 pt-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-11 h-11 flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 64 64" class="w-11 h-11">
-              <path d="M8 8 L22 8 L22 30 L44 8 L58 8 L34 32 L12 32 Z" fill="#062454" />
-              <path d="M22 32 L34 32 L58 56 L42 56 L22 36 Z" fill="#f97316" />
-              <rect x="8" y="34" width="14" height="22" rx="2" fill="#0ea5e9" />
-            </svg>
-          </div>
-          <div class="leading-tight">
-            <h2 class="text-2xl font-black text-[#062454] tracking-tight">Kannadiga-Tech</h2>
-            <p class="text-[11px] font-semibold italic text-[#0a367d]">Smart Services... Better Tomorrow...</p>
-          </div>
-        </div>
-        <div class="mt-2.5 inline-flex items-center gap-2 bg-[#062454] text-white text-[10px] font-bold px-3.5 py-1 rounded-full shadow-sm">
-          <span>Cleaning</span><span class="text-sky-300">•</span><span>Facility Services</span><span class="text-sky-300">•</span><span>Support</span>
-        </div>
+
+      <!-- Employee Info -->
+      <div class="flex-1 min-w-0">
+        <p class="text-[11px] font-bold text-[#2e7d32] leading-tight">Welcome</p>
+        <h2 id="dashEmpName" class="text-sm font-extrabold text-slate-900 uppercase truncate leading-snug">EMPLOYEE NAME</h2>
+        <p id="dashEmpCompany" class="text-[10px] font-semibold text-slate-600 uppercase leading-tight mt-0.5 line-clamp-2">COMPANY / SITE NAME</p>
+        <p id="dashEmpId" class="text-[11px] font-medium text-slate-400 mt-0.5">KBFS1001</p>
+      </div>
+
+      <!-- Right Chevron -->
+      <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
+    </div>
+  </div>
+
+  <!-- MAIN 3-ICON TILE GRID CARD -->
+  <div class="px-4 mt-5 pb-10">
+    <div class="bg-slate-100/80 rounded-[1.8rem] p-4 border border-slate-200/80 shadow-inner">
+      <!-- Top Row: 2 Equal Square Tiles -->
+      <div class="grid grid-cols-2 gap-3.5">
+        <!-- 1. Completed -->
+        <button type="button" onclick="openOpSection('completed')"
+                class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+          <i class="fa-regular fa-circle-check text-2xl text-[#2e7d32]"></i>
+          <span class="text-xs font-bold text-slate-700">Completed</span>
+        </button>
+
+        <!-- 2. DC Receipt -->
+        <button type="button" onclick="openOpSection('dc')"
+                class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+          <i class="fa-regular fa-file-lines text-2xl text-[#2e7d32]"></i>
+          <span class="text-xs font-bold text-slate-700">DC Receipt</span>
+        </button>
+      </div>
+
+      <!-- Bottom Row: 1 Centered Square Tile -->
+      <div class="flex justify-center mt-3.5">
+        <!-- 3. Machine Reading -->
+        <button type="button" onclick="openOpSection('reading')"
+                class="w-[calc(50%-0.4375rem)] bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
+          <i class="fa-solid fa-gauge-high text-2xl text-[#2e7d32]"></i>
+          <span class="text-xs font-bold text-slate-700">Machine Reading</span>
+        </button>
       </div>
     </div>
+  </div>
+
+</div>
 
     <!-- Profile Card -->
     <div class="relative z-20 px-4 -mt-9">
