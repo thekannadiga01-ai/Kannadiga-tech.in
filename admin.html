@@ -111,17 +111,19 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID</label>
-                <input id="empId" required placeholder="KBFS0001" class="w-full px-3 py-2 border rounded-xl" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID (Auto)</label>
+                <input id="empId" required readonly placeholder="KBFS0001" class="w-full px-3 py-2 border rounded-xl bg-slate-50 font-bold text-[#062454]" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-                <input id="empUsername" required placeholder="kbfs0001" class="w-full px-3 py-2 border rounded-xl" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Username (Auto)</label>
+                <input id="empUsername" required readonly placeholder="kbfs0001" class="w-full px-3 py-2 border rounded-xl bg-slate-50 font-bold text-blue-700" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Company / Site</label>
-              <input id="empCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE" class="w-full px-3 py-2 border rounded-xl" />
+              <select id="empCompany" required class="w-full px-3 py-2 border rounded-xl bg-white">
+                <option value="">-- Select Site (from Machines List) --</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Consumption Entry Mode</label>
@@ -133,11 +135,11 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Test Date</label>
-                <input id="medTestDate" type="date" class="w-full px-3 py-2 border rounded-xl text-xs" />
+                <input id="medTestDate" type="date" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Expiry Date</label>
-                <input id="medExpiryDate" type="date" class="w-full px-3 py-2 border rounded-xl text-xs" />
+                <input id="medExpiryDate" type="date" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
               </div>
             </div>
             <div class="bg-slate-50 border rounded-xl p-3 space-y-2">
@@ -458,13 +460,47 @@
       });
       document.getElementById("pageTitle").textContent = titles[name];
       closeAdminMenu();
-      if (name === "onboard") await loadEmployees();
+      if (name === "onboard") { await loadEmployees(); await setNextEmpId(); await loadSiteDropdown(); }
       if (name === "machines") await loadMachines();
       if (name === "dc") await loadDCs();
       if (name === "stock") await loadStocks();
       if (name === "records") { await populateDropdowns(); await loadLogs(); }
       if (name === "otp") await loadOTPs();
     };
+
+    // Auto-calculate Next Employee ID & Username (KBFS0001 -> KBFS0002 -> ...)
+    async function setNextEmpId() {
+      const snap = await getDocs(collection(db, "employees"));
+      let maxNum = 0;
+      snap.forEach(d => {
+        const id = (d.data().empId || d.id || "").toUpperCase();
+        const match = id.match(/KBFS(\d+)/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      const nextNum = String(maxNum + 1).padStart(4, "0");
+      document.getElementById("empId").value = `KBFS${nextNum}`;
+      document.getElementById("empUsername").value = `kbfs${nextNum}`;
+    }
+
+    // Load Unique Company / Site Names from Machines Collection into Onboarding Dropdown
+    async function loadSiteDropdown() {
+      const sel = document.getElementById("empCompany");
+      const currentVal = sel.value;
+      const snap = await getDocs(collection(db, "machines"));
+      const sites = new Set();
+      snap.forEach(d => {
+        const comp = (d.data().company || "").trim().toUpperCase();
+        if (comp) sites.add(comp);
+      });
+      sel.innerHTML = `<option value="">-- Select Site (from Machines List) --</option>`;
+      Array.from(sites).sort().forEach(site => {
+        sel.innerHTML += `<option value="${site}">${site}</option>`;
+      });
+      if (currentVal) sel.value = currentVal;
+    }
 
     async function populateDropdowns() {
       const empSel = document.getElementById("logEmpSelect"), machSel = document.getElementById("logMachSelect");
@@ -490,10 +526,11 @@
     // 1. EMPLOYEES
     window.resetEmpForm = () => {
       document.getElementById("onboardForm").reset();
-      document.getElementById("empUsername").readOnly = false;
       document.getElementById("empFormTitle").textContent = "Onboard New Employee";
       document.getElementById("saveEmpBtn").textContent = "Save Employee";
       generateStrongPassword();
+      setNextEmpId();
+      loadSiteDropdown();
     };
     document.getElementById("onboardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -508,21 +545,27 @@
         medExpiryDate: document.getElementById("medExpiryDate").value,
         status: empCache[u]?.status || "Approved", updatedAt: serverTimestamp()
       }, { merge: true });
-      showStatus("Employee saved: " + u); resetEmpForm(); loadEmployees();
+      showStatus("Employee saved: " + u);
+      await loadEmployees();
+      resetEmpForm();
     });
-    window.editEmp = (u) => {
+    window.editEmp = async (u) => {
       const e = empCache[u]; if (!e) return;
-      document.getElementById("empName").value = e.fullName || ""; document.getElementById("empId").value = e.empId || "";
-      document.getElementById("empUsername").value = e.username; document.getElementById("empUsername").readOnly = true;
-      document.getElementById("empCompany").value = e.company || ""; document.getElementById("entryMode").value = e.entryMode || "consumption";
-      document.getElementById("medTestDate").value = e.medTestDate || ""; document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
+      await loadSiteDropdown();
+      document.getElementById("empName").value = e.fullName || "";
+      document.getElementById("empId").value = e.empId || "";
+      document.getElementById("empUsername").value = e.username;
+      document.getElementById("empCompany").value = e.company || "";
+      document.getElementById("entryMode").value = e.entryMode || "consumption";
+      document.getElementById("medTestDate").value = e.medTestDate || "";
+      document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
       document.getElementById("empPassword").value = e.password || "";
       document.getElementById("empFormTitle").textContent = "Edit: " + e.username;
       document.getElementById("saveEmpBtn").textContent = "Update Employee";
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.approveEmp = async (u, status) => { await updateDoc(doc(db, "employees", u), { status }); showStatus("Employee " + status); loadEmployees(); };
-    window.deleteEmp = async (u) => { if (!confirm("Delete " + u + "?")) return; await deleteDoc(doc(db, "employees", u)); showStatus("Employee deleted!"); loadEmployees(); };
+    window.deleteEmp = async (u) => { if (!confirm("Delete " + u + "?")) return; await deleteDoc(doc(db, "employees", u)); showStatus("Employee deleted!"); await loadEmployees(); await setNextEmpId(); };
     window.loadEmployees = async () => {
       const body = document.getElementById("empTableBody"), snap = await getDocs(collection(db, "employees"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">No employees onboarded yet.</td></tr>`; return; }
@@ -557,7 +600,7 @@
         location: document.getElementById("machLocation").value.trim(),
         readings: machCache[key]?.readings || {}, updatedAt: serverTimestamp()
       }, { merge: true });
-      showStatus("Machine saved: " + num); resetMachForm(); loadMachines();
+      showStatus("Machine saved: " + num); resetMachForm(); await loadMachines(); await loadSiteDropdown();
     });
     window.downloadMachineTemplate = () => {
       const rows = [
@@ -590,7 +633,8 @@
       }
       e.target.value = "";
       showStatus(`${count} machines uploaded successfully!`);
-      loadMachines();
+      await loadMachines();
+      await loadSiteDropdown();
     };
     window.editMach = (k) => {
       const m = machCache[k]; if (!m) return;
@@ -601,7 +645,7 @@
       document.getElementById("saveMachBtn").textContent = "Update Machine";
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    window.deleteMach = async (k) => { if (!confirm("Delete machine?")) return; await deleteDoc(doc(db, "machines", k)); showStatus("Machine deleted!"); loadMachines(); };
+    window.deleteMach = async (k) => { if (!confirm("Delete machine?")) return; await deleteDoc(doc(db, "machines", k)); showStatus("Machine deleted!"); await loadMachines(); await loadSiteDropdown(); };
     window.loadMachines = async () => {
       const body = document.getElementById("machTableBody"), snap = await getDocs(collection(db, "machines"));
       if (snap.empty) { body.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">No machines added yet.</td></tr>`; return; }
@@ -754,6 +798,8 @@
     window.deleteOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); showStatus("OTP cleared!"); loadOTPs(); };
 
     loadEmployees();
+    setNextEmpId();
+    loadSiteDropdown();
   </script>
 </body>
 </html>
