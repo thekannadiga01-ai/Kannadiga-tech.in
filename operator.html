@@ -108,23 +108,30 @@
     }
 
     onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        window.location.href = "index.html";
-      } else {
+      if (user) {
         currentUser = user;
         userEmailEl.textContent = user.email;
         loadReports();
+      } else {
+        currentUser = null;
+        userEmailEl.textContent = "Guest / Not Logged In";
+        reportsList.innerHTML = `<p class="text-slate-400 text-center py-4">Please login to view your reports.</p>`;
       }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
+      try {
+        await signOut(auth);
+      } catch (e) {}
       window.location.href = "index.html";
     });
 
     dvrForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!currentUser) {
+        showStatus("Please login first to submit a report.", true);
+        return;
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Saving...";
