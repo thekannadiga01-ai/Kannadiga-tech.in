@@ -19,30 +19,29 @@
 </head>
 <body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-    <!-- LOGIN SCREEN (With Kannadiga-Tech Background Image) -->
-  <div id="loginScreen" class="max-w-md mx-auto min-h-screen relative flex flex-col justify-center p-6 shadow-xl bg-cover bg-center"
+      <!-- LOGIN SCREEN (Mobile Fit Festival Background) -->
+  <div id="loginScreen"
+       class="max-w-md mx-auto min-h-[100dvh] w-full relative flex flex-col justify-end p-5 pb-8 shadow-xl bg-no-repeat bg-cover bg-top overflow-hidden"
        style="background-image: url('login-bg.png');">
-    
-    <!-- Soft dark overlay so card pops out -->
-    <div class="absolute inset-0 bg-[#062454]/45 backdrop-blur-[1px]"></div>
 
-    <!-- Glassmorphic Login Card -->
-    <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-2xl border border-white/60">
-      <div class="text-center mb-6">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-3xl mb-3 shadow-md">K</div>
-        <h1 class="text-2xl font-extrabold text-[#062454]">Operator Login</h1>
-        <p class="text-xs text-slate-500 mt-1">Enter Username &amp; Password created by Admin</p>
+    <!-- Soft gradient overlay: keeps top Kannadiga-Tech logo bright & clear -->
+    <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-black/20 to-[#062454]/80"></div>
+
+    <!-- Compact Glassmorphic Login Card (Positioned at Bottom for Mobile) -->
+    <div class="relative z-10 bg-white/90 backdrop-blur-md rounded-3xl p-5 shadow-2xl border border-white/60">
+      <div class="text-center mb-4">
+        <h1 class="text-xl font-extrabold text-[#062454]">Operator Login</h1>
+        <p class="text-[11px] text-slate-600 mt-0.5">Enter Username &amp; Password created by Admin</p>
       </div>
-      <div id="loginErr" class="hidden mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200"></div>
-      <form id="opLoginForm" class="space-y-4">
-        <input id="loginUser" required placeholder="Username (e.g., kbfs0001)" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <input id="loginPass" type="password" required placeholder="Password" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md">Login to App</button>
+      <div id="loginErr" class="hidden mb-3 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+      <form id="opLoginForm" class="space-y-3">
+        <input id="loginUser" required placeholder="Username (e.g., kbfs0001)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+        <input id="loginPass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">Login to App</button>
       </form>
     </div>
 
   </div>
-
   <!-- MAIN OPERATOR APP -->
   <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
 
