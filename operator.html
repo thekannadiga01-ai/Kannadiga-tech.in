@@ -125,7 +125,7 @@
       <!-- Top Left Menu Button (≡) -->
       <button type="button" onclick="toggleOpDrawer()"
               class="absolute top-4 left-4 z-20 w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-slate-800 hover:bg-slate-50 active:scale-95 transition">
-        <i class="fa-solid fa-bars text-lg"></i>
+        <i class="fa-solid fa-bars text-lg text-slate-800"></i>
       </button>
 
       <!-- Top Right Brand Logo Badge -->
@@ -139,7 +139,7 @@
       <div onclick="toggleProfileDetails()"
            class="bg-white rounded-3xl p-4 shadow-lg border border-slate-100 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
         <div class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 shrink-0">
-          <i class="fa-solid fa-user text-xl"></i>
+          <i class="fa-solid fa-user text-xl text-slate-800"></i>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-[11px] font-bold text-[#2e7d32] leading-tight">Welcome</p>
@@ -161,21 +161,21 @@
     <!-- TOAST -->
     <div id="opToast" class="hidden mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center"></div>
 
-    <!-- HOME 3-ICON TILE GRID -->
+    <!-- HOME 3-ICON TILE GRID (Clean Green Outline Icons) -->
     <div id="opHomeView" class="px-4 mt-5 pb-10">
       <div class="bg-slate-100/80 rounded-[1.8rem] p-4 border border-slate-200/80 shadow-inner">
         <div class="grid grid-cols-2 gap-3.5">
           <!-- 1. Completed -->
           <button type="button" onclick="openOpSection('completed')"
                   class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-            <i class="fa-regular fa-circle-check text-2xl text-[#2e7d32]"></i>
+            <i class="fa-regular fa-circle-check text-3xl text-[#2e7d32]"></i>
             <span class="text-xs font-bold text-slate-700">Completed</span>
           </button>
 
           <!-- 2. DC Receipt -->
           <button type="button" onclick="openOpSection('dc')"
                   class="bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-            <i class="fa-regular fa-file-lines text-2xl text-[#2e7d32]"></i>
+            <i class="fa-regular fa-file-lines text-3xl text-[#2e7d32]"></i>
             <span class="text-xs font-bold text-slate-700">DC Receipt</span>
           </button>
         </div>
@@ -184,7 +184,7 @@
           <!-- 3. Machine Reading -->
           <button type="button" onclick="openOpSection('reading')"
                   class="w-[calc(50%-0.4375rem)] bg-white rounded-2xl py-7 px-3 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-green-300 active:scale-95 transition flex flex-col items-center justify-center gap-2.5">
-            <i class="fa-solid fa-gauge-high text-2xl text-[#2e7d32]"></i>
+            <i class="fa-solid fa-gauge-high text-3xl text-[#2e7d32]"></i>
             <span class="text-xs font-bold text-slate-700">Machine Reading</span>
           </button>
         </div>
