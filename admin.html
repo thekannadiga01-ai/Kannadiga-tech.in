@@ -2,278 +2,281 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal - Kannadiga Beverages & Facility Services</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Dashboard - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .kbfs-bg {
+      background:
+        radial-gradient(circle at -10% 60%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 110% 55%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
+        linear-gradient(180deg, #eef6ff 0%, #f5f9ff 55%, #eaf3ff 100%);
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+<body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-  <!-- Top Navbar -->
-  <header class="bg-[#062454] text-white px-5 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-white text-[#062454] flex items-center justify-center font-black text-xl">K</div>
-      <div>
-        <h1 class="text-base sm:text-lg font-extrabold leading-tight">Admin Portal — KBFS</h1>
-        <p class="text-[11px] text-slate-300">Create, Edit, Delete &amp; Approve All Operator Data</p>
+  <!-- ADMIN APP CONTAINER -->
+  <div class="max-w-lg mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
+
+    <!-- Top Hero Banner -->
+    <div class="relative h-56 overflow-hidden rounded-b-3xl bg-[#062454]">
+      <div
+        class="absolute inset-0 bg-cover bg-right"
+        style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80');"
+      ></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-sky-50/85 to-[#062454]/20"></div>
+
+      <!-- Top Floating Circular Buttons -->
+      <div class="relative z-20 flex items-center justify-between px-4 pt-5">
+        <button id="menuBtn" aria-label="Open menu" class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#062454] hover:bg-slate-50 transition">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center">
+          <span class="text-lg font-black text-[#062454]">K<span class="text-orange-500">.</span></span>
+        </div>
+      </div>
+
+      <!-- Brand Identity -->
+      <div class="relative z-10 px-5 pt-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-11 h-11">
+              <path d="M8 8 L22 8 L22 30 L44 8 L58 8 L34 32 L12 32 Z" fill="#062454" />
+              <path d="M22 32 L34 32 L58 56 L42 56 L22 36 Z" fill="#f97316" />
+              <rect x="8" y="34" width="14" height="22" rx="2" fill="#0ea5e9" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <h2 class="text-2xl font-black text-[#062454] tracking-tight">Kannadiga-Tech</h2>
+            <p class="text-[11px] font-semibold italic text-[#0a367d]">Smart Services... Better Tomorrow...</p>
+          </div>
+        </div>
+
+        <div class="mt-2.5 inline-flex items-center gap-2 bg-[#062454] text-white text-[10px] font-bold px-3.5 py-1 rounded-full shadow-sm">
+          <span>Cleaning</span>
+          <span class="text-sky-300">•</span>
+          <span>Facility Services</span>
+          <span class="text-sky-300">•</span>
+          <span>Support</span>
+        </div>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <a href="portal.html" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg">Company Portal</a>
-      <a href="operator.html" class="bg-green-600 hover:bg-green-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Operator App</a>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Overlapping Welcome Profile Card -->
+    <div class="relative z-20 px-4 -mt-9">
+      <div class="bg-white rounded-3xl shadow-lg p-4 border border-blue-100/80 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-user-shield text-2xl text-blue-700"></i>
+        </div>
+        <div class="flex-1 min-w-0 leading-snug">
+          <div class="flex items-center gap-2">
+            <p class="text-xs font-bold text-green-600">Welcome</p>
+            <span class="text-[10px] font-bold bg-[#062454] text-white px-2 py-0.5 rounded-full">ADMIN</span>
+          </div>
+          <h1 class="text-base font-extrabold text-[#062454] truncate">Bharath K R</h1>
+          <p class="text-[11px] font-semibold text-slate-600 uppercase leading-tight truncate">KANNADIGA BEVERAGES &amp; FACILITY SERVICES</p>
+          <p class="text-[11px] text-slate-500 font-semibold">KBFS0001 • Admin Portal</p>
+        </div>
+      </div>
+    </div>
 
     <!-- Status Banner -->
-    <div id="statusMsg" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+    <div id="statusMsg" class="hidden mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center"></div>
 
-    <!-- Navigation Tabs -->
-    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
-      <button onclick="switchTab('onboard')" id="tab-onboard" class="tab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
-        <i class="fa-solid fa-user-plus mr-1.5"></i> Onboarding &amp; Login
-      </button>
-      <button onclick="switchTab('dc')" id="tab-dc" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
-        <i class="fa-solid fa-file-invoice mr-1.5"></i> DC Receipt
-      </button>
-      <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
-        <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Stock &amp; Readings
-      </button>
-      <button onclick="switchTab('records')" id="tab-records" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
-        <i class="fa-solid fa-clipboard-check mr-1.5"></i> Reports &amp; Approvals
+    <!-- Action Cards Grid (Matches Dashboard Design) -->
+    <div class="px-4 mt-5 space-y-3.5">
+      <div class="grid grid-cols-2 gap-3.5">
+
+        <!-- 1. Check In / Attendance Logs -->
+        <button onclick="openSection('records')" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm hover:shadow-md active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-days text-4xl text-blue-600"></i>
+            <span class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 shadow-sm">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </span>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">Check In / Logs</span>
+        </button>
+
+        <!-- 2. DC Receipt Management -->
+        <button onclick="openSection('dc')" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm hover:shadow-md active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-file-lines text-4xl text-blue-600"></i>
+            <span class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 shadow-sm">
+              <i class="fa-solid fa-arrow-down text-[9px]"></i>
+            </span>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">DC Receipt</span>
+        </button>
+
+        <!-- 3. Machine Reading Management -->
+        <button onclick="openSection('stock')" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm hover:shadow-md active:scale-95 transition">
+          <div class="w-14 h-11 flex items-center justify-center">
+            <svg viewBox="0 0 80 48" class="w-14 h-10">
+              <path d="M10 42 A30 30 0 0 1 28 15" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="butt" />
+              <path d="M29 14 A30 30 0 0 1 51 14" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="butt" />
+              <path d="M52 15 A30 30 0 0 1 70 42" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="butt" />
+              <line x1="40" y1="38" x2="54" y2="20" stroke="#062454" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="40" cy="38" r="5" fill="#062454" />
+            </svg>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">Machine Reading</span>
+        </button>
+
+        <!-- 4. Consumption Entry / Stock -->
+        <button onclick="openSection('stock')" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm hover:shadow-md active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-cart-shopping text-4xl text-blue-500"></i>
+            <span class="w-5 h-5 rounded-full bg-orange-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-1 shadow-sm">
+              <i class="fa-solid fa-plus text-[10px]"></i>
+            </span>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">Consumption Entry</span>
+        </button>
+      </div>
+
+      <!-- 5. Employees & Medical Report Full-Width Card -->
+      <button onclick="openSection('onboard')" class="w-full bg-white rounded-2xl border border-blue-100 py-4 px-5 flex items-center justify-center gap-3.5 shadow-sm hover:shadow-md active:scale-[0.99] transition">
+        <div class="relative w-10 h-11 flex items-center justify-center">
+          <i class="fa-solid fa-clipboard text-4xl text-blue-600"></i>
+          <i class="fa-solid fa-plus text-sm font-black text-red-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 bg-white rounded px-0.5"></i>
+        </div>
+        <span class="text-base font-extrabold text-[#062454]">Employees &amp; Medical Report</span>
       </button>
     </div>
 
-    <!-- TAB 1: EMPLOYEE ONBOARDING (CREATE / EDIT / DELETE / APPROVE) -->
-    <section id="sec-onboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 id="empFormTitle" class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-id-card mr-2 text-blue-600"></i>Onboard New Employee</h2>
-          <button type="button" onclick="resetEmpForm()" class="text-xs text-slate-500 hover:underline">Clear</button>
+    <!-- Side Menu -->
+    <div id="menuOverlay" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+    <aside id="sideMenu" class="fixed top-0 left-0 h-full w-64 bg-[#062454] text-white z-50 transform -translate-x-full transition-transform duration-300 p-5 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
+          <h2 class="text-lg font-extrabold">Kannadiga<span class="text-yellow-400">-Tech</span></h2>
+          <button id="closeMenuBtn" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <form id="onboardForm" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-            <input id="empName" required placeholder="e.g., BHARATH K R" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID</label>
-              <input id="empId" required placeholder="e.g., KBFS0001" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Username (Login ID)</label>
-              <input id="empUsername" required placeholder="e.g., kbfs0001" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Company / Site</label>
-            <input id="empCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumption Entry Mode</label>
-            <select id="entryMode" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
-              <option value="consumption">Daily Consumption Entry (Auto-calc Closing Stock)</option>
-              <option value="closing">Closing Stock Entry (Auto-calc Consumption)</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Test Date</label>
-              <input id="medTestDate" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Expiry Date</label>
-              <input id="medExpiryDate" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-          </div>
+        <nav class="space-y-2 text-sm">
+          <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Dashboard</button>
+          <a href="portal.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-table-columns w-5"></i> Company Portal</a>
+          <a href="operator.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-mobile-screen w-5"></i> Operator App</a>
+          <a href="index.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-globe w-5"></i> Website Home</a>
+        </nav>
+      </div>
+      <a href="login.html" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl text-sm font-semibold">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </aside>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-[#062454]">Password (14 chars)</label>
-              <button type="button" onclick="generateStrongPassword()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg font-semibold">
-                <i class="fa-solid fa-rotate mr-1"></i> Generate
-              </button>
+    <!-- FULL MANAGEMENT MODAL (Create / Edit / Delete / Approve) -->
+    <div id="mgmtModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div class="bg-white w-full max-w-2xl rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between sticky top-0 bg-white pb-2 border-b">
+          <h3 id="modalHeader" class="text-base sm:text-lg font-extrabold text-[#062454]">Manage</h3>
+          <button onclick="closeMgmtModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+        </div>
+
+        <!-- SECTION 1: EMPLOYEES & MEDICAL -->
+        <div id="sec-onboard" class="hidden space-y-4">
+          <form id="onboardForm" class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border">
+            <div class="flex justify-between items-center">
+              <h4 id="empFormTitle" class="text-sm font-extrabold text-[#062454]">Onboard Employee</h4>
+              <button type="button" onclick="resetEmpForm()" class="text-xs text-blue-600 font-semibold">Clear</button>
+            </div>
+            <input id="empName" required placeholder="Full Name (e.g., BHARATH K R)" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="empId" required placeholder="Employee ID" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+              <input id="empUsername" required placeholder="Username" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            </div>
+            <input id="empCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <select id="entryMode" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+              <option value="consumption">Daily Consumption Entry</option>
+              <option value="closing">Closing Stock Entry</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[10px] font-bold text-slate-500">Medical Test Date</label><input id="medTestDate" type="date" class="w-full px-2.5 py-2 border rounded-xl text-xs bg-white" /></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Medical Expiry Date</label><input id="medExpiryDate" type="date" class="w-full px-2.5 py-2 border rounded-xl text-xs bg-white" /></div>
             </div>
             <div class="flex gap-2">
-              <input id="empPassword" required readonly class="flex-1 px-3 py-2 border rounded-lg text-sm font-mono bg-white font-bold text-green-700" />
-              <button type="button" onclick="copyPwd()" class="bg-slate-200 hover:bg-slate-300 px-3 py-2 rounded-lg text-xs font-bold">Copy</button>
+              <input id="empPassword" required readonly class="flex-1 px-3 py-2 border rounded-xl text-xs font-mono bg-white font-bold text-green-700" />
+              <button type="button" onclick="generateStrongPassword()" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-bold">New</button>
+              <button type="button" onclick="copyPwd()" class="bg-slate-200 px-3 py-2 rounded-xl text-xs font-bold">Copy</button>
             </div>
-          </div>
-
-          <button type="submit" id="saveEmpBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl text-sm">
-            Save Employee &amp; Create Login
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-extrabold text-[#062454]">Onboarded Employees</h2>
-          <button onclick="loadEmployees()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+            <button type="submit" id="saveEmpBtn" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Save Employee</button>
+          </form>
+          <div id="empList" class="space-y-2.5 text-sm"></div>
         </div>
-        <div id="empList" class="space-y-3 text-sm text-slate-600 max-h-[540px] overflow-y-auto">
-          <p class="text-slate-400 text-center py-6">Loading employees...</p>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: DC RECEIPT (CREATE / EDIT / DELETE / APPROVE) -->
-    <section id="sec-dc" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 id="dcFormTitle" class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-truck-ramp-box mr-2 text-green-600"></i>Add DC Receipt</h2>
-          <button type="button" onclick="resetDCForm()" class="text-xs text-slate-500 hover:underline">Clear</button>
-        </div>
-        <form id="dcForm" class="space-y-3">
-          <input type="hidden" id="dcEditId" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
-            <input id="dcCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">DC Number</label>
-              <input id="dcNumber" required placeholder="e.g., DC-2026-101" class="w-full px-3 py-2 border rounded-xl text-sm" />
+        <!-- SECTION 2: DC RECEIPTS -->
+        <div id="sec-dc" class="hidden space-y-4">
+          <form id="dcForm" class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border">
+            <input type="hidden" id="dcEditId" />
+            <div class="flex justify-between items-center">
+              <h4 id="dcFormTitle" class="text-sm font-extrabold text-[#062454]">Add DC Receipt</h4>
+              <button type="button" onclick="resetDCForm()" class="text-xs text-blue-600 font-semibold">Clear</button>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Received Date</label>
-              <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input id="dcCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="dcNumber" required placeholder="DC Number" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+              <input id="dcDate" type="date" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
             </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item Name</label>
-            <input id="dcItem" required placeholder="e.g., Coffee Beans / Milk Powder" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity Received</label>
-              <input id="dcQty" type="number" step="0.01" required placeholder="e.g., 25" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+            <input id="dcItem" required placeholder="Consumable Item" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="dcQty" type="number" step="0.01" required placeholder="Quantity" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
               <select id="dcUnit" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
-                <option value="Kg">Kg</option>
-                <option value="Litre">Litre</option>
-                <option value="Packets">Packets</option>
-                <option value="Cups">Cups</option>
+                <option value="Kg">Kg</option><option value="Litre">Litre</option><option value="Packets">Packets</option><option value="Cups">Cups</option>
               </select>
             </div>
-          </div>
-          <button type="submit" id="saveDcBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm">
-            Save DC Receipt
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-extrabold text-[#062454]">Recent DC Receipts</h2>
-          <button onclick="loadDCs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+            <button type="submit" id="saveDcBtn" class="w-full bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm">Save DC Receipt</button>
+          </form>
+          <div id="dcList" class="space-y-2.5 text-sm"></div>
         </div>
-        <div id="dcList" class="space-y-2.5 text-sm max-h-[480px] overflow-y-auto"></div>
-      </div>
-    </section>
 
-    <!-- TAB 3: STOCK & READINGS (CREATE / EDIT / DELETE) -->
-    <section id="sec-stock" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 id="stockFormTitle" class="text-lg font-extrabold text-[#062454]"><i class="fa-solid fa-boxes-stacked mr-2 text-amber-600"></i>Set Stock &amp; Reading</h2>
-          <button type="button" onclick="resetStockForm()" class="text-xs text-slate-500 hover:underline">Clear</button>
+        <!-- SECTION 3: STOCK & MACHINE READINGS -->
+        <div id="sec-stock" class="hidden space-y-4">
+          <form id="stockForm" class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border">
+            <input type="hidden" id="stockEditId" />
+            <div class="flex justify-between items-center">
+              <h4 id="stockFormTitle" class="text-sm font-extrabold text-[#062454]">Set Stock &amp; Reading</h4>
+              <button type="button" onclick="resetStockForm()" class="text-xs text-blue-600 font-semibold">Clear</button>
+            </div>
+            <input id="stCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <input id="stItem" required placeholder="Consumable Item" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="stOpening" type="number" step="0.01" required placeholder="Opening Stock" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+              <input id="stReceived" type="number" step="0.01" required placeholder="Received Stock" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="stMachineOpen" type="number" required placeholder="Prev Machine Reading" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+              <input id="stMonth" type="month" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            </div>
+            <button type="submit" id="saveStockBtn" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Save Stock &amp; Reading</button>
+          </form>
+          <div id="stockList" class="space-y-2.5 text-sm"></div>
         </div>
-        <form id="stockForm" class="space-y-3">
-          <input type="hidden" id="stockEditId" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
-            <input id="stCompany" required placeholder="e.g., BOSCH GLOBAL SOFTWARE TECHNOLOGIES" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Consumable Item Name</label>
-            <input id="stItem" required placeholder="e.g., Coffee Beans" class="w-full px-3 py-2 border rounded-xl text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Opening Stock</label>
-              <input id="stOpening" type="number" step="0.01" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Received Stock</label>
-              <input id="stReceived" type="number" step="0.01" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Previous Machine Reading</label>
-              <input id="stMachineOpen" type="number" required value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Month (YYYY-MM)</label>
-              <input id="stMonth" type="month" required class="w-full px-3 py-2 border rounded-xl text-sm" />
-            </div>
-          </div>
-          <button type="submit" id="saveStockBtn" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm">
-            Save Stock &amp; Opening Reading
-          </button>
-        </form>
-      </div>
 
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-extrabold text-[#062454]">Current Site Stock</h2>
-          <button onclick="loadStocks()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
-        </div>
-        <div id="stockList" class="space-y-2.5 text-sm max-h-[480px] overflow-y-auto"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: OPERATOR REPORTS & APPROVALS (CREATE / EDIT / DELETE / APPROVE) -->
-    <section id="sec-records" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 id="logFormTitle" class="text-base font-extrabold text-[#062454]"><i class="fa-solid fa-plus-circle mr-1.5 text-blue-600"></i>Add / Edit Log</h2>
-          <button type="button" onclick="resetLogForm()" class="text-xs text-slate-500 hover:underline">Clear</button>
-        </div>
-        <form id="logForm" class="space-y-3 text-sm">
-          <input type="hidden" id="logEditId" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
-            <select id="logType" class="w-full px-3 py-2 border rounded-xl bg-white">
-              <option value="Check In">Check In</option>
-              <option value="Check Out">Check Out</option>
-              <option value="Machine Reading">Machine Reading</option>
-              <option value="Consumption Entry">Consumption Entry</option>
+        <!-- SECTION 4: ATTENDANCE & LOG APPROVALS -->
+        <div id="sec-records" class="hidden space-y-4">
+          <form id="logForm" class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border">
+            <input type="hidden" id="logEditId" />
+            <div class="flex justify-between items-center">
+              <h4 id="logFormTitle" class="text-sm font-extrabold text-[#062454]">Add / Edit Log</h4>
+              <button type="button" onclick="resetLogForm()" class="text-xs text-blue-600 font-semibold">Clear</button>
+            </div>
+            <select id="logType" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+              <option value="Check In">Check In</option><option value="Check Out">Check Out</option><option value="Machine Reading">Machine Reading</option><option value="Consumption Entry">Consumption Entry</option>
             </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Employee Name / Username</label>
-            <input id="logEmpName" required placeholder="e.g., BHARATH K R" class="w-full px-3 py-2 border rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Company / Site</label>
-            <input id="logCompany" required placeholder="e.g., BOSCH" class="w-full px-3 py-2 border rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Summary / Reading Details</label>
-            <textarea id="logSummary" rows="2" required placeholder="e.g., Open: 100, Close: 150, Consumption: 50" class="w-full px-3 py-2 border rounded-xl"></textarea>
-          </div>
-          <button type="submit" id="saveLogBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl">
-            Save Entry
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold text-[#062454]">Attendance, Readings &amp; Consumption Approvals</h2>
-          <button onclick="loadLogs()" class="text-xs text-blue-600 font-bold hover:underline">Refresh</button>
+            <input id="logEmpName" required placeholder="Employee Name" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <input id="logCompany" required placeholder="Company / Site" class="w-full px-3 py-2 border rounded-xl text-sm bg-white" />
+            <textarea id="logSummary" rows="2" required placeholder="Summary / Reading Details" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></textarea>
+            <button type="submit" id="saveLogBtn" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Save Entry</button>
+          </form>
+          <div id="logsList" class="space-y-2.5 text-sm"></div>
         </div>
-        <div id="logsList" class="space-y-2.5 text-sm max-h-[540px] overflow-y-auto"></div>
-      </div>
-    </section>
 
-  </main>
+      </div>
+    </div>
+
+  </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
@@ -281,372 +284,151 @@
 
     const empCache = {}, dcCache = {}, stockCache = {}, logCache = {};
 
-    const statusMsg = document.getElementById("statusMsg");
     function showStatus(text, isErr = false) {
-      statusMsg.textContent = text;
-      statusMsg.className = isErr
-        ? "rounded-xl p-3 text-sm font-semibold bg-red-50 text-red-700 border border-red-200"
-        : "rounded-xl p-3 text-sm font-semibold bg-green-50 text-green-700 border border-green-200";
-      statusMsg.classList.remove("hidden");
-      setTimeout(() => statusMsg.classList.add("hidden"), 4000);
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = isErr ? "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-red-50 text-red-700 border border-red-200" : "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-green-50 text-green-700 border border-green-200";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
     }
 
-    function statusBadge(status) {
-      if (status === "Approved") return `<span class="text-[11px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Approved</span>`;
-      if (status === "Rejected") return `<span class="text-[11px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Rejected</span>`;
-      return `<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Pending</span>`;
+    function statusBadge(s) {
+      if (s === "Approved") return `<span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Approved</span>`;
+      if (s === "Rejected") return `<span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Rejected</span>`;
+      return `<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Pending</span>`;
     }
 
-    window.switchTab = function(name) {
-      ["onboard", "dc", "stock", "records"].forEach(t => {
-        document.getElementById("sec-" + t).classList.toggle("hidden", t !== name);
-        const btn = document.getElementById("tab-" + t);
-        btn.className = t === name
-          ? "tab-btn bg-[#062454] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition"
-          : "tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-200 transition";
-      });
+    // Menu Toggle
+    const sideMenu = document.getElementById("sideMenu"), overlay = document.getElementById("menuOverlay");
+    window.closeMenu = () => { sideMenu.classList.add("-translate-x-full"); overlay.classList.add("hidden"); };
+    document.getElementById("menuBtn").onclick = () => { sideMenu.classList.remove("-translate-x-full"); overlay.classList.remove("hidden"); };
+    overlay.onclick = closeMenu;
+    document.getElementById("closeMenuBtn").onclick = closeMenu;
+
+    // Modal Navigation
+    window.openSection = function(name) {
+      ["onboard", "dc", "stock", "records"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== name));
+      const titles = { onboard: "Employees & Medical Report", dc: "DC Receipts Management", stock: "Stock & Machine Readings", records: "Attendance & Approvals" };
+      document.getElementById("modalHeader").textContent = titles[name];
+      document.getElementById("mgmtModal").classList.remove("hidden");
       if (name === "onboard") loadEmployees();
       if (name === "dc") loadDCs();
       if (name === "stock") loadStocks();
       if (name === "records") loadLogs();
     };
+    window.closeMgmtModal = () => document.getElementById("mgmtModal").classList.add("hidden");
 
+    // Password Generator
     window.generateStrongPassword = function() {
-      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ", lower = "abcdefghijkmnopqrstuvwxyz", nums = "0123456789", special = "@#$%&";
-      const all = upper + lower + nums + special;
-      let pwd = [upper[Math.floor(Math.random()*upper.length)], upper[Math.floor(Math.random()*upper.length)], lower[Math.floor(Math.random()*lower.length)], nums[Math.floor(Math.random()*nums.length)], special[Math.floor(Math.random()*special.length)]];
-      while (pwd.length < 14) pwd.push(all[Math.floor(Math.random()*all.length)]);
-      document.getElementById("empPassword").value = pwd.sort(() => Math.random() - 0.5).join("");
+      const u = "ABCDEFGHJKLMNPQRSTUVWXYZ", l = "abcdefghijkmnopqrstuvwxyz", n = "0123456789", s = "@#$%&", a = u + l + n + s;
+      let p = [u[Math.floor(Math.random()*u.length)], u[Math.floor(Math.random()*u.length)], l[Math.floor(Math.random()*l.length)], n[Math.floor(Math.random()*n.length)], s[Math.floor(Math.random()*s.length)]];
+      while (p.length < 14) p.push(a[Math.floor(Math.random()*a.length)]);
+      document.getElementById("empPassword").value = p.sort(() => Math.random() - 0.5).join("");
     };
-    window.copyPwd = function() {
-      navigator.clipboard.writeText(document.getElementById("empPassword").value);
-      showStatus("Password copied!");
-    };
+    window.copyPwd = () => { navigator.clipboard.writeText(document.getElementById("empPassword").value); showStatus("Password copied!"); };
     generateStrongPassword();
     document.getElementById("dcDate").valueAsDate = new Date();
     document.getElementById("stMonth").value = new Date().toISOString().slice(0, 7);
 
-    // ==================== 1. EMPLOYEES ====================
-    window.resetEmpForm = function() {
-      document.getElementById("onboardForm").reset();
-      document.getElementById("empUsername").readOnly = false;
-      document.getElementById("empFormTitle").innerHTML = `<i class="fa-solid fa-id-card mr-2 text-blue-600"></i>Onboard New Employee`;
-      document.getElementById("saveEmpBtn").textContent = "Save Employee & Create Login";
-      generateStrongPassword();
-    };
-
+    // 1. EMPLOYEES
+    window.resetEmpForm = () => { document.getElementById("onboardForm").reset(); document.getElementById("empUsername").readOnly = false; document.getElementById("empFormTitle").textContent = "Onboard Employee"; document.getElementById("saveEmpBtn").textContent = "Save Employee"; generateStrongPassword(); };
     document.getElementById("onboardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const username = document.getElementById("empUsername").value.trim().toLowerCase();
-      try {
-        await setDoc(doc(db, "employees", username), {
-          fullName: document.getElementById("empName").value.trim().toUpperCase(),
-          empId: document.getElementById("empId").value.trim().toUpperCase(),
-          username,
-          password: document.getElementById("empPassword").value,
-          company: document.getElementById("empCompany").value.trim().toUpperCase(),
-          entryMode: document.getElementById("entryMode").value,
-          medTestDate: document.getElementById("medTestDate").value,
-          medExpiryDate: document.getElementById("medExpiryDate").value,
-          status: empCache[username]?.status || "Approved",
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        showStatus(`Employee saved: ${username}`);
-        resetEmpForm();
-        loadEmployees();
-      } catch (err) { showStatus("Error: " + err.message, true); }
+      await setDoc(doc(db, "employees", username), {
+        fullName: document.getElementById("empName").value.trim().toUpperCase(),
+        empId: document.getElementById("empId").value.trim().toUpperCase(),
+        username, password: document.getElementById("empPassword").value,
+        company: document.getElementById("empCompany").value.trim().toUpperCase(),
+        entryMode: document.getElementById("entryMode").value,
+        medTestDate: document.getElementById("medTestDate").value,
+        medExpiryDate: document.getElementById("medExpiryDate").value,
+        status: empCache[username]?.status || "Approved", updatedAt: serverTimestamp()
+      }, { merge: true });
+      showStatus("Employee saved: " + username); resetEmpForm(); loadEmployees();
     });
-
-    window.editEmp = function(username) {
-      const e = empCache[username]; if (!e) return;
-      document.getElementById("empName").value = e.fullName || "";
-      document.getElementById("empId").value = e.empId || "";
-      document.getElementById("empUsername").value = e.username;
-      document.getElementById("empUsername").readOnly = true;
-      document.getElementById("empCompany").value = e.company || "";
-      document.getElementById("entryMode").value = e.entryMode || "consumption";
-      document.getElementById("medTestDate").value = e.medTestDate || "";
-      document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
-      document.getElementById("empPassword").value = e.password || "";
-      document.getElementById("empFormTitle").textContent = "Edit Employee: " + e.username;
+    window.editEmp = (u) => {
+      const e = empCache[u]; if (!e) return;
+      document.getElementById("empName").value = e.fullName || ""; document.getElementById("empId").value = e.empId || "";
+      document.getElementById("empUsername").value = e.username; document.getElementById("empUsername").readOnly = true;
+      document.getElementById("empCompany").value = e.company || ""; document.getElementById("entryMode").value = e.entryMode || "consumption";
+      document.getElementById("medTestDate").value = e.medTestDate || ""; document.getElementById("medExpiryDate").value = e.medExpiryDate || "";
+      document.getElementById("empPassword").value = e.password || ""; document.getElementById("empFormTitle").textContent = "Edit: " + e.username;
       document.getElementById("saveEmpBtn").textContent = "Update Employee";
-      window.scrollTo({ top: 0, behavior: "smooth" });
     };
-
-    window.approveEmp = async function(username, status) {
-      await updateDoc(doc(db, "employees", username), { status });
-      showStatus(`Employee ${status}: ${username}`);
-      loadEmployees();
-    };
-
-    window.deleteEmp = async function(username) {
-      if (!confirm(`Delete employee ${username}?`)) return;
-      await deleteDoc(doc(db, "employees", username));
-      showStatus(`Deleted employee: ${username}`);
-      loadEmployees();
-    };
-
-    window.loadEmployees = async function() {
-      const list = document.getElementById("empList");
-      const snap = await getDocs(collection(db, "employees"));
-      if (snap.empty) { list.innerHTML = `<p class="text-slate-400 text-center py-6">No employees onboarded yet.</p>`; return; }
-      list.innerHTML = "";
+    window.approveEmp = async (u, status) => { await updateDoc(doc(db, "employees", u), { status }); showStatus("Updated: " + status); loadEmployees(); };
+    window.deleteEmp = async (u) => { if (!confirm("Delete " + u + "?")) return; await deleteDoc(doc(db, "employees", u)); showStatus("Deleted!"); loadEmployees(); };
+    window.loadEmployees = async () => {
+      const list = document.getElementById("empList"), snap = await getDocs(collection(db, "employees"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No employees yet.</p>` : "";
       snap.forEach(d => {
         const e = d.data(); empCache[d.id] = e;
-        list.innerHTML += `
-          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2">
-            <div class="flex flex-wrap justify-between gap-2">
-              <div>
-                <p class="font-extrabold text-[#062454]">${e.fullName} <span class="text-xs font-normal text-slate-500">(${e.empId})</span> ${statusBadge(e.status || "Approved")}</p>
-                <p class="text-xs font-semibold text-slate-700">${e.company}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Mode: <b>${e.entryMode === "closing" ? "Closing Stock" : "Daily Consumption"}</b> • Med Expiry: <b>${e.medExpiryDate || "Not Set"}</b></p>
-              </div>
-              <div class="text-right text-xs bg-white border rounded-lg px-3 py-1.5 h-fit">
-                <p>User: <b class="font-mono text-blue-700">${e.username}</b></p>
-                <p>Pass: <b class="font-mono text-green-700">${e.password}</b></p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200">
-              <button onclick="approveEmp('${d.id}','Approved')" class="text-[11px] bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
-              <button onclick="approveEmp('${d.id}','Rejected')" class="text-[11px] bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-ban mr-1"></i>Block</button>
-              <button onclick="editEmp('${d.id}')" class="text-[11px] bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-              <button onclick="deleteEmp('${d.id}')" class="text-[11px] bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
-            </div>
-          </div>`;
+        list.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50 space-y-2"><p class="font-bold text-[#062454]">${e.fullName} (${e.empId}) ${statusBadge(e.status || "Approved")}</p><p class="text-xs text-slate-600">${e.company} • User: <b>${e.username}</b> | Pass: <b>${e.password}</b></p><p class="text-[11px] text-slate-500">Medical Expiry: <b>${e.medExpiryDate || "Not Set"}</b></p><div class="flex flex-wrap gap-1.5"><button onclick="approveEmp('${d.id}','Approved')" class="text-[11px] bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button><button onclick="approveEmp('${d.id}','Rejected')" class="text-[11px] bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold">Block</button><button onclick="editEmp('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteEmp('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></div></div>`;
       });
     };
 
-    // ==================== 2. DC RECEIPTS ====================
-    window.resetDCForm = function() {
-      document.getElementById("dcForm").reset();
-      document.getElementById("dcEditId").value = "";
-      document.getElementById("dcDate").valueAsDate = new Date();
-      document.getElementById("dcFormTitle").innerHTML = `<i class="fa-solid fa-truck-ramp-box mr-2 text-green-600"></i>Add DC Receipt`;
-      document.getElementById("saveDcBtn").textContent = "Save DC Receipt";
-    };
-
+    // 2. DC RECEIPTS
+    window.resetDCForm = () => { document.getElementById("dcForm").reset(); document.getElementById("dcEditId").value = ""; document.getElementById("dcDate").valueAsDate = new Date(); document.getElementById("dcFormTitle").textContent = "Add DC Receipt"; document.getElementById("saveDcBtn").textContent = "Save DC Receipt"; };
     document.getElementById("dcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const editId = document.getElementById("dcEditId").value;
-      const payload = {
-        company: document.getElementById("dcCompany").value.trim().toUpperCase(),
-        dcNumber: document.getElementById("dcNumber").value.trim(),
-        receivedDate: document.getElementById("dcDate").value,
-        item: document.getElementById("dcItem").value.trim(),
-        qty: parseFloat(document.getElementById("dcQty").value),
-        unit: document.getElementById("dcUnit").value,
-        updatedAt: serverTimestamp()
-      };
-      try {
-        if (editId) {
-          await updateDoc(doc(db, "dcReceipts", editId), payload);
-          showStatus("DC Receipt updated!");
-        } else {
-          payload.status = "Approved";
-          payload.createdAt = serverTimestamp();
-          await addDoc(collection(db, "dcReceipts"), payload);
-          showStatus("DC Receipt added!");
-        }
-        resetDCForm(); loadDCs();
-      } catch (err) { showStatus("Error: " + err.message, true); }
+      const id = document.getElementById("dcEditId").value;
+      const p = { company: document.getElementById("dcCompany").value.trim().toUpperCase(), dcNumber: document.getElementById("dcNumber").value.trim(), receivedDate: document.getElementById("dcDate").value, item: document.getElementById("dcItem").value.trim(), qty: parseFloat(document.getElementById("dcQty").value), unit: document.getElementById("dcUnit").value, updatedAt: serverTimestamp() };
+      if (id) await updateDoc(doc(db, "dcReceipts", id), p); else { p.status = "Approved"; p.createdAt = serverTimestamp(); await addDoc(collection(db, "dcReceipts"), p); }
+      showStatus("DC Receipt saved!"); resetDCForm(); loadDCs();
     });
-
-    window.editDC = function(id) {
-      const x = dcCache[id]; if (!x) return;
-      document.getElementById("dcEditId").value = id;
-      document.getElementById("dcCompany").value = x.company || "";
-      document.getElementById("dcNumber").value = x.dcNumber || "";
-      document.getElementById("dcDate").value = x.receivedDate || "";
-      document.getElementById("dcItem").value = x.item || "";
-      document.getElementById("dcQty").value = x.qty || 0;
-      document.getElementById("dcUnit").value = x.unit || "Kg";
-      document.getElementById("dcFormTitle").textContent = "Edit DC: " + x.dcNumber;
-      document.getElementById("saveDcBtn").textContent = "Update DC Receipt";
-    };
-
-    window.approveDC = async function(id, status) {
-      await updateDoc(doc(db, "dcReceipts", id), { status });
-      showStatus(`DC marked ${status}`); loadDCs();
-    };
-
-    window.deleteDC = async function(id) {
-      if (!confirm("Delete this DC Receipt?")) return;
-      await deleteDoc(doc(db, "dcReceipts", id));
-      showStatus("DC Receipt deleted!"); loadDCs();
-    };
-
-    window.loadDCs = async function() {
-      const list = document.getElementById("dcList");
-      const snap = await getDocs(collection(db, "dcReceipts"));
+    window.editDC = (id) => { const x = dcCache[id]; if (!x) return; document.getElementById("dcEditId").value = id; document.getElementById("dcCompany").value = x.company; document.getElementById("dcNumber").value = x.dcNumber; document.getElementById("dcDate").value = x.receivedDate; document.getElementById("dcItem").value = x.item; document.getElementById("dcQty").value = x.qty; document.getElementById("dcUnit").value = x.unit; document.getElementById("saveDcBtn").textContent = "Update DC"; };
+    window.approveDC = async (id, status) => { await updateDoc(doc(db, "dcReceipts", id), { status }); showStatus("Updated!"); loadDCs(); };
+    window.deleteDC = async (id) => { if (!confirm("Delete DC?")) return; await deleteDoc(doc(db, "dcReceipts", id)); showStatus("Deleted!"); loadDCs(); };
+    window.loadDCs = async () => {
+      const list = document.getElementById("dcList"), snap = await getDocs(collection(db, "dcReceipts"));
       list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No DC receipts yet.</p>` : "";
       snap.forEach(d => {
         const x = d.data(); dcCache[d.id] = x;
-        list.innerHTML += `
-          <div class="border rounded-xl p-3 bg-slate-50 space-y-2">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item} (${x.qty} ${x.unit}) ${statusBadge(x.status || "Pending")}</p>
-                <p class="text-xs text-slate-600">${x.company} • Date: ${x.receivedDate}</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200">
-              <button onclick="approveDC('${d.id}','Approved')" class="text-[11px] bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
-              <button onclick="approveDC('${d.id}','Rejected')" class="text-[11px] bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold">Reject</button>
-              <button onclick="editDC('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-              <button onclick="deleteDC('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
-            </div>
-          </div>`;
+        list.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50 space-y-2"><p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item} (${x.qty} ${x.unit}) ${statusBadge(x.status || "Pending")}</p><p class="text-xs text-slate-600">${x.company} • ${x.receivedDate}</p><div class="flex flex-wrap gap-1.5"><button onclick="approveDC('${d.id}','Approved')" class="text-[11px] bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button><button onclick="approveDC('${d.id}','Rejected')" class="text-[11px] bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold">Reject</button><button onclick="editDC('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteDC('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></div></div>`;
       });
     };
 
-    // ==================== 3. STOCKS ====================
-    window.resetStockForm = function() {
-      document.getElementById("stockForm").reset();
-      document.getElementById("stockEditId").value = "";
-      document.getElementById("stMonth").value = new Date().toISOString().slice(0, 7);
-      document.getElementById("stockFormTitle").innerHTML = `<i class="fa-solid fa-boxes-stacked mr-2 text-amber-600"></i>Set Stock &amp; Reading`;
-      document.getElementById("saveStockBtn").textContent = "Save Stock & Opening Reading";
-    };
-
+    // 3. STOCKS & READINGS
+    window.resetStockForm = () => { document.getElementById("stockForm").reset(); document.getElementById("stockEditId").value = ""; document.getElementById("stMonth").value = new Date().toISOString().slice(0, 7); document.getElementById("saveStockBtn").textContent = "Save Stock & Reading"; };
     document.getElementById("stockForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const company = document.getElementById("stCompany").value.trim().toUpperCase();
-      const item = document.getElementById("stItem").value.trim();
-      const editId = document.getElementById("stockEditId").value;
-      const key = editId || (company + "_" + item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-      const op = parseFloat(document.getElementById("stOpening").value) || 0;
-      const rec = parseFloat(document.getElementById("stReceived").value) || 0;
-      try {
-        await setDoc(doc(db, "stocks", key), {
-          company, item, openingStock: op, receivedStock: rec, closingStock: op + rec,
-          machineOpeningReading: parseFloat(document.getElementById("stMachineOpen").value) || 0,
-          month: document.getElementById("stMonth").value,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        showStatus("Stock saved!"); resetStockForm(); loadStocks();
-      } catch (err) { showStatus("Error: " + err.message, true); }
+      const company = document.getElementById("stCompany").value.trim().toUpperCase(), item = document.getElementById("stItem").value.trim();
+      const key = document.getElementById("stockEditId").value || (company + "_" + item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+      const op = parseFloat(document.getElementById("stOpening").value) || 0, rec = parseFloat(document.getElementById("stReceived").value) || 0;
+      await setDoc(doc(db, "stocks", key), { company, item, openingStock: op, receivedStock: rec, closingStock: op + rec, machineOpeningReading: parseFloat(document.getElementById("stMachineOpen").value) || 0, month: document.getElementById("stMonth").value, updatedAt: serverTimestamp() }, { merge: true });
+      showStatus("Stock saved!"); resetStockForm(); loadStocks();
     });
-
-    window.editStock = function(id) {
-      const s = stockCache[id]; if (!s) return;
-      document.getElementById("stockEditId").value = id;
-      document.getElementById("stCompany").value = s.company || "";
-      document.getElementById("stItem").value = s.item || "";
-      document.getElementById("stOpening").value = s.openingStock || 0;
-      document.getElementById("stReceived").value = s.receivedStock || 0;
-      document.getElementById("stMachineOpen").value = s.machineOpeningReading || 0;
-      document.getElementById("stMonth").value = s.month || "";
-      document.getElementById("stockFormTitle").textContent = "Edit Stock: " + s.item;
-      document.getElementById("saveStockBtn").textContent = "Update Stock";
-    };
-
-    window.deleteStock = async function(id) {
-      if (!confirm("Delete this stock record?")) return;
-      await deleteDoc(doc(db, "stocks", id));
-      showStatus("Stock deleted!"); loadStocks();
-    };
-
-    window.loadStocks = async function() {
-      const list = document.getElementById("stockList");
-      const snap = await getDocs(collection(db, "stocks"));
-      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No stocks configured yet.</p>` : "";
+    window.editStock = (id) => { const s = stockCache[id]; if (!s) return; document.getElementById("stockEditId").value = id; document.getElementById("stCompany").value = s.company; document.getElementById("stItem").value = s.item; document.getElementById("stOpening").value = s.openingStock; document.getElementById("stReceived").value = s.receivedStock; document.getElementById("stMachineOpen").value = s.machineOpeningReading; document.getElementById("stMonth").value = s.month; document.getElementById("saveStockBtn").textContent = "Update Stock"; };
+    window.deleteStock = async (id) => { if (!confirm("Delete stock?")) return; await deleteDoc(doc(db, "stocks", id)); showStatus("Deleted!"); loadStocks(); };
+    window.loadStocks = async () => {
+      const list = document.getElementById("stockList"), snap = await getDocs(collection(db, "stocks"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No stocks yet.</p>` : "";
       snap.forEach(d => {
         const s = d.data(); stockCache[d.id] = s;
-        list.innerHTML += `
-          <div class="border rounded-xl p-3 bg-slate-50 space-y-2">
-            <div>
-              <p class="font-bold text-[#062454]">${s.item} — <span class="text-xs text-slate-600">${s.company}</span></p>
-              <p class="text-xs text-slate-600 mt-1">Open: <b>${s.openingStock}</b> | Rec: <b>${s.receivedStock}</b> | Close: <b>${s.closingStock}</b> | Prev Reading: <b>${s.machineOpeningReading}</b> (${s.month})</p>
-            </div>
-            <div class="flex gap-1.5 pt-2 border-t border-slate-200">
-              <button onclick="editStock('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-              <button onclick="deleteStock('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
-            </div>
-          </div>`;
+        list.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50 space-y-2"><p class="font-bold text-[#062454]">${s.item} — ${s.company}</p><p class="text-xs text-slate-600">Open: <b>${s.openingStock}</b> | Rec: <b>${s.receivedStock}</b> | Close: <b>${s.closingStock}</b> | Prev Reading: <b>${s.machineOpeningReading}</b></p><div class="flex gap-1.5"><button onclick="editStock('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteStock('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></div></div>`;
       });
     };
 
-    // ==================== 4. OPERATOR LOGS & APPROVALS ====================
-    window.resetLogForm = function() {
-      document.getElementById("logForm").reset();
-      document.getElementById("logEditId").value = "";
-      document.getElementById("logFormTitle").innerHTML = `<i class="fa-solid fa-plus-circle mr-1.5 text-blue-600"></i>Add / Edit Log`;
-      document.getElementById("saveLogBtn").textContent = "Save Entry";
-    };
-
+    // 4. LOGS & APPROVALS
+    window.resetLogForm = () => { document.getElementById("logForm").reset(); document.getElementById("logEditId").value = ""; document.getElementById("saveLogBtn").textContent = "Save Entry"; };
     document.getElementById("logForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const editId = document.getElementById("logEditId").value;
-      const payload = {
-        type: document.getElementById("logType").value,
-        empName: document.getElementById("logEmpName").value.trim().toUpperCase(),
-        company: document.getElementById("logCompany").value.trim().toUpperCase(),
-        summary: document.getElementById("logSummary").value.trim(),
-        updatedAt: serverTimestamp()
-      };
-      try {
-        if (editId) {
-          await updateDoc(doc(db, "operatorLogs", editId), payload);
-          showStatus("Log updated!");
-        } else {
-          payload.status = "Approved";
-          payload.dateStr = new Date().toLocaleString();
-          payload.createdAt = serverTimestamp();
-          await addDoc(collection(db, "operatorLogs"), payload);
-          showStatus("Log entry created!");
-        }
-        resetLogForm(); loadLogs();
-      } catch (err) { showStatus("Error: " + err.message, true); }
+      const id = document.getElementById("logEditId").value;
+      const p = { type: document.getElementById("logType").value, empName: document.getElementById("logEmpName").value.trim().toUpperCase(), company: document.getElementById("logCompany").value.trim().toUpperCase(), summary: document.getElementById("logSummary").value.trim(), updatedAt: serverTimestamp() };
+      if (id) await updateDoc(doc(db, "operatorLogs", id), p); else { p.status = "Approved"; p.dateStr = new Date().toLocaleString(); p.createdAt = serverTimestamp(); await addDoc(collection(db, "operatorLogs"), p); }
+      showStatus("Log saved!"); resetLogForm(); loadLogs();
     });
-
-    window.editLog = function(id) {
-      const l = logCache[id]; if (!l) return;
-      document.getElementById("logEditId").value = id;
-      document.getElementById("logType").value = l.type || "Check In";
-      document.getElementById("logEmpName").value = l.empName || l.username || "";
-      document.getElementById("logCompany").value = l.company || "";
-      document.getElementById("logSummary").value = l.summary || "";
-      document.getElementById("logFormTitle").textContent = "Edit Entry";
-      document.getElementById("saveLogBtn").textContent = "Update Entry";
-    };
-
-    window.approveLog = async function(id, status) {
-      await updateDoc(doc(db, "operatorLogs", id), { status });
-      showStatus(`Entry marked ${status}!`); loadLogs();
-    };
-
-    window.deleteLog = async function(id) {
-      if (!confirm("Delete this log entry?")) return;
-      await deleteDoc(doc(db, "operatorLogs", id));
-      showStatus("Log deleted!"); loadLogs();
-    };
-
-    window.loadLogs = async function() {
-      const list = document.getElementById("logsList");
-      const snap = await getDocs(collection(db, "operatorLogs"));
-      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No operator entries yet.</p>` : "";
+    window.editLog = (id) => { const l = logCache[id]; if (!l) return; document.getElementById("logEditId").value = id; document.getElementById("logType").value = l.type; document.getElementById("logEmpName").value = l.empName || l.username; document.getElementById("logCompany").value = l.company; document.getElementById("logSummary").value = l.summary; document.getElementById("saveLogBtn").textContent = "Update Entry"; };
+    window.approveLog = async (id, status) => { await updateDoc(doc(db, "operatorLogs", id), { status }); showStatus("Updated!"); loadLogs(); };
+    window.deleteLog = async (id) => { if (!confirm("Delete log?")) return; await deleteDoc(doc(db, "operatorLogs", id)); showStatus("Deleted!"); loadLogs(); };
+    window.loadLogs = async () => {
+      const list = document.getElementById("logsList"), snap = await getDocs(collection(db, "operatorLogs"));
+      list.innerHTML = snap.empty ? `<p class="text-slate-400 text-center py-4">No logs yet.</p>` : "";
       snap.forEach(d => {
         const l = d.data(); logCache[d.id] = l;
-        list.innerHTML += `
-          <div class="border rounded-xl p-3 bg-slate-50 space-y-2">
-            <div class="flex flex-wrap justify-between gap-2">
-              <div>
-                <p class="font-bold text-[#062454]">${l.type} — ${l.empName || l.username} ${statusBadge(l.status || "Pending")}</p>
-                <p class="text-xs text-slate-600">${l.company || ""} • ${l.summary || ""}</p>
-              </div>
-              <span class="text-[11px] text-slate-500">${l.dateStr || ""}</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200">
-              <button onclick="approveLog('${d.id}','Approved')" class="text-[11px] bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
-              <button onclick="approveLog('${d.id}','Rejected')" class="text-[11px] bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
-              <button onclick="editLog('${d.id}')" class="text-[11px] bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-              <button onclick="deleteLog('${d.id}')" class="text-[11px] bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
-            </div>
-          </div>`;
+        list.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50 space-y-2"><p class="font-bold text-[#062454]">${l.type} — ${l.empName || l.username} ${statusBadge(l.status || "Pending")}</p><p class="text-xs text-slate-600">${l.company} • ${l.summary}</p><div class="flex flex-wrap gap-1.5"><button onclick="approveLog('${d.id}','Approved')" class="text-[11px] bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button><button onclick="approveLog('${d.id}','Rejected')" class="text-[11px] bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold">Reject</button><button onclick="editLog('${d.id}')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Edit</button><button onclick="deleteLog('${d.id}')" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-bold">Delete</button></div></div>`;
       });
     };
-
-    loadEmployees();
   </script>
 </body>
 </html>
