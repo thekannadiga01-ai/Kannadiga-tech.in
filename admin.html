@@ -293,8 +293,22 @@
                        class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#062454] transition cursor-pointer">
                     <!-- Editable Screen -->
                     <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                      <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
-                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                      <<div id="mobileScreenBox" class="relative w-full h-full bg-[#f5f7f9] rounded-[2.1rem] overflow-hidden flex flex-col cursor-grab active:cursor-grabbing select-none">
+  <!-- Top 42% Editable Photo Zone -->
+  <div class="relative w-full h-[42%] overflow-hidden bg-[#062454]">
+    <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
+         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+    <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#f5f7f9] to-transparent pointer-events-none"></div>
+    <p class="absolute inset-x-0 bottom-0 text-center text-xs font-extrabold text-slate-800 pointer-events-none">Login</p>
+  </div>
+  <!-- Bottom 58% Sample Form (Non-editable preview) -->
+  <div class="flex-1 px-4 pt-2 space-y-2 pointer-events-none">
+    <p class="text-[7px] text-center text-slate-400">Enter your User ID and Password</p>
+    <div class="h-6 rounded-md border border-slate-300 bg-white"></div>
+    <div class="h-6 rounded-md border border-slate-300 bg-white"></div>
+    <div class="h-6 rounded-lg bg-[#4a9f43]"></div>
+  </div>
+</div>>
                       <!-- Top Status Bar & Dynamic Island -->
                       <div class="relative z-10 flex items-center justify-between px-4 pt-2.5 text-[9px] font-bold text-slate-900 pointer-events-none">
                         <span>9:41</span>
