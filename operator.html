@@ -1,680 +1,574 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal - Kannadiga-Tech</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Employees App - Kannadiga-Tech</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#062454" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .kbfs-bg {
+      background:
+        radial-gradient(circle at -10% 60%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 110% 55%, rgba(125, 195, 255, 0.35) 0%, transparent 45%),
+        linear-gradient(180deg, #eef6ff 0%, #f5f9ff 55%, #eaf3ff 100%);
+    }
+  </style>
 </head>
-<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+<body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-  <!-- ADMIN LOGIN SCREEN -->
-  <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#062454]">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-7 shadow-2xl border border-slate-200">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-2xl mb-3 shadow">K.</div>
-        <h1 class="text-xl font-extrabold text-[#062454]">Admin Portal Login</h1>
-        <p class="text-xs text-slate-500 mt-1">Kannadiga Beverages &amp; Facility Services</p>
+  <!-- LOGIN SCREEN (Single Dynamics 365 Enterprise Style) -->
+  <div id="loginScreen" class="min-h-[100dvh] w-full relative flex flex-col justify-between items-center p-4 sm:p-6 overflow-hidden bg-[#f2f2f2]">
+
+    <!-- Full-Screen Background Image -->
+    <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
+         class="absolute inset-0 w-full h-full object-cover object-center opacity-90" />
+    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/20 via-transparent to-[#062454]/30"></div>
+
+    <!-- Top Auto Festival Banner (Shows only on festival dates) -->
+    <div id="festivalBanner" class="hidden relative z-10 mt-2 bg-white/95 text-[#062454] px-4 py-1.5 rounded-full shadow-md border border-yellow-400 text-xs font-extrabold whitespace-nowrap">
+      ✨ Happy Festival!
+    </div>
+
+    <!-- Single Center Crisp White Enterprise Card -->
+    <div class="relative z-10 my-auto w-full max-w-[420px] bg-white p-8 sm:p-10 shadow-[0_2px_12px_rgba(0,0,0,0.18)] border border-slate-200/80">
+      
+      <!-- Brand Row -->
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-8 h-8 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-lg shrink-0">
+          K<span class="text-orange-500 text-sm">.</span>
+        </div>
+        <div class="leading-none">
+          <span class="text-base font-bold text-[#1b1b1b] tracking-tight">Kannadiga-Tech</span>
+          <span class="block text-[10px] font-semibold text-[#0067b8] mt-0.5">Operations • KBFS</span>
+        </div>
       </div>
-      <div id="adminLoginErr" class="hidden mb-3 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
-      <form id="adminLoginForm" class="space-y-3.5">
-        <input id="adminUser" required placeholder="Admin Username" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <input id="adminPass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
-          Login to Admin Portal
-        </button>
+
+      <!-- Heading -->
+      <h1 class="text-2xl font-semibold text-[#1b1b1b] mb-1">Sign in</h1>
+      <p class="text-xs text-[#616161] mb-6">to continue to Employee Operations App</p>
+
+      <!-- Error Alert -->
+      <div id="loginErr" class="hidden mb-4 p-2.5 bg-red-50 text-red-700 text-xs font-semibold border-l-4 border-red-600"></div>
+
+      <!-- Clean Bottom-Border Inputs -->
+      <form id="opLoginForm" class="space-y-5">
+        <div>
+          <input id="loginUser" required placeholder="Username (e.g., kbfs0001)"
+                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
+        </div>
+        <div>
+          <input id="loginPass" type="password" required placeholder="Password"
+                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button type="button" onclick="openModal('resetOtpModal')" class="text-[#0067b8] hover:underline font-medium">
+            Forgot password?
+          </button>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="submit"
+                  class="min-w-[110px] bg-[#0067b8] hover:bg-[#005da6] text-white font-semibold py-2 px-6 text-sm transition cursor-pointer">
+            Sign in
+          </button>
+        </div>
       </form>
     </div>
+
+    <!-- Subtle Enterprise Footer Bar -->
+    <div class="relative z-10 w-full max-w-[420px] flex items-center justify-between text-[11px] text-white/90 drop-shadow-sm pt-3">
+      <span>© 2026 Kannadiga-Tech</span>
+      <a href="index.html" class="hover:underline">Back to Home</a>
+    </div>
+
   </div>
 
-  <!-- MAIN ADMIN WORKSPACE -->
-  <div id="adminApp" class="hidden min-h-screen flex">
+  <!-- MAIN OPERATOR APP -->
+  <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
 
-    <!-- Mobile Overlay -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
-
-    <!-- Left Navy Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-[#062454] text-white z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
-      <div>
-        <div class="flex items-center justify-between border-b border-white/15 pb-3.5 mb-4">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-yellow-400 text-[#062454] font-black flex items-center justify-center">K.</div>
-            <div>
-              <h2 class="text-sm font-extrabold leading-tight">Kannadiga-Tech</h2>
-              <p class="text-[10px] text-sky-300">Admin Console</p>
-            </div>
+    <!-- Top Hero Banner -->
+    <div class="relative h-56 overflow-hidden rounded-b-3xl bg-[#062454]">
+      <div class="absolute inset-0 bg-cover bg-right" style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-sky-50/85 to-[#062454]/20"></div>
+      <div class="relative z-20 flex items-center justify-between px-4 pt-5">
+        <button id="menuBtn" aria-label="Open menu" class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#062454]"><i class="fa-solid fa-bars text-lg"></i></button>
+        <div class="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center"><span class="text-lg font-black text-[#062454]">K<span class="text-orange-500">.</span></span></div>
+      </div>
+      <div class="relative z-10 px-5 pt-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-11 h-11">
+              <path d="M8 8 L22 8 L22 30 L44 8 L58 8 L34 32 L12 32 Z" fill="#062454" />
+              <path d="M22 32 L34 32 L58 56 L42 56 L22 36 Z" fill="#f97316" />
+              <rect x="8" y="34" width="14" height="22" rx="2" fill="#0ea5e9" />
+            </svg>
           </div>
-          <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          <div class="leading-tight">
+            <h2 class="text-2xl font-black text-[#062454] tracking-tight">Kannadiga-Tech</h2>
+            <p class="text-[11px] font-semibold italic text-[#0a367d]">Smart Services... Better Tomorrow...</p>
+          </div>
         </div>
+        <div class="mt-2.5 inline-flex items-center gap-2 bg-[#062454] text-white text-[10px] font-bold px-3.5 py-1 rounded-full shadow-sm">
+          <span>Cleaning</span><span class="text-sky-300">•</span><span>Facility Services</span><span class="text-sky-300">•</span><span>Support</span>
+        </div>
+      </div>
+    </div>
 
-        <nav class="space-y-1 text-xs font-semibold">
-          <button onclick="showSection('empSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-users w-4"></i> Employees</button>
-          <button onclick="showSection('machSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-mug-hot w-4"></i> Machines</button>
-          <button onclick="showSection('consSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-boxes-stacked w-4"></i> Consumables</button>
-          <button onclick="showSection('dcSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-file-invoice w-4"></i> DC Receipts</button>
-          <button onclick="showSection('logsSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-clipboard-check w-4"></i> Operator Logs</button>
-          <button onclick="showSection('otpSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-4"></i> OTP Resets</button>
-          <button onclick="showSection('bgEditorSection')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-image w-4"></i> Backgrounds</button>
+    <!-- Profile Card -->
+    <div class="relative z-20 px-4 -mt-9">
+      <div class="bg-white rounded-3xl shadow-lg p-4 border border-blue-100/80 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0"><i class="fa-solid fa-user text-2xl text-blue-700"></i></div>
+        <div class="flex-1 min-w-0 leading-snug">
+          <p class="text-xs font-bold text-green-600">Welcome</p>
+          <h1 id="empName" class="text-base font-extrabold text-[#062454] truncate">Bharath K R</h1>
+          <p id="empSite" class="text-[11px] font-semibold text-slate-600 uppercase leading-tight truncate">-</p>
+          <p id="empId" class="text-[11px] text-slate-500 font-semibold">-</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusMsg" class="hidden mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center"></div>
+
+    <!-- Action Grid -->
+    <div class="px-4 mt-5 space-y-3.5">
+      <div class="grid grid-cols-2 gap-3.5">
+        <button id="checkInBtn" onclick="toggleCheckIn()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-days text-4xl text-blue-600"></i>
+            <span id="checkInBadge" class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"><i id="checkInBadgeIcon" class="fa-solid fa-check text-[10px]"></i></span>
+          </div>
+          <span id="checkInLabel" class="text-sm font-extrabold text-[#062454]">Check In</span>
+        </button>
+
+        <button onclick="openDCModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-file-lines text-4xl text-blue-600"></i>
+            <span class="w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"><i class="fa-solid fa-arrow-down text-[9px]"></i></span>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">DC Receipt</span>
+        </button>
+
+        <button onclick="openReadingModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
+          <div class="w-14 h-11 flex items-center justify-center">
+            <svg viewBox="0 0 80 48" class="w-14 h-10">
+              <path d="M10 42 A30 30 0 0 1 28 15" fill="none" stroke="#22c55e" stroke-width="10" />
+              <path d="M29 14 A30 30 0 0 1 51 14" fill="none" stroke="#facc15" stroke-width="10" />
+              <path d="M52 15 A30 30 0 0 1 70 42" fill="none" stroke="#ef4444" stroke-width="10" />
+              <line x1="40" y1="38" x2="54" y2="20" stroke="#062454" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="40" cy="38" r="5" fill="#062454" />
+            </svg>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">Machine Reading</span>
+        </button>
+
+        <button onclick="openConsumptionModal()" class="bg-white rounded-2xl border border-blue-100 py-5 px-3 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition">
+          <div class="relative w-12 h-11 flex items-center justify-center">
+            <i class="fa-solid fa-cart-shopping text-4xl text-blue-500"></i>
+            <span class="w-5 h-5 rounded-full bg-orange-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-1"><i class="fa-solid fa-plus text-[10px]"></i></span>
+          </div>
+          <span class="text-sm font-extrabold text-[#062454]">Consumption Entry</span>
+        </button>
+      </div>
+
+      <button onclick="openMedicalModal()" class="w-full bg-white rounded-2xl border border-blue-100 py-4 px-5 flex items-center justify-center gap-3.5 shadow-sm active:scale-[0.99] transition">
+        <div class="relative w-10 h-11 flex items-center justify-center">
+          <i class="fa-solid fa-clipboard text-4xl text-blue-600"></i>
+          <i class="fa-solid fa-plus text-sm font-black text-red-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 bg-white rounded px-0.5"></i>
+        </div>
+        <span class="text-base font-extrabold text-[#062454]">Medical Report</span>
+      </button>
+    </div>
+
+    <!-- Side Menu -->
+    <div id="menuOverlay" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+    <aside id="sideMenu" class="fixed top-0 left-0 h-full w-64 bg-[#062454] text-white z-50 transform -translate-x-full transition-transform duration-300 p-5 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
+          <h2 class="text-lg font-extrabold">Kannadiga<span class="text-yellow-400">-Tech</span></h2>
+          <button id="closeMenuBtn" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <nav class="space-y-2 text-sm">
+          <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Home</button>
+          <button onclick="closeMenu(); openModal('resetOtpModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
+          <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Contact Admin</button>
         </nav>
       </div>
-
-      <div class="space-y-2 border-t border-white/15 pt-3 text-xs font-semibold">
-        <a href="operator.html" target="_blank" class="block text-center bg-white/10 hover:bg-white/20 py-2 rounded-xl"><i class="fa-solid fa-mobile-screen mr-1"></i> Open Operator App</a>
-        <a href="login.html" target="_blank" class="block text-center bg-white/10 hover:bg-white/20 py-2 rounded-xl"><i class="fa-solid fa-building mr-1"></i> Company Portal</a>
-        <button onclick="logoutAdmin()" class="w-full bg-red-600 hover:bg-red-700 py-2 rounded-xl font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Logout</button>
-      </div>
+      <button onclick="logoutOperator()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl text-sm font-semibold">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
     </aside>
 
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-
-      <!-- Top Header (With Direct Logout Button) -->
-      <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow-sm">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-[#062454]">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <h1 id="pageTitle" class="text-base sm:text-lg font-extrabold text-[#062454]">Employees</h1>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0 ml-2">
-          <span class="hidden sm:inline text-xs font-bold text-slate-600"><i class="fa-solid fa-user-shield text-[#062454] mr-1"></i> Admin</span>
-          <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-          </button>
-        </div>
-      </header>
-
-      <!-- Toast Notification -->
-      <div id="adminToast" class="hidden mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center"></div>
-
-      <main class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
-
-        <!-- 1. EMPLOYEES SECTION -->
-        <section id="empSection" class="space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add / Update Employee</h2>
-            <form id="empForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              <input id="eFullName" required placeholder="Full Name" class="px-3 py-2 border rounded-xl" />
-              <input id="eEmpId" required placeholder="Emp ID (e.g., KBFS0001)" class="px-3 py-2 border rounded-xl" />
-              <input id="eUsername" required placeholder="Username (e.g., kbfs0001)" class="px-3 py-2 border rounded-xl" />
-              <input id="ePassword" required placeholder="Password" class="px-3 py-2 border rounded-xl" />
-              <input id="eCompany" required placeholder="Company / Site Name" class="px-3 py-2 border rounded-xl" />
-              <select id="eEntryMode" class="px-3 py-2 border rounded-xl bg-slate-50">
-                <option value="consumption">Mode: Today Consumption</option>
-                <option value="closing">Mode: Closing Stock</option>
-              </select>
-              <input id="eMedTest" type="date" title="Medical Test Date" class="px-3 py-2 border rounded-xl" />
-              <input id="eMedExp" type="date" title="Medical Expiry Date" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2 px-4 rounded-xl">Save Employee</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Registered Employees</h2>
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Emp ID</th><th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Username</th><th class="py-2 pr-3">Site</th><th class="py-2 pr-3">Medical Exp</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="empTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 2. MACHINES SECTION -->
-        <section id="machSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add Machine</h2>
-            <form id="machForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-              <input id="mNumber" required placeholder="Machine No (e.g., FLTR-00888)" class="px-3 py-2 border rounded-xl" />
-              <select id="mType" class="px-3 py-2 border rounded-xl bg-slate-50">
-                <option value="FLTR">FLTR (8 Beverages)</option>
-                <option value="INDP">INDP (6 Beverages)</option>
-              </select>
-              <input id="mCompany" required placeholder="Company / Site" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Add Machine</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Machine No</th><th class="py-2 pr-3">Type</th><th class="py-2 pr-3">Site</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="machTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 3. CONSUMABLES MASTER SECTION -->
-        <section id="consSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add Consumable Item</h2>
-            <form id="consForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <input id="cName" required placeholder="Item Name (e.g., Filter Coffee)" class="px-3 py-2 border rounded-xl" />
-              <input id="cUnit" required placeholder="Unit (e.g., Kg, Pkt, Box)" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Add Consumable</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Item</th><th class="py-2 pr-3">Unit</th><th class="py-2 pr-3">Employee Visibility</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="consTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 4. DC RECEIPTS SECTION -->
-        <section id="dcSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add DC Receipt</h2>
-            <form id="dcForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
-              <input id="dcNum" required placeholder="DC No" class="px-3 py-2 border rounded-xl" />
-              <input id="dcCompany" required placeholder="Site / Company" class="px-3 py-2 border rounded-xl" />
-              <input id="dcItem" required placeholder="Item" class="px-3 py-2 border rounded-xl" />
-              <input id="dcQty" type="number" step="0.01" required placeholder="Qty" class="px-3 py-2 border rounded-xl" />
-              <input id="dcUnit" required placeholder="Unit" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] text-white font-bold py-2 px-4 rounded-xl">Save DC</button>
-            </form>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">DC No</th><th class="py-2 pr-3">Site</th><th class="py-2 pr-3">Item</th><th class="py-2 pr-3">Qty</th><th class="py-2 pr-3">Date</th></tr></thead>
-              <tbody id="dcTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 5. OPERATOR LOGS SECTION -->
-        <section id="logsSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Operator Logs &amp; Approvals</h2>
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Type</th><th class="py-2 pr-3">Employee</th><th class="py-2 pr-3">Summary</th><th class="py-2 pr-3">Status</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="logsTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 6. OTP PASSWORD RESETS -->
-        <section id="otpSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Operator OTP Reset Requests</h2>
-            <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Username</th><th class="py-2 pr-3">6-Digit OTP</th><th class="py-2 pr-3">Requested At</th><th class="py-2 text-right">Action</th></tr></thead>
-              <tbody id="otpTableBody" class="divide-y"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 7. BACKGROUND PHOTO EDITOR -->
-        <section id="bgEditorSection" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-[#062454]">Background Photo Editor</h2>
-                <p class="text-[11px] text-slate-500">Gallery upload / Drag &amp; Drop, Zoom In/Out, Fit / Cover &amp; Position</p>
-              </div>
-              <span id="bgSaveStatus" class="text-xs font-bold text-green-700"></span>
-            </div>
-
-            <!-- Select Target Page & Fit Mode -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Select Target Page</label>
-                <select id="bgPageSelect" onchange="loadPageBgSettings()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold text-[#062454] bg-slate-50">
-                  <option value="operatorLogin">Operator Login Page (operator.html)</option>
-                  <option value="homePage">Home / Welcome Page (index.html)</option>
-                  <option value="companyPortal">Company Portal Login (login.html)</option>
-                  <option value="portalWorkspace">Company Portal Workspace (portal.html)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Fit Mode</label>
-                <select id="bgFitMode" onchange="updateBgPreview()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50">
-                  <option value="cover">Cover (Fill Full Page)</option>
-                  <option value="contain">Fit (Show Full Photo)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Gallery Upload / Drag & Drop Zone -->
-            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-5 text-center cursor-pointer transition">
-              <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
-              <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#062454] mb-1"></i>
-              <p class="text-xs font-bold text-[#062454]">Click to choose from Gallery / System or Drag &amp; Drop Photo Here</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Auto-compressed for fast loading &amp; Firestore saving</p>
-            </div>
-
-            <!-- Zoom & Position Sliders -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border">
-              <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Zoom In / Out</span><span id="bgZoomVal">100%</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="stepBgZoom(-10)" class="px-2.5 py-1 bg-white border rounded-lg font-bold text-sm hover:bg-slate-100">−</button>
-                  <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="updateBgPreview()" class="w-full" />
-                  <button type="button" onclick="stepBgZoom(10)" class="px-2.5 py-1 bg-white border rounded-lg font-bold text-sm hover:bg-slate-100">+</button>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Left / Right (X)</span><span id="bgPosXVal">50%</span>
-                </div>
-                <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="updateBgPreview()" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Up / Down (Y)</span><span id="bgPosYVal">50%</span>
-                </div>
-                <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="updateBgPreview()" class="w-full" />
-              </div>
-            </div>
-
-            <!-- Interactive Drag-to-Position Preview -->
-            <div>
-              <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Live Preview (Photo mele finger/mouse inda <b>drag</b> maadi position adjust maadi):</p>
-              <div id="bgPreviewBox" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-300 bg-slate-200 cursor-grab active:cursor-grabbing select-none">
-                <img id="bgPreviewImg" src="./login-bg.png" alt="Preview" draggable="false"
-                     class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-75" />
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap gap-2.5 pt-1">
-              <button onclick="saveBgToFirebase()" class="flex-1 bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Background
-              </button>
-              <button onclick="resetBgControls()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Reset Zoom/Pos
-              </button>
-              <button onclick="clearPageBg()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Remove Custom
-              </button>
-            </div>
-          </div>
-        </section>
-
-      </main>
+    <!-- DC RECEIPT MODAL -->
+    <div id="dcModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">DC Receipts</h3><button onclick="closeModal('dcModal')" class="text-xl text-slate-400">&times;</button></div>
+        <div id="dcContent" class="space-y-2.5 text-sm">Loading...</div>
+      </div>
     </div>
+
+    <!-- DYNAMIC MACHINE READING MODAL -->
+    <div id="readingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="flex justify-between items-center sticky top-0 bg-white pb-2 border-b">
+          <h3 class="text-lg font-bold text-[#062454]">Machine Reading</h3>
+          <button onclick="closeModal('readingModal')" class="text-xl text-slate-400">&times;</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Select Machine Number</label>
+          <select id="machineSelect" onchange="renderBeverageInputs()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50 text-[#062454]">
+            <option value="">-- Loading Machines... --</option>
+          </select>
+        </div>
+        <div id="beverageList" class="space-y-2.5"></div>
+        <button id="saveMachReadingBtn" onclick="saveMachineReading()" class="hidden w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm">
+          Save Machine Readings
+        </button>
+      </div>
+    </div>
+
+    <!-- CONSUMPTION ENTRY MODAL -->
+    <div id="consumptionModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+        <div class="px-5 pt-4 pb-2 flex justify-between items-center border-b">
+          <h3 class="text-lg font-extrabold text-[#062454]">Consumption Entry</h3>
+          <button onclick="closeModal('consumptionModal')" class="text-2xl text-slate-400 hover:text-slate-600">&times;</button>
+        </div>
+        <div class="px-4 py-2.5 bg-slate-100 border-b text-center">
+          <p id="ceDateHeader" class="text-sm font-extrabold text-[#062454]"></p>
+          <p id="modeBadge" class="text-[10px] font-bold text-blue-700 mt-0.5"></p>
+        </div>
+        <div class="grid grid-cols-12 gap-2 px-4 py-2 bg-white border-b text-[11px] font-extrabold text-slate-600">
+          <div class="col-span-4">Item</div>
+          <div class="col-span-2 text-center">Open</div>
+          <div id="ceInputColTitle" class="col-span-4 text-center">Today Cons.</div>
+          <div id="ceResultColTitle" class="col-span-2 text-right">Closing</div>
+        </div>
+        <div id="ceItemsList" class="flex-1 overflow-y-auto px-4 divide-y divide-slate-100"></div>
+        <div class="p-4 border-t bg-slate-50">
+          <button onclick="saveConsumption()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl text-sm shadow-md">
+            Save All Consumption Entries
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDICAL REPORT MODAL -->
+    <div id="medicalModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 text-center">
+        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">Medical Report</h3><button onclick="closeModal('medicalModal')" class="text-xl text-slate-400">&times;</button></div>
+        <div class="bg-slate-50 border rounded-xl p-4 space-y-2 text-sm">
+          <p>Testing Date: <b id="medTestShow" class="text-[#062454]">Not Set</b></p>
+          <p>Expiry Date: <b id="medExpShow" class="text-red-600">Not Set</b></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT ADMIN MODAL -->
+    <div id="contactModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-[#062454]">Contact Admin</h3><button onclick="closeModal('contactModal')" class="text-xl text-slate-400">&times;</button></div>
+        <a href="tel:+919876543210" class="block p-3 rounded-xl bg-slate-50 border font-bold text-[#062454]"><i class="fa-solid fa-phone text-green-600 mr-2"></i> +91 98765 43210</a>
+        <a href="mailto:info@kannadiga-tech.in" class="block p-3 rounded-xl bg-slate-50 border font-bold text-[#062454]"><i class="fa-solid fa-envelope text-blue-600 mr-2"></i> info@kannadiga-tech.in</a>
+      </div>
+    </div>
+
+    <!-- RESET PASSWORD VIA ADMIN OTP MODAL -->
+    <div id="resetOtpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-[#062454]">Reset Password (Admin OTP)</h3>
+          <button onclick="closeModal('resetOtpModal')" class="text-xl text-slate-400">&times;</button>
+        </div>
+        <div id="otpStep1" class="space-y-3">
+          <p class="text-xs text-slate-600">Enter your username. A 6-digit OTP will be sent to Admin Portal.</p>
+          <input id="rpUser" placeholder="Username (e.g., kbfs0001)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          <button onclick="requestAdminOTP()" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Request OTP from Admin</button>
+        </div>
+        <div id="otpStep2" class="hidden space-y-3">
+          <p class="text-xs text-green-700 font-semibold">OTP sent to Admin! Ask Admin for the 6-digit code.</p>
+          <input id="rpOtp" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full px-3 py-2.5 border rounded-xl text-sm font-mono tracking-widest text-center font-bold" />
+          <input id="rpNewPass" type="password" placeholder="Enter New Password (min 6 chars)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          <button onclick="verifyOTPAndReset()" class="w-full bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm">Change Password</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const DEFAULT_ADMIN_USER = "admin";
-    const DEFAULT_ADMIN_PASS = "KBFS@2026";
+    // AUTO-CHANGING INDIAN FESTIVAL THEME
+    (function applyFestivalTheme() {
+      const now = new Date();
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const festivals = [
+        { from: "12-31", to: "01-02", label: "🎉 Happy New Year!", img: "./festival-newyear.png" },
+        { from: "01-14", to: "01-16", label: "🌾 Happy Makara Sankranti!", img: "./festival-sankranti.png" },
+        { from: "01-26", to: "01-26", label: "🇮🇳 Happy Republic Day!", img: "./festival-republic.png" },
+        { from: "08-15", to: "08-15", label: "🇮🇳 Happy Independence Day!", img: "./festival-independence.png" },
+        { from: "10-20", to: "10-25", label: "🪔 Happy Dasara / Vijayadashami!", img: "./festival-dasara.png" },
+        { from: "11-01", to: "11-01", label: "💛❤️ Kannada Rajyotsavada Shubhashayagalu!", img: "./festival-rajyotsava.png" },
+        { from: "11-07", to: "11-12", label: "🪔 Happy Deepavali!", img: "./festival-deepavali.png" },
+        { from: "12-24", to: "12-26", label: "🎄 Merry Christmas!", img: "./festival-christmas.png" }
+      ];
+      const inRange = (curr, from, to) => from <= to ? (curr >= from && curr <= to) : (curr >= from || curr <= to);
+      const active = festivals.find(f => inRange(mmdd, f.from, f.to));
+      if (!active) return;
 
-    const titles = {
-      empSection: "Employees",
-      machSection: "Machines",
-      consSection: "Consumables Master",
-      dcSection: "DC Receipts",
-      logsSection: "Operator Logs",
-      otpSection: "OTP Reset Requests",
-      bgEditorSection: "Background Photo Editor"
-    };
-
-    window.toast = (msg, isErr = false) => {
-      const el = document.getElementById("adminToast");
-      el.textContent = msg;
-      el.className = isErr
-        ? "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-red-50 text-red-700 border border-red-200"
-        : "mx-4 mt-3 p-2.5 rounded-xl text-xs font-bold text-center bg-green-50 text-green-700 border border-green-200";
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3500);
-    };
-
-    window.toggleSidebar = () => {
-      document.getElementById("sidebar").classList.toggle("-translate-x-full");
-      document.getElementById("sidebarOverlay").classList.toggle("hidden");
-    };
-
-    window.showSection = (id) => {
-      Object.keys(titles).forEach(k => document.getElementById(k).classList.add("hidden"));
-      document.getElementById(id).classList.remove("hidden");
-      document.getElementById("pageTitle").textContent = titles[id] || "Admin Portal";
-      document.getElementById("sidebar").classList.add("-translate-x-full");
-      document.getElementById("sidebarOverlay").classList.add("hidden");
-      if (id === "empSection") loadEmployees();
-      if (id === "machSection") loadMachines();
-      if (id === "consSection") loadConsumables();
-      if (id === "dcSection") loadDC();
-      if (id === "logsSection") loadLogs();
-      if (id === "otpSection") loadOTPs();
-      if (id === "bgEditorSection") loadPageBgSettings();
-    };
-
-    // LOGIN & LOGOUT
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const u = document.getElementById("adminUser").value.trim();
-      const p = document.getElementById("adminPass").value;
-      if (u === DEFAULT_ADMIN_USER && p === DEFAULT_ADMIN_PASS) {
-        localStorage.setItem("kbfs_admin_logged", "1");
-        initAdmin();
-      } else {
-        const err = document.getElementById("adminLoginErr");
-        err.textContent = "Invalid Admin Username or Password";
-        err.classList.remove("hidden");
+      const banner = document.getElementById("festivalBanner");
+      const bgImg = document.getElementById("loginBgImg");
+      if (banner) {
+        banner.textContent = active.label;
+        banner.classList.remove("hidden");
       }
-    });
+      const testImg = new Image();
+      testImg.onload = () => { if (bgImg) bgImg.src = active.img; };
+      testImg.src = active.img;
+    })();
 
-    window.logoutAdmin = () => {
-      localStorage.removeItem("kbfs_admin_logged");
-      location.reload();
+    const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
+    const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
+
+    let currentEmp = null, isCheckedIn = false;
+    let machinesMap = {};
+    let ceRows = [];
+
+    window.showStatus = function(text, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = isErr ? "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-red-50 text-red-700 border border-red-200" : "mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center bg-green-50 text-green-700 border border-green-200";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
     };
 
-    function initAdmin() {
-      document.getElementById("adminLoginScreen").classList.add("hidden");
-      document.getElementById("adminApp").classList.remove("hidden");
-      showSection("empSection");
-    }
+    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+    window.closeMenu = () => { document.getElementById("sideMenu").classList.add("-translate-x-full"); document.getElementById("menuOverlay").classList.add("hidden"); };
+    document.getElementById("menuBtn").onclick = () => { document.getElementById("sideMenu").classList.remove("-translate-x-full"); document.getElementById("menuOverlay").classList.remove("hidden"); };
+    document.getElementById("menuOverlay").onclick = closeMenu;
+    document.getElementById("closeMenuBtn").onclick = closeMenu;
 
-    // 1. EMPLOYEES
-    document.getElementById("empForm").addEventListener("submit", async (e) => {
+    document.getElementById("opLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("eUsername").value.trim().toLowerCase();
-      await setDoc(doc(db, "employees", username), {
-        fullName: document.getElementById("eFullName").value.trim(),
-        empId: document.getElementById("eEmpId").value.trim(),
-        username,
-        password: document.getElementById("ePassword").value,
-        company: document.getElementById("eCompany").value.trim(),
-        entryMode: document.getElementById("eEntryMode").value,
-        medTestDate: document.getElementById("eMedTest").value,
-        medExpiryDate: document.getElementById("eMedExp").value,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      e.target.reset();
-      toast("Employee saved!");
-      loadEmployees();
+      const user = document.getElementById("loginUser").value.trim().toLowerCase(), pass = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("loginErr");
+      const snap = await getDoc(doc(db, "employees", user));
+      if (!snap.exists() || snap.data().password !== pass) { errEl.textContent = "Invalid Username or Password."; errEl.classList.remove("hidden"); return; }
+      currentEmp = snap.data(); localStorage.setItem("kbfs_emp_user", user); initApp();
     });
 
-    async function loadEmployees() {
-      const tb = document.getElementById("empTableBody");
-      tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
-      const snap = await getDocs(collection(db, "employees"));
-      tb.innerHTML = "";
+    function initApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("empName").textContent = currentEmp.fullName;
+      document.getElementById("empSite").textContent = currentEmp.company;
+      document.getElementById("empId").textContent = currentEmp.empId;
+      isCheckedIn = localStorage.getItem("kbfs_checked_in_" + currentEmp.username) === "1";
+      updateCheckInUI();
+    }
+    window.logoutOperator = () => { localStorage.removeItem("kbfs_emp_user"); location.reload(); };
+
+    // 1. Check In / Out
+    function updateCheckInUI() {
+      document.getElementById("checkInLabel").textContent = isCheckedIn ? "Check Out" : "Check In";
+      document.getElementById("checkInBadge").className = isCheckedIn
+        ? "w-5 h-5 rounded-full bg-red-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5"
+        : "w-5 h-5 rounded-full bg-green-500 text-white border-2 border-white flex items-center justify-center absolute -bottom-0.5 -right-0.5";
+      document.getElementById("checkInBadgeIcon").className = isCheckedIn ? "fa-solid fa-right-from-bracket text-[9px]" : "fa-solid fa-check text-[10px]";
+    }
+    window.toggleCheckIn = async () => {
+      isCheckedIn = !isCheckedIn;
+      localStorage.setItem("kbfs_checked_in_" + currentEmp.username, isCheckedIn ? "1" : "0");
+      updateCheckInUI();
+      const action = isCheckedIn ? "Check In" : "Check Out";
+      await addDoc(collection(db, "operatorLogs"), { type: action, username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: "Attendance Marked", status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
+      showStatus(`${action} marked!`);
+    };
+
+    // 2. DC Receipt
+    window.openDCModal = async () => {
+      openModal("dcModal");
+      const box = document.getElementById("dcContent"); box.innerHTML = "Loading...";
+      const snap = await getDocs(collection(db, "dcReceipts")); box.innerHTML = "";
       snap.forEach(d => {
         const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${x.empId || "-"}</td>
-          <td class="py-2 pr-3">${x.fullName || "-"}</td>
-          <td class="py-2 pr-3 font-mono">${x.username || d.id}</td>
-          <td class="py-2 pr-3">${x.company || "-"}</td>
-          <td class="py-2 pr-3 text-red-600">${x.medExpiryDate || "-"}</td>
-          <td class="py-2 text-right"><button onclick="delEmp('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
-        </tr>`;
+        if (x.company === currentEmp.company) box.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50"><p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item}</p><p class="text-xs text-slate-600">Qty: <b>${x.qty} ${x.unit}</b> • ${x.receivedDate}</p></div>`;
       });
-    }
-    window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(); };
+      if (!box.innerHTML) box.innerHTML = `<p class="text-slate-400 text-center py-4">No DC receipts for your site yet.</p>`;
+    };
 
-    // 2. MACHINES
-    document.getElementById("machForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const num = document.getElementById("mNumber").value.trim();
-      await addDoc(collection(db, "machines"), {
-        machineNumber: num,
-        machineType: document.getElementById("mType").value,
-        company: document.getElementById("mCompany").value.trim(),
-        readings: {},
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      toast("Machine added!");
-      loadMachines();
-    });
-
-    async function loadMachines() {
-      const tb = document.getElementById("machTableBody");
-      tb.innerHTML = "";
+    // 3. Machine Reading
+    window.openReadingModal = async () => {
+      openModal("readingModal");
+      const sel = document.getElementById("machineSelect");
+      sel.innerHTML = `<option value="">-- Select Machine --</option>`;
+      document.getElementById("beverageList").innerHTML = "";
+      document.getElementById("saveMachReadingBtn").classList.add("hidden");
+      machinesMap = {};
       const snap = await getDocs(collection(db, "machines"));
       snap.forEach(d => {
         const m = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${m.machineNumber}</td>
-          <td class="py-2 pr-3">${m.machineType}</td>
-          <td class="py-2 pr-3">${m.company}</td>
-          <td class="py-2 text-right"><button onclick="delMach('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
-        </tr>`;
-      });
-    }
-    window.delMach = async (id) => { await deleteDoc(doc(db, "machines", id)); toast("Machine deleted"); loadMachines(); };
-
-    // 3. CONSUMABLES
-    document.getElementById("consForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, "consumables"), {
-        name: document.getElementById("cName").value.trim(),
-        unit: document.getElementById("cUnit").value.trim(),
-        visibleToEmployees: true,
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      toast("Consumable added!");
-      loadConsumables();
-    });
-
-    async function loadConsumables() {
-      const tb = document.getElementById("consTableBody");
-      tb.innerHTML = "";
-      const snap = await getDocs(collection(db, "consumables"));
-      snap.forEach(d => {
-        const c = d.data();
-        const vis = c.visibleToEmployees !== false;
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${c.name}</td>
-          <td class="py-2 pr-3">${c.unit || "-"}</td>
-          <td class="py-2 pr-3">
-            <button onclick="toggleConsVis('${d.id}', ${!vis})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${vis ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}">
-              ${vis ? "Visible" : "Hidden"}
-            </button>
-          </td>
-          <td class="py-2 text-right"><button onclick="delCons('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
-        </tr>`;
-      });
-    }
-    window.toggleConsVis = async (id, state) => { await updateDoc(doc(db, "consumables", id), { visibleToEmployees: state }); loadConsumables(); };
-    window.delCons = async (id) => { await deleteDoc(doc(db, "consumables", id)); toast("Deleted"); loadConsumables(); };
-
-    // 4. DC RECEIPTS
-    document.getElementById("dcForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, "dcReceipts"), {
-        dcNumber: document.getElementById("dcNum").value.trim(),
-        company: document.getElementById("dcCompany").value.trim(),
-        item: document.getElementById("dcItem").value.trim(),
-        qty: parseFloat(document.getElementById("dcQty").value) || 0,
-        unit: document.getElementById("dcUnit").value.trim(),
-        receivedDate: new Date().toLocaleDateString("en-GB"),
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      toast("DC Receipt saved!");
-      loadDC();
-    });
-
-    async function loadDC() {
-      const tb = document.getElementById("dcTableBody");
-      tb.innerHTML = "";
-      const snap = await getDocs(collection(db, "dcReceipts"));
-      snap.forEach(d => {
-        const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-bold">${x.dcNumber}</td>
-          <td class="py-2 pr-3">${x.company}</td>
-          <td class="py-2 pr-3">${x.item}</td>
-          <td class="py-2 pr-3">${x.qty} ${x.unit}</td>
-          <td class="py-2 pr-3">${x.receivedDate}</td>
-        </tr>`;
-      });
-    }
-
-    // 5. OPERATOR LOGS
-    async function loadLogs() {
-      const tb = document.getElementById("logsTableBody");
-      tb.innerHTML = "";
-      const snap = await getDocs(collection(db, "operatorLogs"));
-      snap.forEach(d => {
-        const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 text-[11px]">${x.dateStr || "-"}</td>
-          <td class="py-2 pr-3 font-bold">${x.type}</td>
-          <td class="py-2 pr-3">${x.empName || x.username}</td>
-          <td class="py-2 pr-3 max-w-xs truncate">${x.summary || "-"}</td>
-          <td class="py-2 pr-3 font-bold ${x.status === 'Approved' ? 'text-green-700' : 'text-amber-600'}">${x.status}</td>
-          <td class="py-2 text-right">${x.status !== 'Approved' ? `<button onclick="approveLog('${d.id}')" class="bg-green-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button>` : 'Done'}</td>
-        </tr>`;
-      });
-    }
-    window.approveLog = async (id) => { await updateDoc(doc(db, "operatorLogs", id), { status: "Approved" }); toast("Approved!"); loadLogs(); };
-
-    // 6. OTP RESETS
-    async function loadOTPs() {
-      const tb = document.getElementById("otpTableBody");
-      tb.innerHTML = "";
-      const snap = await getDocs(collection(db, "passwordResets"));
-      snap.forEach(d => {
-        const x = d.data();
-        tb.innerHTML += `<tr>
-          <td class="py-2 pr-3 font-mono font-bold">${x.username}</td>
-          <td class="py-2 pr-3 font-mono text-base font-extrabold text-[#062454]">${x.otp}</td>
-          <td class="py-2 pr-3">${x.requestedAt || "-"}</td>
-          <td class="py-2 text-right"><button onclick="delOTP('${d.id}')" class="text-red-600 font-bold">Clear</button></td>
-        </tr>`;
-      });
-    }
-    window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
-
-    // 7. BACKGROUND PHOTO EDITOR
-    let currentBgDataUrl = "";
-    let isDraggingBg = false, dragStartX = 0, dragStartY = 0, startPosX = 50, startPosY = 50;
-
-    const dropZone = document.getElementById("bgDropZone");
-    const fileInput = document.getElementById("bgFileInput");
-    const previewBox = document.getElementById("bgPreviewBox");
-
-    dropZone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => handleBgFile(e.target.files[0]));
-    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("border-[#062454]"); });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-[#062454]"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("border-[#062454]");
-      if (e.dataTransfer.files[0]) handleBgFile(e.dataTransfer.files[0]);
-    });
-
-    function handleBgFile(file) {
-      if (!file || !file.type.startsWith("image/")) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1280;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          currentBgDataUrl = canvas.toDataURL("image/jpeg", 0.72);
-          document.getElementById("bgPreviewImg").src = currentBgDataUrl;
-          updateBgPreview();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function startDrag(x, y) {
-      isDraggingBg = true; dragStartX = x; dragStartY = y;
-      startPosX = Number(document.getElementById("bgPosX").value);
-      startPosY = Number(document.getElementById("bgPosY").value);
-    }
-    function moveDrag(x, y) {
-      if (!isDraggingBg) return;
-      const dx = ((dragStartX - x) / previewBox.clientWidth) * 100;
-      const dy = ((dragStartY - y) / previewBox.clientHeight) * 100;
-      document.getElementById("bgPosX").value = Math.max(0, Math.min(100, Math.round(startPosX + dx)));
-      document.getElementById("bgPosY").value = Math.max(0, Math.min(100, Math.round(startPosY + dy)));
-      updateBgPreview();
-    }
-    previewBox.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
-    window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
-    window.addEventListener("mouseup", () => { isDraggingBg = false; });
-    previewBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
-    previewBox.addEventListener("touchmove", (e) => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
-    previewBox.addEventListener("touchend", () => { isDraggingBg = false; });
-
-    window.stepBgZoom = (delta) => {
-      const el = document.getElementById("bgZoomRange");
-      el.value = Math.max(50, Math.min(250, Number(el.value) + delta));
-      updateBgPreview();
-    };
-
-    window.updateBgPreview = () => {
-      const fit = document.getElementById("bgFitMode").value;
-      const zoom = Number(document.getElementById("bgZoomRange").value);
-      const posX = Number(document.getElementById("bgPosX").value);
-      const posY = Number(document.getElementById("bgPosY").value);
-      document.getElementById("bgZoomVal").textContent = zoom + "%";
-      document.getElementById("bgPosXVal").textContent = posX + "%";
-      document.getElementById("bgPosYVal").textContent = posY + "%";
-
-      const img = document.getElementById("bgPreviewImg");
-      img.style.objectFit = fit;
-      img.style.objectPosition = `${posX}% ${posY}%`;
-      img.style.transform = `scale(${zoom / 100})`;
-    };
-
-    window.resetBgControls = () => {
-      document.getElementById("bgFitMode").value = "cover";
-      document.getElementById("bgZoomRange").value = 100;
-      document.getElementById("bgPosX").value = 50;
-      document.getElementById("bgPosY").value = 50;
-      updateBgPreview();
-    };
-
-    window.loadPageBgSettings = async () => {
-      const pageKey = document.getElementById("bgPageSelect").value;
-      const status = document.getElementById("bgSaveStatus");
-      status.textContent = "Loading...";
-      const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
-      const data = snap.exists() ? (snap.data()[pageKey] || {}) : {};
-      currentBgDataUrl = data.imageData || "";
-      document.getElementById("bgPreviewImg").src = currentBgDataUrl || "./login-bg.png";
-      document.getElementById("bgFitMode").value = data.fit || "cover";
-      document.getElementById("bgZoomRange").value = data.zoom || 100;
-      document.getElementById("bgPosX").value = data.posX ?? 50;
-      document.getElementById("bgPosY").value = data.posY ?? 50;
-      updateBgPreview();
-      status.textContent = "";
-    };
-
-    window.saveBgToFirebase = async () => {
-      const pageKey = document.getElementById("bgPageSelect").value;
-      const status = document.getElementById("bgSaveStatus");
-      status.textContent = "Saving...";
-      await setDoc(doc(db, "siteSettings", "backgrounds"), {
-        [pageKey]: {
-          imageData: currentBgDataUrl,
-          fit: document.getElementById("bgFitMode").value,
-          zoom: Number(document.getElementById("bgZoomRange").value),
-          posX: Number(document.getElementById("bgPosX").value),
-          posY: Number(document.getElementById("bgPosY").value),
-          updatedAt: new Date().toISOString()
+        if (!currentEmp.company || m.company === currentEmp.company) {
+          machinesMap[d.id] = m;
+          sel.innerHTML += `<option value="${d.id}">${m.machineNumber} (${m.machineType})</option>`;
         }
-      }, { merge: true });
-      status.textContent = "Saved!";
-      toast("Background saved to live site!");
-      setTimeout(() => { status.textContent = ""; }, 3000);
+      });
+      if (Object.keys(machinesMap).length === 0) sel.innerHTML = `<option value="">No machines assigned by Admin yet</option>`;
     };
 
-    window.clearPageBg = async () => {
-      currentBgDataUrl = "";
-      document.getElementById("bgPreviewImg").src = "./login-bg.png";
-      resetBgControls();
-      await saveBgToFirebase();
+    window.renderBeverageInputs = () => {
+      const key = document.getElementById("machineSelect").value;
+      const list = document.getElementById("beverageList");
+      const btn = document.getElementById("saveMachReadingBtn");
+      list.innerHTML = "";
+      if (!key || !machinesMap[key]) { btn.classList.add("hidden"); return; }
+      const m = machinesMap[key];
+      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
+      const prevReadings = m.readings || {};
+      btn.classList.remove("hidden");
+      bevs.forEach((bev, i) => {
+        const openVal = prevReadings[bev] || 0;
+        list.innerHTML += `
+          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-xs font-extrabold text-[#062454]">${i + 1}. ${bev}</span>
+              <span id="cons-${i}" class="text-[11px] font-bold text-green-700">Cons: 0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block text-[10px] text-slate-500">Opening / Prev</label><input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold text-slate-700" /></div>
+              <div><label class="block text-[10px] text-slate-500">Closing Reading</label><input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" /></div>
+            </div>
+          </div>`;
+      });
     };
 
-    if (localStorage.getItem("kbfs_admin_logged") === "1") initAdmin();
+    window.calcBevCons = (i) => {
+      const o = parseFloat(document.getElementById("open-" + i).value) || 0;
+      const c = parseFloat(document.getElementById("close-" + i).value) || 0;
+      document.getElementById("cons-" + i).textContent = c >= o ? `Cons: ${c - o}` : "Cons: Invalid";
+    };
+
+    window.saveMachineReading = async () => {
+      const key = document.getElementById("machineSelect").value;
+      const m = machinesMap[key]; if (!m) return;
+      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
+      const newReadings = { ...(m.readings || {}) };
+      const parts = [];
+      for (let i = 0; i < bevs.length; i++) {
+        const bev = bevs[i], o = parseFloat(document.getElementById("open-" + i).value) || 0, cStr = document.getElementById("close-" + i).value;
+        if (cStr !== "") {
+          const c = parseFloat(cStr);
+          if (c < o) { showStatus(`${bev}: Closing must be >= Opening`, true); return; }
+          newReadings[bev] = c;
+          parts.push(`${bev}: ${o}->${c} (${c - o})`);
+        }
+      }
+      if (!parts.length) { showStatus("Enter at least one closing reading.", true); return; }
+      await updateDoc(doc(db, "machines", key), { readings: newReadings, updatedAt: serverTimestamp() });
+      await addDoc(collection(db, "operatorLogs"), {
+        type: "Machine Reading", username: currentEmp.username, empName: currentEmp.fullName,
+        company: currentEmp.company, machine: `${m.machineNumber} (${m.machineType})`,
+        summary: parts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp()
+      });
+      closeModal("readingModal");
+      showStatus(`Saved ${m.machineNumber} readings!`);
+    };
+
+    // 4. Consumption Entry (Dynamic from Admin)
+    window.openConsumptionModal = async () => {
+      openModal("consumptionModal");
+      document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+      const isClosingMode = currentEmp.entryMode === "closing";
+      document.getElementById("modeBadge").textContent = isClosingMode ? "Mode: Enter Closing Stock (Auto-calc Consumption)" : "Mode: Enter Today Consumption (Auto-calc Closing)";
+      document.getElementById("ceInputColTitle").textContent = isClosingMode ? "Closing" : "Today Cons.";
+      document.getElementById("ceResultColTitle").textContent = isClosingMode ? "Cons." : "Closing";
+      const list = document.getElementById("ceItemsList");
+      list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
+      const [cSnap, sSnap] = await Promise.all([getDocs(collection(db, "consumables")), getDocs(collection(db, "stocks"))]);
+      const dbMap = {};
+      sSnap.forEach(d => { const s = d.data(); if (s.company === currentEmp.company) dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 }; });
+      ceRows = [];
+      cSnap.forEach(d => { const c = d.data(); if (c.visibleToEmployees === false) return; const k = c.name.toLowerCase(); ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 }); });
+      if (ceRows.length === 0) { list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`; return; }
+      list.innerHTML = "";
+      ceRows.forEach((row, i) => {
+        list.innerHTML += `
+          <div class="grid grid-cols-12 gap-2 items-center py-3">
+            <div class="col-span-4 text-xs sm:text-sm font-bold text-slate-800 leading-tight">${row.item}</div>
+            <div class="col-span-2 text-center text-xs sm:text-sm font-extrabold text-blue-600">${row.open}</div>
+            <div class="col-span-4"><input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+            <div id="ce-res-${i}" class="col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600">${row.open}</div>
+          </div>`;
+      });
+    };
+
+    window.calcStockRow = (i) => {
+      const open = ceRows[i].open, valStr = document.getElementById("ce-in-" + i).value, resEl = document.getElementById("ce-res-" + i);
+      if (valStr === "") { resEl.textContent = currentEmp.entryMode === "closing" ? "0" : open; return; }
+      const calc = open - (parseFloat(valStr) || 0);
+      resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
+      resEl.className = calc < 0 ? "col-span-2 text-right text-xs sm:text-sm font-extrabold text-red-600" : "col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600";
+    };
+
+    window.saveConsumption = async () => {
+      const isClosingMode = currentEmp.entryMode === "closing", summaryParts = [];
+      for (let i = 0; i < ceRows.length; i++) {
+        const valStr = document.getElementById("ce-in-" + i).value;
+        if (valStr === "") continue;
+        const val = parseFloat(valStr) || 0, row = ceRows[i];
+        const newClosing = isClosingMode ? val : (row.open - val), cons = isClosingMode ? (row.open - val) : val;
+        summaryParts.push(`${row.item}: ${cons} (Close: ${newClosing})`);
+        const key = row.id || (currentEmp.company + "_" + row.item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+        await setDoc(doc(db, "stocks", key), { company: currentEmp.company, item: row.item, openingStock: row.open, closingStock: newClosing, updatedAt: serverTimestamp() }, { merge: true });
+      }
+      if (!summaryParts.length) { showStatus("Enter at least one item value.", true); return; }
+      await addDoc(collection(db, "operatorLogs"), { type: "Consumption Entry", username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: summaryParts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
+      closeModal("consumptionModal");
+      showStatus(`Saved ${summaryParts.length} consumption entries!`);
+    };
+
+    // 5. Medical Report
+    window.openMedicalModal = () => {
+      document.getElementById("medTestShow").textContent = currentEmp.medTestDate || "Not Set";
+      document.getElementById("medExpShow").textContent = currentEmp.medExpiryDate || "Not Set";
+      openModal("medicalModal");
+    };
+
+    // 6. Reset Password via Admin OTP
+    window.requestAdminOTP = async () => {
+      const user = (document.getElementById("rpUser").value || currentEmp?.username || "").trim().toLowerCase();
+      if (!user) { showStatus("Enter your username", true); return; }
+      const snap = await getDoc(doc(db, "employees", user));
+      if (!snap.exists()) { showStatus("Username not found!", true); return; }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      await setDoc(doc(db, "passwordResets", user), { username: user, otp, status: "Pending", requestedAt: new Date().toLocaleString(), createdAt: serverTimestamp() });
+      document.getElementById("rpUser").value = user;
+      document.getElementById("otpStep1").classList.add("hidden");
+      document.getElementById("otpStep2").classList.remove("hidden");
+    };
+
+    window.verifyOTPAndReset = async () => {
+      const user = document.getElementById("rpUser").value.trim().toLowerCase(), otp = document.getElementById("rpOtp").value.trim(), newPass = document.getElementById("rpNewPass").value;
+      if (newPass.length < 6) { showStatus("Password min 6 characters", true); return; }
+      const snap = await getDoc(doc(db, "passwordResets", user));
+      if (!snap.exists() || snap.data().otp !== otp) { showStatus("Invalid OTP! Contact Admin.", true); return; }
+      await updateDoc(doc(db, "employees", user), { password: newPass, updatedAt: serverTimestamp() });
+      await deleteDoc(doc(db, "passwordResets", user));
+      closeModal("resetOtpModal");
+      document.getElementById("otpStep1").classList.remove("hidden");
+      document.getElementById("otpStep2").classList.add("hidden");
+      showStatus("Password changed successfully!");
+    };
+
+    const saved = localStorage.getItem("kbfs_emp_user");
+    if (saved) getDoc(doc(db, "employees", saved)).then(s => { if (s.exists()) { currentEmp = s.data(); initApp(); } });
   </script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
