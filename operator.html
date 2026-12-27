@@ -140,7 +140,7 @@
         </div>
         <nav class="space-y-2 text-sm">
           <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Home</button>
-          <button onclick="closeMenu(); showStatus('Contact Admin to reset your password.')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
+          <button onclick="closeMenu(); openModal('resetOtpModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
           <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Contact Admin</button>
         </nav>
       </div>
@@ -220,11 +220,34 @@
       </div>
     </div>
 
+    <!-- RESET PASSWORD VIA ADMIN OTP MODAL -->
+    <div id="resetOtpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-[#062454]">Reset Password (Admin OTP)</h3>
+          <button onclick="closeModal('resetOtpModal')" class="text-xl text-slate-400">&times;</button>
+        </div>
+
+        <div id="otpStep1" class="space-y-3">
+          <p class="text-xs text-slate-600">Enter your username. A 6-digit OTP will be sent to Admin Portal.</p>
+          <input id="rpUser" placeholder="Username (e.g., kbfs0001)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          <button onclick="requestAdminOTP()" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Request OTP from Admin</button>
+        </div>
+
+        <div id="otpStep2" class="hidden space-y-3">
+          <p class="text-xs text-green-700 font-semibold">OTP sent to Admin! Ask Admin for the 6-digit code.</p>
+          <input id="rpOtp" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full px-3 py-2.5 border rounded-xl text-sm font-mono tracking-widest text-center font-bold" />
+          <input id="rpNewPass" type="password" placeholder="Enter New Password (min 6 chars)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          <button onclick="verifyOTPAndReset()" class="w-full bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm">Change Password</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
     const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
@@ -431,6 +454,37 @@
       document.getElementById("medTestShow").textContent = currentEmp.medTestDate || "Not Set";
       document.getElementById("medExpShow").textContent = currentEmp.medExpiryDate || "Not Set";
       openModal("medicalModal");
+    };
+
+    // 6. Reset Password via Admin OTP
+    window.requestAdminOTP = async () => {
+      const user = (document.getElementById("rpUser").value || currentEmp?.username || "").trim().toLowerCase();
+      if (!user) { showStatus("Enter your username", true); return; }
+      const snap = await getDoc(doc(db, "employees", user));
+      if (!snap.exists()) { showStatus("Username not found!", true); return; }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      await setDoc(doc(db, "passwordResets", user), {
+        username: user, otp, status: "Pending",
+        requestedAt: new Date().toLocaleString(), createdAt: serverTimestamp()
+      });
+      document.getElementById("rpUser").value = user;
+      document.getElementById("otpStep1").classList.add("hidden");
+      document.getElementById("otpStep2").classList.remove("hidden");
+    };
+
+    window.verifyOTPAndReset = async () => {
+      const user = document.getElementById("rpUser").value.trim().toLowerCase();
+      const otp = document.getElementById("rpOtp").value.trim();
+      const newPass = document.getElementById("rpNewPass").value;
+      if (newPass.length < 6) { showStatus("Password min 6 characters", true); return; }
+      const snap = await getDoc(doc(db, "passwordResets", user));
+      if (!snap.exists() || snap.data().otp !== otp) { showStatus("Invalid OTP! Contact Admin.", true); return; }
+      await updateDoc(doc(db, "employees", user), { password: newPass, updatedAt: serverTimestamp() });
+      await deleteDoc(doc(db, "passwordResets", user));
+      closeModal("resetOtpModal");
+      document.getElementById("otpStep1").classList.remove("hidden");
+      document.getElementById("otpStep2").classList.add("hidden");
+      showStatus("Password changed successfully!");
     };
 
     const saved = localStorage.getItem("kbfs_emp_user");
