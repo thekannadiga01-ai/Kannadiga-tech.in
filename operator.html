@@ -17,16 +17,28 @@
     }
   </style>
 </head>
-<body class="bg-slate-200 min-h-screen font-sans text-slate-800">>
+<body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-    <!-- Bottom Glassmorphic Login Card -->
-    <div class="relative z-10 mt-auto bg-white/92 backdrop-blur-md rounded-3xl p-5 shadow-2xl border border-white/60">
-      <div class="text-center mb-4">
+  <!-- LOGIN SCREEN (Single Clean Login Box + Clear Background) -->
+  <div id="loginScreen" class="max-w-md mx-auto min-h-[100dvh] w-full relative flex flex-col justify-end p-5 pb-8 overflow-hidden bg-white shadow-xl">
+
+    <!-- Full Clear Background Photo -->
+    <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
+         class="absolute inset-0 w-full h-full object-cover object-top" />
+
+    <!-- Top Auto Festival Banner (Shows only on festival dates) -->
+    <div id="festivalBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-white/95 text-[#062454] px-4 py-1.5 rounded-full shadow-lg border border-yellow-400 text-xs font-extrabold whitespace-nowrap">
+      ✨ Happy Festival!
+    </div>
+
+    <!-- Single Clean Login Box at Bottom -->
+    <div class="relative z-10 bg-white/95 rounded-3xl p-5 shadow-2xl border border-slate-200">
+      <div class="text-center mb-3.5">
         <h1 class="text-xl font-extrabold text-[#062454]">Operator Login</h1>
-        <p class="text-[11px] text-slate-600 mt-0.5">Enter Username &amp; Password created by Admin</p>
+        <p class="text-[11px] text-slate-600">Enter Username &amp; Password created by Admin</p>
       </div>
       <div id="loginErr" class="hidden mb-3 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
-      <form id="opLoginForm" class="space-y-3">
+      <form id="opLoginForm" class="space-y-2.5">
         <input id="loginUser" required placeholder="Username (e.g., kbfs0001)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
         <input id="loginPass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
         <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">Login to App</button>
@@ -34,15 +46,7 @@
     </div>
 
   </div>
-      <div id="loginErr" class="hidden mb-3 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
-      <form id="opLoginForm" class="space-y-3">
-        <input id="loginUser" required placeholder="Username (e.g., kbfs0001)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <input id="loginPass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">Login to App</button>
-      </form>
-    </div>
 
-  </div>
   <!-- MAIN OPERATOR APP -->
   <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen kbfs-bg relative shadow-2xl overflow-x-hidden pb-10">
 
@@ -166,57 +170,45 @@
       </div>
     </div>
 
-    <!-- DYNAMIC MACHINE READING MODAL (FLTR 8-BEV / INDP 6-BEV) -->
+    <!-- DYNAMIC MACHINE READING MODAL -->
     <div id="readingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
         <div class="flex justify-between items-center sticky top-0 bg-white pb-2 border-b">
           <h3 class="text-lg font-bold text-[#062454]">Machine Reading</h3>
           <button onclick="closeModal('readingModal')" class="text-xl text-slate-400">&times;</button>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Select Machine Number</label>
           <select id="machineSelect" onchange="renderBeverageInputs()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50 text-[#062454]">
             <option value="">-- Loading Machines... --</option>
           </select>
         </div>
-
         <p id="machTypeBadge" class="hidden text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-lg text-center"></p>
-
         <div id="beverageList" class="space-y-2.5"></div>
-
         <button id="saveMachReadingBtn" onclick="saveMachineReading()" class="hidden w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm">
           Save Machine Readings
         </button>
       </div>
     </div>
 
-    <!-- CONSUMPTION ENTRY MODAL (DYNAMIC FROM ADMIN CONSUMABLES MASTER) -->
+    <!-- CONSUMPTION ENTRY MODAL -->
     <div id="consumptionModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         <div class="px-5 pt-4 pb-2 flex justify-between items-center border-b">
           <h3 class="text-lg font-extrabold text-[#062454]">Consumption Entry</h3>
           <button onclick="closeModal('consumptionModal')" class="text-2xl text-slate-400 hover:text-slate-600">&times;</button>
         </div>
-
-        <!-- Date Bar -->
         <div class="px-4 py-2.5 bg-slate-100 border-b text-center">
           <p id="ceDateHeader" class="text-sm font-extrabold text-[#062454]"></p>
           <p id="modeBadge" class="text-[10px] font-bold text-blue-700 mt-0.5"></p>
         </div>
-
-        <!-- Table Column Headers -->
         <div class="grid grid-cols-12 gap-2 px-4 py-2 bg-white border-b text-[11px] font-extrabold text-slate-600">
           <div class="col-span-4">Item</div>
           <div class="col-span-2 text-center">Open</div>
           <div id="ceInputColTitle" class="col-span-4 text-center">Today Cons.</div>
           <div id="ceResultColTitle" class="col-span-2 text-right">Closing</div>
         </div>
-
-        <!-- Scrollable Items List -->
         <div id="ceItemsList" class="flex-1 overflow-y-auto px-4 divide-y divide-slate-100"></div>
-
-        <!-- Save Button -->
         <div class="p-4 border-t bg-slate-50">
           <button onclick="saveConsumption()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl text-sm shadow-md">
             Save All Consumption Entries
@@ -252,13 +244,11 @@
           <h3 class="text-lg font-bold text-[#062454]">Reset Password (Admin OTP)</h3>
           <button onclick="closeModal('resetOtpModal')" class="text-xl text-slate-400">&times;</button>
         </div>
-
         <div id="otpStep1" class="space-y-3">
           <p class="text-xs text-slate-600">Enter your username. A 6-digit OTP will be sent to Admin Portal.</p>
           <input id="rpUser" placeholder="Username (e.g., kbfs0001)" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
           <button onclick="requestAdminOTP()" class="w-full bg-[#062454] text-white font-bold py-2.5 rounded-xl text-sm">Request OTP from Admin</button>
         </div>
-
         <div id="otpStep2" class="hidden space-y-3">
           <p class="text-xs text-green-700 font-semibold">OTP sent to Admin! Ask Admin for the 6-digit code.</p>
           <input id="rpOtp" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full px-3 py-2.5 border rounded-xl text-sm font-mono tracking-widest text-center font-bold" />
@@ -273,46 +263,36 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    // AUTO-CHANGING INDIAN FESTIVAL THEME FOR OPERATOR LOGIN
+
+    // AUTO-CHANGING INDIAN FESTIVAL THEME
     (function applyFestivalTheme() {
       const now = new Date();
-      const m = now.getMonth() + 1; // 1-12
-      const d = now.getDate();      // 1-31
-      const mmdd = `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const festivals = [
-        { from: "12-31", to: "01-02", label: "🎉 Happy New Year!", img: "festival-newyear.png" },
-        { from: "01-14", to: "01-16", label: "🌾 Happy Makara Sankranti!", img: "festival-sankranti.png" },
-        { from: "01-26", to: "01-26", label: "🇮🇳 Happy Republic Day!", img: "festival-republic.png" },
-        { from: "08-15", to: "08-15", label: "🇮🇳 Happy Independence Day!", img: "festival-independence.png" },
-        { from: "10-20", to: "10-25", label: "🪔 Happy Dasara / Vijayadashami!", img: "festival-dasara.png" },
-        { from: "11-01", to: "11-01", label: "💛❤️ Kannada Rajyotsavada Shubhashayagalu!", img: "festival-rajyotsava.png" },
-        { from: "11-07", to: "11-12", label: "🪔 Happy Deepavali!", img: "festival-deepavali.png" },
-        { from: "12-24", to: "12-26", label: "🎄 Merry Christmas!", img: "festival-christmas.png" }
+        { from: "12-31", to: "01-02", label: "🎉 Happy New Year!", img: "./festival-newyear.png" },
+        { from: "01-14", to: "01-16", label: "🌾 Happy Makara Sankranti!", img: "./festival-sankranti.png" },
+        { from: "01-26", to: "01-26", label: "🇮🇳 Happy Republic Day!", img: "./festival-republic.png" },
+        { from: "08-15", to: "08-15", label: "🇮🇳 Happy Independence Day!", img: "./festival-independence.png" },
+        { from: "10-20", to: "10-25", label: "🪔 Happy Dasara / Vijayadashami!", img: "./festival-dasara.png" },
+        { from: "11-01", to: "11-01", label: "💛❤️ Kannada Rajyotsavada Shubhashayagalu!", img: "./festival-rajyotsava.png" },
+        { from: "11-07", to: "11-12", label: "🪔 Happy Deepavali!", img: "./festival-deepavali.png" },
+        { from: "12-24", to: "12-26", label: "🎄 Merry Christmas!", img: "./festival-christmas.png" }
       ];
-
-      function inRange(curr, from, to) {
-        if (from <= to) return curr >= from && curr <= to;
-        return curr >= from || curr <= to; // crosses year end (Dec 31 - Jan 2)
-      }
-
+      const inRange = (curr, from, to) => from <= to ? (curr >= from && curr <= to) : (curr >= from || curr <= to);
       const active = festivals.find(f => inRange(mmdd, f.from, f.to));
       if (!active) return;
 
       const banner = document.getElementById("festivalBanner");
-      const screen = document.getElementById("loginScreen");
+      const bgImg = document.getElementById("loginBgImg");
       if (banner) {
         banner.textContent = active.label;
         banner.classList.remove("hidden");
       }
-
-      // Check if festival image exists in GitHub repo; if not, keep default login-bg.png
       const testImg = new Image();
-      testImg.onload = () => {
-        screen.style.backgroundImage = `url('${active.img}')`;
-      };
+      testImg.onload = () => { if (bgImg) bgImg.src = active.img; };
       testImg.src = active.img;
     })();
+
     const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
     const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
 
@@ -384,7 +364,7 @@
       if (!box.innerHTML) box.innerHTML = `<p class="text-slate-400 text-center py-4">No DC receipts for your site yet.</p>`;
     };
 
-    // 3. DYNAMIC MACHINE READING (FLTR 8 / INDP 6)
+    // 3. Machine Reading
     window.openReadingModal = async () => {
       openModal("readingModal");
       const sel = document.getElementById("machineSelect");
@@ -393,7 +373,6 @@
       document.getElementById("machTypeBadge").classList.add("hidden");
       document.getElementById("saveMachReadingBtn").classList.add("hidden");
       machinesMap = {};
-
       const snap = await getDocs(collection(db, "machines"));
       snap.forEach(d => {
         const m = d.data();
@@ -402,9 +381,7 @@
           sel.innerHTML += `<option value="${d.id}">${m.machineNumber} (${m.machineType})</option>`;
         }
       });
-      if (Object.keys(machinesMap).length === 0) {
-        sel.innerHTML = `<option value="">No machines assigned by Admin yet</option>`;
-      }
+      if (Object.keys(machinesMap).length === 0) sel.innerHTML = `<option value="">No machines assigned by Admin yet</option>`;
     };
 
     window.renderBeverageInputs = () => {
@@ -414,15 +391,12 @@
       const btn = document.getElementById("saveMachReadingBtn");
       list.innerHTML = "";
       if (!key || !machinesMap[key]) { badge.classList.add("hidden"); btn.classList.add("hidden"); return; }
-
       const m = machinesMap[key];
       const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
       const prevReadings = m.readings || {};
-
       badge.textContent = m.machineType === "FLTR" ? "FLTR Type — 8 Beverages Meter" : "INDP/IND Type — 6 Beverages Meter";
       badge.classList.remove("hidden");
       btn.classList.remove("hidden");
-
       bevs.forEach((bev, i) => {
         const openVal = prevReadings[bev] || 0;
         list.innerHTML += `
@@ -432,14 +406,8 @@
               <span id="cons-${i}" class="text-[11px] font-bold text-green-700">Cons: 0</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-slate-500">Opening / Prev</label>
-                <input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold text-slate-700" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-slate-500">Closing Reading</label>
-                <input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" />
-              </div>
+              <div><label class="block text-[10px] text-slate-500">Opening / Prev</label><input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold text-slate-700" /></div>
+              <div><label class="block text-[10px] text-slate-500">Closing Reading</label><input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" /></div>
             </div>
           </div>`;
       });
@@ -448,8 +416,7 @@
     window.calcBevCons = (i) => {
       const o = parseFloat(document.getElementById("open-" + i).value) || 0;
       const c = parseFloat(document.getElementById("close-" + i).value) || 0;
-      const el = document.getElementById("cons-" + i);
-      el.textContent = c >= o ? `Cons: ${c - o}` : "Cons: Invalid";
+      document.getElementById("cons-" + i).textContent = c >= o ? `Cons: ${c - o}` : "Cons: Invalid";
     };
 
     window.saveMachineReading = async () => {
@@ -458,11 +425,8 @@
       const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
       const newReadings = { ...(m.readings || {}) };
       const parts = [];
-
       for (let i = 0; i < bevs.length; i++) {
-        const bev = bevs[i];
-        const o = parseFloat(document.getElementById("open-" + i).value) || 0;
-        const cStr = document.getElementById("close-" + i).value;
+        const bev = bevs[i], o = parseFloat(document.getElementById("open-" + i).value) || 0, cStr = document.getElementById("close-" + i).value;
         if (cStr !== "") {
           const c = parseFloat(cStr);
           if (c < o) { showStatus(`${bev}: Closing must be >= Opening`, true); return; }
@@ -471,7 +435,6 @@
         }
       }
       if (!parts.length) { showStatus("Enter at least one closing reading.", true); return; }
-
       await updateDoc(doc(db, "machines", key), { readings: newReadings, updatedAt: serverTimestamp() });
       await addDoc(collection(db, "operatorLogs"), {
         type: "Machine Reading", username: currentEmp.username, empName: currentEmp.fullName,
@@ -482,119 +445,55 @@
       showStatus(`Saved ${m.machineNumber} readings!`);
     };
 
-    // 4. CONSUMPTION ENTRY (ONLY SHOW CONSUMABLES ENABLED BY ADMIN)
+    // 4. Consumption Entry (Dynamic from Admin)
     window.openConsumptionModal = async () => {
       openModal("consumptionModal");
-      const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-      document.getElementById("ceDateHeader").textContent = today;
-
+      document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
       const isClosingMode = currentEmp.entryMode === "closing";
-      document.getElementById("modeBadge").textContent = isClosingMode
-        ? "Mode: Enter Closing Stock (Auto-calc Consumption)"
-        : "Mode: Enter Today Consumption (Auto-calc Closing)";
+      document.getElementById("modeBadge").textContent = isClosingMode ? "Mode: Enter Closing Stock (Auto-calc Consumption)" : "Mode: Enter Today Consumption (Auto-calc Closing)";
       document.getElementById("ceInputColTitle").textContent = isClosingMode ? "Closing" : "Today Cons.";
       document.getElementById("ceResultColTitle").textContent = isClosingMode ? "Cons." : "Closing";
-
       const list = document.getElementById("ceItemsList");
       list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
-
-      const [cSnap, sSnap] = await Promise.all([
-        getDocs(collection(db, "consumables")),
-        getDocs(collection(db, "stocks"))
-      ]);
-
+      const [cSnap, sSnap] = await Promise.all([getDocs(collection(db, "consumables")), getDocs(collection(db, "stocks"))]);
       const dbMap = {};
-      sSnap.forEach(d => {
-        const s = d.data();
-        if (s.company === currentEmp.company) {
-          dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 };
-        }
-      });
-
+      sSnap.forEach(d => { const s = d.data(); if (s.company === currentEmp.company) dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 }; });
       ceRows = [];
-      cSnap.forEach(d => {
-        const c = d.data();
-        if (c.visibleToEmployees === false) return; // Hidden by Admin
-        const k = c.name.toLowerCase();
-        ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 });
-      });
-
-      if (ceRows.length === 0) {
-        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`;
-        return;
-      }
-
+      cSnap.forEach(d => { const c = d.data(); if (c.visibleToEmployees === false) return; const k = c.name.toLowerCase(); ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 }); });
+      if (ceRows.length === 0) { list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`; return; }
       list.innerHTML = "";
       ceRows.forEach((row, i) => {
         list.innerHTML += `
           <div class="grid grid-cols-12 gap-2 items-center py-3">
             <div class="col-span-4 text-xs sm:text-sm font-bold text-slate-800 leading-tight">${row.item}</div>
             <div class="col-span-2 text-center text-xs sm:text-sm font-extrabold text-blue-600">${row.open}</div>
-            <div class="col-span-4">
-              <input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" placeholder=""
-                class="w-full px-2 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
+            <div class="col-span-4"><input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
             <div id="ce-res-${i}" class="col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600">${row.open}</div>
           </div>`;
       });
     };
 
     window.calcStockRow = (i) => {
-      const open = ceRows[i].open;
-      const valStr = document.getElementById("ce-in-" + i).value;
-      const resEl = document.getElementById("ce-res-" + i);
-      if (valStr === "") {
-        resEl.textContent = currentEmp.entryMode === "closing" ? "0" : open;
-        return;
-      }
-      const val = parseFloat(valStr) || 0;
-      const calc = open - val;
+      const open = ceRows[i].open, valStr = document.getElementById("ce-in-" + i).value, resEl = document.getElementById("ce-res-" + i);
+      if (valStr === "") { resEl.textContent = currentEmp.entryMode === "closing" ? "0" : open; return; }
+      const calc = open - (parseFloat(valStr) || 0);
       resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
-      resEl.className = calc < 0
-        ? "col-span-2 text-right text-xs sm:text-sm font-extrabold text-red-600"
-        : "col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600";
+      resEl.className = calc < 0 ? "col-span-2 text-right text-xs sm:text-sm font-extrabold text-red-600" : "col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600";
     };
 
     window.saveConsumption = async () => {
-      const isClosingMode = currentEmp.entryMode === "closing";
-      const summaryParts = [];
-
+      const isClosingMode = currentEmp.entryMode === "closing", summaryParts = [];
       for (let i = 0; i < ceRows.length; i++) {
         const valStr = document.getElementById("ce-in-" + i).value;
         if (valStr === "") continue;
-        const val = parseFloat(valStr) || 0;
-        const row = ceRows[i];
-        const newClosing = isClosingMode ? val : (row.open - val);
-        const cons = isClosingMode ? (row.open - val) : val;
-
+        const val = parseFloat(valStr) || 0, row = ceRows[i];
+        const newClosing = isClosingMode ? val : (row.open - val), cons = isClosingMode ? (row.open - val) : val;
         summaryParts.push(`${row.item}: ${cons} (Close: ${newClosing})`);
-
         const key = row.id || (currentEmp.company + "_" + row.item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-        await setDoc(doc(db, "stocks", key), {
-          company: currentEmp.company,
-          item: row.item,
-          openingStock: row.open,
-          closingStock: newClosing,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        await setDoc(doc(db, "stocks", key), { company: currentEmp.company, item: row.item, openingStock: row.open, closingStock: newClosing, updatedAt: serverTimestamp() }, { merge: true });
       }
-
-      if (!summaryParts.length) {
-        showStatus("Enter at least one item value.", true);
-        return;
-      }
-
-      await addDoc(collection(db, "operatorLogs"), {
-        type: "Consumption Entry",
-        username: currentEmp.username,
-        empName: currentEmp.fullName,
-        company: currentEmp.company,
-        summary: summaryParts.join(", "),
-        status: "Pending",
-        dateStr: new Date().toLocaleString(),
-        createdAt: serverTimestamp()
-      });
-
+      if (!summaryParts.length) { showStatus("Enter at least one item value.", true); return; }
+      await addDoc(collection(db, "operatorLogs"), { type: "Consumption Entry", username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: summaryParts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
       closeModal("consumptionModal");
       showStatus(`Saved ${summaryParts.length} consumption entries!`);
     };
@@ -613,19 +512,14 @@
       const snap = await getDoc(doc(db, "employees", user));
       if (!snap.exists()) { showStatus("Username not found!", true); return; }
       const otp = String(Math.floor(100000 + Math.random() * 900000));
-      await setDoc(doc(db, "passwordResets", user), {
-        username: user, otp, status: "Pending",
-        requestedAt: new Date().toLocaleString(), createdAt: serverTimestamp()
-      });
+      await setDoc(doc(db, "passwordResets", user), { username: user, otp, status: "Pending", requestedAt: new Date().toLocaleString(), createdAt: serverTimestamp() });
       document.getElementById("rpUser").value = user;
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
     };
 
     window.verifyOTPAndReset = async () => {
-      const user = document.getElementById("rpUser").value.trim().toLowerCase();
-      const otp = document.getElementById("rpOtp").value.trim();
-      const newPass = document.getElementById("rpNewPass").value;
+      const user = document.getElementById("rpUser").value.trim().toLowerCase(), otp = document.getElementById("rpOtp").value.trim(), newPass = document.getElementById("rpNewPass").value;
       if (newPass.length < 6) { showStatus("Password min 6 characters", true); return; }
       const snap = await getDoc(doc(db, "passwordResets", user));
       if (!snap.exists() || snap.data().otp !== otp) { showStatus("Invalid OTP! Contact Admin.", true); return; }
