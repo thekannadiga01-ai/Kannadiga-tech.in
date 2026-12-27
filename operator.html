@@ -19,17 +19,73 @@
 </head>
 <body class="bg-slate-200 min-h-screen font-sans text-slate-800">
 
-  <!-- LOGIN SCREEN (Single Clean Login Box + Clear Background) -->
-  <div id="loginScreen" class="max-w-md mx-auto min-h-[100dvh] w-full relative flex flex-col justify-end p-5 pb-8 overflow-hidden bg-white shadow-xl">
+    <!-- LOGIN SCREEN (Microsoft Dynamics 365 Enterprise Style) -->
+  <div id="loginScreen" class="min-h-[100dvh] w-full relative flex flex-col justify-between items-center p-4 sm:p-6 overflow-hidden bg-[#f2f2f2]">
 
-    <!-- Full Clear Background Photo -->
+    <!-- Subtle Full-Screen Background Image (Like Dynamics 365 / Microsoft 365) -->
     <img id="loginBgImg" src="./login-bg.png" alt="Kannadiga-Tech"
-         class="absolute inset-0 w-full h-full object-cover object-top" />
+         class="absolute inset-0 w-full h-full object-cover object-center opacity-85" />
+    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/20 via-transparent to-[#062454]/30"></div>
 
     <!-- Top Auto Festival Banner (Shows only on festival dates) -->
-    <div id="festivalBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-white/95 text-[#062454] px-4 py-1.5 rounded-full shadow-lg border border-yellow-400 text-xs font-extrabold whitespace-nowrap">
+    <div id="festivalBanner" class="hidden relative z-10 mt-2 bg-white/95 text-[#062454] px-4 py-1.5 rounded-full shadow-md border border-yellow-400 text-xs font-extrabold whitespace-nowrap">
       ✨ Happy Festival!
     </div>
+
+    <!-- Center Crisp White Enterprise Card (Dynamics 365 Style) -->
+    <div class="relative z-10 my-auto w-full max-w-[420px] bg-white p-8 sm:p-10 shadow-[0_2px_12px_rgba(0,0,0,0.18)] border border-slate-200/80">
+      
+      <!-- Brand Row -->
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-8 h-8 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-lg shrink-0">
+          K<span class="text-orange-500 text-sm">.</span>
+        </div>
+        <div class="leading-none">
+          <span class="text-base font-bold text-[#1b1b1b] tracking-tight">Kannadiga-Tech</span>
+          <span class="block text-[10px] font-semibold text-[#0067b8] mt-0.5">Operations • KBFS</span>
+        </div>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="text-2xl font-semibold text-[#1b1b1b] mb-1">Sign in</h1>
+      <p class="text-xs text-[#616161] mb-6">to continue to Employee Operations App</p>
+
+      <!-- Error Alert -->
+      <div id="loginErr" class="hidden mb-4 p-2.5 bg-red-50 text-red-700 text-xs font-semibold border-l-4 border-red-600"></div>
+
+      <!-- Clean Bottom-Border Inputs -->
+      <form id="opLoginForm" class="space-y-5">
+        <div>
+          <input id="loginUser" required placeholder="Username (e.g., kbfs0001)"
+                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
+        </div>
+        <div>
+          <input id="loginPass" type="password" required placeholder="Password"
+                 class="w-full py-2 border-0 border-b border-[#666666] focus:border-[#0067b8] focus:border-b-2 focus:outline-none text-sm text-[#1b1b1b] placeholder-[#616161] bg-transparent transition" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button type="button" onclick="openModal('resetOtpModal')" class="text-[#0067b8] hover:underline font-medium">
+            Forgot password?
+          </button>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="submit"
+                  class="min-w-[110px] bg-[#0067b8] hover:bg-[#005da6] text-white font-semibold py-2 px-6 text-sm transition cursor-pointer">
+            Sign in
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Subtle Enterprise Footer Bar (Like Microsoft Login) -->
+    <div class="relative z-10 w-full max-w-[420px] flex items-center justify-between text-[11px] text-white/90 drop-shadow-sm pt-3">
+      <span>© 2026 Kannadiga-Tech</span>
+      <a href="index.html" class="hover:underline">Back to Home</a>
+    </div>
+
+  </div>
 
     <!-- Single Clean Login Box at Bottom -->
     <div class="relative z-10 bg-white/95 rounded-3xl p-5 shadow-2xl border border-slate-200">
