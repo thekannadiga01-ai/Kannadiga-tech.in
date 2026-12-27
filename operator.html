@@ -543,6 +543,13 @@
       const list = document.getElementById("ceItemsList");
       list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
       const [cSnap, sSnap] = await Promise.all([getDocs(collection(db, "consumables")), getDocs(collection(db, "stocks"))]);
+      // Employee ge assign maadida consumables maatra filter maadi
+const allowedCons = currentEmp.assignedConsumables || [];
+const visibleConsumables = allConsumables.filter(c => {
+  if (c.visibleToEmployees === false) return false;
+  if (allowedCons.length > 0) return allowedCons.includes(c.name);
+  return true;
+});
       const dbMap = {};
       sSnap.forEach(d => { const s = d.data(); if (s.company === currentEmp.company) dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 }; });
       ceRows = [];
