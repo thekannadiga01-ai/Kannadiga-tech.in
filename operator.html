@@ -3,199 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employees App - Kannadiga.tech</title>
+  <title>Employees App - Kannadiga Beverages & Facility Services</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-slate-100 min-h-screen pb-20">
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800">
 
-  <!-- Mobile Top Header -->
-  <header class="bg-[#062454] text-white px-4 py-4 sticky top-0 z-10 shadow-md flex items-center justify-between">
-    <div>
-      <h1 class="text-lg font-bold leading-tight">Kannadiga.tech</h1>
-      <p id="userEmail" class="text-xs text-slate-300">Loading...</p>
-    </div>
-    <div class="flex items-center gap-2">
-      <a href="portal.html" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">
-        Portal
-      </a>
-      <button id="logoutBtn" class="bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
-        Logout
-      </button>
-    </div>
-  </header>
+  <!-- Mobile App Container -->
+  <div class="max-w-md mx-auto min-h-screen bg-slate-100 relative shadow-xl overflow-x-hidden pb-10">
 
-  <main class="max-w-lg mx-auto p-4 space-y-5">
+    <!-- Top Background Banner (Coffee Machine / Cafe Style) -->
+    <div 
+      class="relative h-56 bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80');"
+    >
+      <div class="absolute inset-0 bg-slate-900/25"></div>
 
-    <!-- Status Banner -->
-    <div id="statusMsg" class="hidden rounded-lg p-3 text-sm font-medium"></div>
-
-    <!-- Daily Visit / Activity Form -->
-    <section class="bg-white rounded-2xl shadow-sm p-5 border border-slate-200">
-      <h2 class="text-base font-bold text-[#062454] mb-4">Daily Visit / Service Report</h2>
-      <form id="dvrForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Client / Site Name</label>
-          <input type="text" id="siteName" required placeholder="e.g., Main Office / Floor 2"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Task / Service Type</label>
-          <select id="taskType" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="Routine Check">Routine Check / Cleaning</option>
-            <option value="Preventive Maintenance">Preventive Maintenance</option>
-            <option value="Breakdown / Repair">Breakdown / Repair</option>
-            <option value="Stock Refill">Stock / Consumables Refill</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status</label>
-          <select id="taskStatus" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="Completed">Completed</option>
-            <option value="Pending">Pending / Follow-up Needed</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Notes / Remarks</label>
-          <textarea id="remarks" rows="3" placeholder="Enter work details, readings, or issues found..."
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-        </div>
-
-        <button type="submit" id="submitBtn"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-          Submit Report
+      <!-- Top Floating Buttons -->
+      <div class="relative z-10 flex items-center justify-between px-4 pt-6">
+        <!-- Menu Button -->
+        <button id="menuBtn" class="w-12 h-12 rounded-2xl bg-white shadow-md flex items-center justify-center text-slate-800 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-bars text-xl"></i>
         </button>
-      </form>
-    </section>
 
-    <!-- Recent Reports Submitted by This User -->
-    <section class="bg-white rounded-2xl shadow-sm p-5 border border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-[#062454]">My Recent Reports</h2>
-        <button id="refreshBtn" class="text-xs text-blue-600 font-semibold hover:underline">Refresh</button>
+        <!-- Right Brand Logo Box -->
+        <a href="portal.html" class="w-12 h-12 rounded-2xl bg-white shadow-md flex items-center justify-center">
+          <span class="text-xl font-black text-[#062454]">K<span class="text-red-600">.</span></span>
+        </a>
       </div>
-      <div id="reportsList" class="space-y-3 text-sm text-slate-600">
-        <p class="text-slate-400 text-center py-4">Loading reports...</p>
+    </div>
+
+    <!-- Overlapping Welcome Profile Card -->
+    <div class="relative z-20 px-3 -mt-16">
+      <div class="bg-white rounded-3xl shadow-md p-5 border border-slate-100">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Avatar -->
+          <div class="w-14 h-14 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user text-2xl text-slate-800"></i>
+          </div>
+
+          <!-- Employee Details -->
+          <div class="flex-1 min-w-0 leading-snug">
+            <p class="text-xs font-bold text-green-700">Welcome</p>
+            <h1 id="empName" class="text-sm sm:text-base font-extrabold text-slate-900 uppercase leading-tight">
+              HANAMANT NINGAPPA KATAGERI
+            </h1>
+            <p id="empSite" class="text-[11px] font-semibold text-slate-700 uppercase mt-0.5 leading-tight">
+              BOSCH GLOBAL SOFTWARE TECHNOLOGIES PRIVATE LIMITED
+            </p>
+            <p id="empId" class="text-xs text-slate-500 font-medium mt-0.5">OT40185</p>
+          </div>
+
+          <!-- Expand Arrow -->
+          <button id="toggleDetails" class="p-2 text-slate-500 hover:text-slate-800">
+            <i id="arrowIcon" class="fa-solid fa-chevron-down text-sm transition-transform"></i>
+          </button>
+        </div>
+
+        <!-- Hidden Extra Info (opens on arrow click) -->
+        <div id="extraDetails" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex items-center justify-between">
+          <span id="userEmail">Guest / Not Logged In</span>
+          <a href="login.html" class="text-blue-700 font-semibold hover:underline">Switch / Login</a>
+        </div>
       </div>
-    </section>
+    </div>
 
-  </main>
+    <!-- Status Message Banner -->
+    <div id="statusMsg" class="hidden mx-4 mt-4 rounded-xl p-3 text-xs font-semibold text-center"></div>
 
+    <!-- Main 3-Card Action Grid Container -->
+    <div class="px-3 mt-5">
+      <div class="bg-slate-50 rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <!-- Top Row: 2 Cards -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- Completed Card -->
+          <button onclick="openActionModal('Completed')"
+            class="bg-white rounded-2xl border border-slate-200/90 py-8 px-3 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-md hover:border-green-300 transition active:scale-95">
+            <div class="w-11 h-11 rounded-full border-2 border-green-700 flex items-center justify-center text-green-700">
+              <i class="fa-solid fa-check text-lg"></i>
+            </div>
+            <span class="text-sm font-semibold text-slate-700">Completed</span>
+          </button>
+
+          <!-- DC Receipt Card -->
+          <button onclick="openActionModal('DC Receipt')"
+            class="bg-white rounded-2xl border border-slate-200/90 py-8 px-3 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-md hover:border-green-300 transition active:scale-95">
+            <div class="w-11 h-11 flex items-center justify-center text-green-700">
+              <i class="fa-regular fa-file-lines text-4xl"></i>
+            </div>
+            <span class="text-sm font-semibold text-slate-700">DC Receipt</span>
+          </button>
+        </div>
+
+        <!-- Bottom Row: 1 Centered Card -->
+        <div class="mt-3.5 flex justify-center">
+          <button onclick="openActionModal('Machine Reading')"
+            class="w-[calc(50%-0.4375rem)] bg-white rounded-2xl border border-slate-200/90 py-8 px-3 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-md hover:border-green-300 transition active:scale-95">
+            <div class="w-11 h-11 flex items-center justify-center text-green-700">
+              <i class="fa-solid fa-gauge-high text-4xl"></i>
+            </div>
+            <span class="text-sm font-semibold text-slate-700">Machine Reading</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-Out Menu Drawer -->
+    <div id="menuOverlay" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+    <aside id="sideMenu" class="fixed top-0 left-0 h-full w-64 bg-[#062454] text-white z-50 transform -translate-x-full transition-transform duration-300 p-5 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
+          <h2 class="text-lg font-extrabold">Kannadiga<span class="text-yellow-400">.tech</span></h2>
+          <button id="closeMenuBtn" class="text-slate-300 hover:text-white text-xl">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <nav class="space-y-2 text-sm">
+          <a href="operator.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold">
+            <i class="fa-solid fa-house w-5"></i> Home
+          </a>
+          <a href="portal.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10">
+            <i class="fa-solid fa-table-columns w-5"></i> Company Portal
+          </a>
+          <a href="admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10">
+            <i class="fa-solid fa-user-shield w-5"></i> Admin Page
+          </a>
+          <a href="ticket.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10">
+            <i class="fa-solid fa-ticket w-5"></i> Raise a Ticket
+          </a>
+          <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10">
+            <i class="fa-solid fa-globe w-5"></i> Website Home
+          </a>
+        </nav>
+      </div>
+      <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl text-sm font-semibold transition">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </aside>
+
+    <!-- Action Modal (for Completed / DC Receipt / Machine Reading) -->
+    <div id="actionModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="modalTitle" class="text-lg font-bold text-[#062454]">Submit Update</h3>
+          <button onclick="closeActionModal()" class="text-slate-400 hover:text-slate-700 text-xl">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="entryForm" class="space-y-3.5">
+          <input type="hidden" id="entryType" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Site / Location</label>
+            <input type="text" id="siteInput" required value="BOSCH GLOBAL SOFTWARE TECHNOLOGIES"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-green-600 focus:outline-none" />
+          </div>
+          <div id="extraFieldWrap">
+            <label id="extraFieldLabel" class="block text-xs font-semibold text-slate-600 mb-1">Reading / Receipt Number</label>
+            <input type="text" id="extraField" placeholder="Enter value..."
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-green-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Remarks / Notes</label>
+            <textarea id="remarksInput" rows="2" placeholder="Enter notes..."
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-green-600 focus:outline-none"></textarea>
+          </div>
+          <button type="submit" id="saveEntryBtn"
+            class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl text-sm transition">
+            Save Entry
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase & Interactive Script -->
   <script type="module">
     import { auth, db } from "./firebase-config.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      collection, addDoc, query, where, orderBy, getDocs, serverTimestamp 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const userEmailEl = document.getElementById("userEmail");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const sideMenu = document.getElementById("sideMenu");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const toggleDetails = document.getElementById("toggleDetails");
+    const extraDetails = document.getElementById("extraDetails");
+    const arrowIcon = document.getElementById("arrowIcon");
     const statusMsg = document.getElementById("statusMsg");
-    const dvrForm = document.getElementById("dvrForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const reportsList = document.getElementById("reportsList");
+    const userEmailEl = document.getElementById("userEmail");
 
     let currentUser = null;
 
-    function showStatus(text, isError = false) {
-      statusMsg.textContent = text;
-      statusMsg.className = isError
-        ? "rounded-lg p-3 text-sm font-medium bg-red-50 text-red-700 border border-red-200"
-        : "rounded-lg p-3 text-sm font-medium bg-green-50 text-green-700 border border-green-200";
-      statusMsg.classList.remove("hidden");
-      setTimeout(() => statusMsg.classList.add("hidden"), 4000);
+    // Menu Toggle
+    function openMenu() {
+      sideMenu.classList.remove("-translate-x-full");
+      menuOverlay.classList.remove("hidden");
     }
+    function closeMenu() {
+      sideMenu.classList.add("-translate-x-full");
+      menuOverlay.classList.add("hidden");
+    }
+    menuBtn.addEventListener("click", openMenu);
+    closeMenuBtn.addEventListener("click", closeMenu);
+    menuOverlay.addEventListener("click", closeMenu);
 
+    // Profile Card Arrow Toggle
+    toggleDetails.addEventListener("click", () => {
+      extraDetails.classList.toggle("hidden");
+      arrowIcon.classList.toggle("rotate-180");
+    });
+
+    // Firebase Auth (No redirect!)
     onAuthStateChanged(auth, (user) => {
       if (user) {
         currentUser = user;
         userEmailEl.textContent = user.email;
-        loadReports();
       } else {
         currentUser = null;
         userEmailEl.textContent = "Guest / Not Logged In";
-        reportsList.innerHTML = `<p class="text-slate-400 text-center py-4">Please login to view your reports.</p>`;
       }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (e) {}
+      try { await signOut(auth); } catch (e) {}
       window.location.href = "index.html";
     });
 
-    dvrForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) {
-        showStatus("Please login first to submit a report.", true);
-        return;
-      }
+    // Modal Functions
+    window.openActionModal = function(type) {
+      document.getElementById("entryType").value = type;
+      document.getElementById("modalTitle").textContent = type;
+      const label = document.getElementById("extraFieldLabel");
+      const wrap = document.getElementById("extraFieldWrap");
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Saving...";
+      if (type === "DC Receipt") {
+        wrap.classList.remove("hidden");
+        label.textContent = "DC Receipt Number";
+        document.getElementById("extraField").placeholder = "e.g., DC-2026-104";
+      } else if (type === "Machine Reading") {
+        wrap.classList.remove("hidden");
+        label.textContent = "Current Meter Reading";
+        document.getElementById("extraField").placeholder = "e.g., 12450";
+      } else {
+        wrap.classList.add("hidden");
+      }
+      document.getElementById("actionModal").classList.remove("hidden");
+    };
+
+    window.closeActionModal = function() {
+      document.getElementById("actionModal").classList.add("hidden");
+    };
+
+    function showStatus(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = isError
+        ? "mx-4 mt-4 rounded-xl p-3 text-xs font-semibold text-center bg-red-50 text-red-700 border border-red-200"
+        : "mx-4 mt-4 rounded-xl p-3 text-xs font-semibold text-center bg-green-50 text-green-700 border border-green-200";
+      statusMsg.classList.remove("hidden");
+      setTimeout(() => statusMsg.classList.add("hidden"), 4000);
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveEntryBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
 
       try {
         await addDoc(collection(db, "reports"), {
-          operatorEmail: currentUser.email,
-          operatorUid: currentUser.uid,
-          siteName: document.getElementById("siteName").value.trim(),
-          taskType: document.getElementById("taskType").value,
-          status: document.getElementById("taskStatus").value,
-          remarks: document.getElementById("remarks").value.trim(),
+          operatorEmail: currentUser ? currentUser.email : "Guest",
+          operatorUid: currentUser ? currentUser.uid : "guest",
+          taskType: document.getElementById("entryType").value,
+          siteName: document.getElementById("siteInput").value.trim(),
+          referenceValue: document.getElementById("extraField").value.trim(),
+          remarks: document.getElementById("remarksInput").value.trim(),
+          status: "Completed",
           createdAt: serverTimestamp()
         });
-        dvrForm.reset();
-        showStatus("Report saved successfully!");
-        loadReports();
+        window.closeActionModal();
+        document.getElementById("entryForm").reset();
+        showStatus("Entry saved successfully!");
       } catch (err) {
-        showStatus("Error saving report: " + err.message, true);
+        showStatus("Error saving: " + err.message, true);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Report";
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Entry";
       }
     });
-
-    async function loadReports() {
-      if (!currentUser) return;
-      reportsList.innerHTML = `<p class="text-slate-400 text-center py-4">Loading reports...</p>`;
-      try {
-        const q = query(
-          collection(db, "reports"),
-          where("operatorUid", "==", currentUser.uid),
-          orderBy("createdAt", "desc")
-        );
-        const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-          reportsList.innerHTML = `<p class="text-slate-400 text-center py-4">No reports submitted yet.</p>`;
-          return;
-        }
-        reportsList.innerHTML = "";
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const dateStr = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "Just now";
-          const badgeClass = data.status === "Completed"
-            ? "bg-green-100 text-green-700"
-            : "bg-amber-100 text-amber-700";
-
-          reportsList.innerHTML += `
-            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
-              <div class="flex justify-between items-start gap-2">
-                <span class="font-semibold text-slate-800">${data.siteName}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${badgeClass}">${data.status}</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">${data.taskType} • ${dateStr}</p>
-              ${data.remarks ? `<p class="text-xs text-slate-700 mt-1.5">${data.remarks}</p>` : ""}
-            </div>
-          `;
-        });
-      } catch (err) {
-        reportsList.innerHTML = `<p class="text-red-500 text-xs py-2">Note: If this is your first query, check browser console for a Firestore index link, or refresh after submitting.</p>`;
-      }
-    }
-
-    document.getElementById("refreshBtn").addEventListener("click", loadReports);
   </script>
 </body>
 </html>
