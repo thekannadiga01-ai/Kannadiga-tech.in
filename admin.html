@@ -10,6 +10,36 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex">
 
+  <!-- ADMIN PORTAL LOGIN SCREEN -->
+  <div id="adminLoginScreen" class="fixed inset-0 bg-[#062454] z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 sm:p-7 space-y-5 border border-slate-200">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-3xl mb-3 shadow-md">
+          K<span class="text-orange-500 text-2xl">.</span>
+        </div>
+        <h1 class="text-xl font-extrabold text-[#062454]">Admin Portal Login</h1>
+        <p class="text-xs text-slate-500 mt-1">Authorized Administrators Only</p>
+      </div>
+      <div id="aLoginErr" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Admin Username</label>
+          <input id="aUser" required placeholder="e.g., admin" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <input id="aPass" type="password" required placeholder="Enter Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+        </div>
+        <button type="submit" id="aLoginBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+          Login to Admin Portal
+        </button>
+      </form>
+      <div class="text-center pt-2 border-t border-slate-100">
+        <a href="index.html" class="text-xs font-semibold text-blue-600 hover:underline">&larr; Back to Home</a>
+      </div>
+    </div>
+  </div>
+
   <!-- MOBILE MENU OVERLAY -->
   <div id="adminMenuOverlay" onclick="toggleAdminMenu()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
 
@@ -69,6 +99,9 @@
       <a href="portal.html" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold py-2 rounded-xl transition">
         <i class="fa-solid fa-globe"></i> Company Portal
       </a>
+      <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl transition">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
     </div>
   </aside>
 
@@ -546,7 +579,7 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { collection, addDoc, getDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const empCache = {}, machCache = {}, consCache = {}, dcCache = {}, stockCache = {}, logCache = {};
 
@@ -559,6 +592,44 @@
       records: "Attendance & Approvals",
       otp: "Password Reset OTP Requests",
       portalusers: "Company Portal Logins"
+    };
+
+    // ADMIN LOGIN CHECK
+    const adminLoginScreen = document.getElementById("adminLoginScreen");
+    if (localStorage.getItem("kbfs_admin_logged_in") === "1") {
+      adminLoginScreen.classList.add("hidden");
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("aUser").value.trim().toLowerCase();
+      const pass = document.getElementById("aPass").value;
+      const errEl = document.getElementById("aLoginErr");
+      errEl.classList.add("hidden");
+
+      try {
+        if (user === "admin" && pass === "KBFS@2026") {
+          localStorage.setItem("kbfs_admin_logged_in", "1");
+          adminLoginScreen.classList.add("hidden");
+          return;
+        }
+        const snap = await getDoc(doc(db, "portalUsers", user));
+        if (snap.exists() && user === "admin" && snap.data().password === pass) {
+          localStorage.setItem("kbfs_admin_logged_in", "1");
+          adminLoginScreen.classList.add("hidden");
+          return;
+        }
+        errEl.textContent = "Invalid Admin Username or Password!";
+        errEl.classList.remove("hidden");
+      } catch (err) {
+        errEl.textContent = "Login error: " + err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    window.logoutAdmin = () => {
+      localStorage.removeItem("kbfs_admin_logged_in");
+      location.reload();
     };
 
     window.toggleAdminMenu = () => {
@@ -608,7 +679,6 @@
       if (name === "portalusers") await loadPortalUsers();
     };
 
-    // Populate ALL Client/Site Dropdowns across Admin Portal
     async function loadAllSiteDropdowns() {
       const snap = await getDocs(collection(db, "machines"));
       const sites = new Set();
@@ -625,7 +695,6 @@
       });
     }
 
-    // Populate ALL Consumable Name Dropdowns across Admin Portal
     async function loadAllConsumableDropdowns() {
       const snap = await getDocs(collection(db, "consumables"));
       const items = [];
