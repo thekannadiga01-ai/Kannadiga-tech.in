@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "in.kannadiga_tech.twa",
+        "sha256_cert_fingerprints": ["D2:8C:A8:75:54:B0:60:24:BE:56:81:13:2B:B7:3A:53:07:40:2B:3A:F3:6F:E4:72:BB:96:6E:62:BF:9A:B4:D0"]
+      }
+    }]
