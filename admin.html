@@ -202,21 +202,21 @@
           </div>
         </section>
 
-        <!-- 7. BACKGROUND PHOTO EDITOR -->
+        <!-- 7. BACKGROUND PHOTO EDITOR (Real Mobile & Desktop Screen Frames) -->
         <section id="bgEditorSection" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-extrabold text-[#062454]">Background Photo Editor</h2>
-                <p class="text-[11px] text-slate-500">Gallery upload / Drag &amp; Drop, Zoom In/Out, Fit / Cover &amp; Position</p>
+                <p class="text-[11px] text-slate-500">Select target page, choose photo, then edit directly inside <b>Mobile</b> &amp; <b>Desktop</b> screens</p>
               </div>
               <span id="bgSaveStatus" class="text-xs font-bold text-green-700"></span>
             </div>
 
-            <!-- Select Target Page & Fit Mode -->
+            <!-- Page Selector + Active Screen Switcher -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Select Target Page</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">1. Select Target Page</label>
                 <select id="bgPageSelect" onchange="loadPageBgSettings()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold text-[#062454] bg-slate-50">
                   <option value="operatorLogin">Operator Login Page (operator.html)</option>
                   <option value="homePage">Home / Welcome Page (index.html)</option>
@@ -225,105 +225,141 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Fit Mode</label>
-                <select id="bgFitMode" onchange="updateBgPreview()" class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold bg-slate-50">
-                  <option value="cover">Cover (Fill Full Page)</option>
-                  <option value="contain">Fit (Show Full Photo)</option>
-                </select>
+                <label class="block text-xs font-bold text-slate-600 mb-1">2. Editing Screen</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btnEditMobile" onclick="selectEditTarget('mobile')"
+                          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition">
+                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile Screen
+                  </button>
+                  <button type="button" id="btnEditDesktop" onclick="selectEditTarget('desktop')"
+                          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition">
+                    <i class="fa-solid fa-desktop mr-1"></i> Desktop Screen
+                  </button>
+                </div>
               </div>
             </div>
 
             <!-- Gallery Upload / Drag & Drop Zone -->
-            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-5 text-center cursor-pointer transition">
+            <div id="bgDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-4 text-center cursor-pointer transition">
               <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
-              <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#062454] mb-1"></i>
-              <p class="text-xs font-bold text-[#062454]">Click to choose from Gallery / System or Drag &amp; Drop Photo Here</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Auto-compressed for fast loading &amp; Firestore saving</p>
+              <i class="fa-solid fa-cloud-arrow-up text-xl text-[#062454] mb-1"></i>
+              <p class="text-xs font-bold text-[#062454]">Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
             </div>
 
-            <!-- Zoom & Position Sliders -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border">
+            <!-- Zoom, Fit & Position Controls (Applies to currently selected screen) -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Fit Mode</label>
+                <select id="bgFitMode" onchange="applyControlToActive()" class="w-full px-2.5 py-1.5 border rounded-lg text-xs font-bold bg-white">
+                  <option value="cover">Cover (Fill Screen)</option>
+                  <option value="contain">Fit (Full Photo)</option>
+                </select>
+              </div>
               <div>
                 <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Zoom In / Out</span><span id="bgZoomVal">100%</span>
+                  <span>Zoom</span><span id="bgZoomVal">100%</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="stepBgZoom(-10)" class="px-2.5 py-1 bg-white border rounded-lg font-bold text-sm hover:bg-slate-100">−</button>
-                  <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="updateBgPreview()" class="w-full" />
-                  <button type="button" onclick="stepBgZoom(10)" class="px-2.5 py-1 bg-white border rounded-lg font-bold text-sm hover:bg-slate-100">+</button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="stepBgZoom(-10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">−</button>
+                  <input id="bgZoomRange" type="range" min="50" max="250" value="100" oninput="applyControlToActive()" class="w-full" />
+                  <button type="button" onclick="stepBgZoom(10)" class="px-2 py-0.5 bg-white border rounded font-bold text-xs">+</button>
                 </div>
               </div>
               <div>
                 <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Left / Right (X)</span><span id="bgPosXVal">50%</span>
+                  <span>Left / Right</span><span id="bgPosXVal">50%</span>
                 </div>
-                <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="updateBgPreview()" class="w-full" />
+                <input id="bgPosX" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                  <span>Up / Down (Y)</span><span id="bgPosYVal">50%</span>
+                  <span>Up / Down</span><span id="bgPosYVal">50%</span>
                 </div>
-                <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="updateBgPreview()" class="w-full" />
+                <input id="bgPosY" type="range" min="0" max="100" value="50" oninput="applyControlToActive()" class="w-full" />
               </div>
             </div>
 
-            <!-- View Switcher (Mobile / Desktop) & Live Sample Preview -->
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[11px] font-semibold text-slate-600">
-                  Live Sample Preview (Photo mele <b>drag</b> maadi position adjust maadi):
-                </p>
-                <div class="inline-flex rounded-xl bg-slate-200 p-1 text-xs font-bold">
-                  <button type="button" id="btnViewMobile" onclick="setPreviewMode('mobile')"
-                          class="px-3 py-1 rounded-lg bg-[#062454] text-white transition">
-                    <i class="fa-solid fa-mobile-screen mr-1"></i> Mobile View
-                  </button>
-                  <button type="button" id="btnViewDesktop" onclick="setPreviewMode('desktop')"
-                          class="px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition">
-                    <i class="fa-solid fa-desktop mr-1"></i> Desktop View
-                  </button>
-                </div>
-              </div>
+            <!-- REAL SIDE-BY-SIDE MOBILE & DESKTOP SCREEN FRAMES -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start bg-slate-200/70 p-4 rounded-2xl border border-slate-300">
 
-              <!-- Preview Container -->
-              <div class="flex justify-center bg-slate-200/80 p-3 rounded-2xl border border-slate-300">
-                <div id="bgPreviewBox"
-                     class="relative w-full h-[520px] max-w-[320px] rounded-2xl overflow-hidden border-2 border-slate-400 bg-white cursor-grab active:cursor-grabbing select-none shadow-lg transition-all duration-300">
-                  <!-- Background Image -->
-                  <img id="bgPreviewImg" src="./login-bg.png" alt="Preview" draggable="false"
-                       class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-75" />
-                  <!-- Soft Overlay -->
-                  <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
-
-                  <!-- Sample Login Card Overlay (Shows how it looks on live page) -->
-                  <div id="sampleOverlay" class="relative z-10 w-full h-full flex items-center justify-center p-4 pointer-events-none">
-                    <div class="bg-white/95 backdrop-blur-sm shadow-xl border border-slate-200/80 p-4 rounded-xl w-full max-w-[230px]">
-                      <div class="flex items-center gap-2 mb-2.5">
-                        <div class="w-6 h-6 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-xs">K.</div>
-                        <div class="leading-none">
-                          <span class="text-xs font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
-                          <span class="block text-[9px] font-semibold text-[#0067b8]">Operations • KBFS</span>
+              <!-- MOBILE PHONE FRAME -->
+              <div class="xl:col-span-4 flex flex-col items-center">
+                <span class="text-xs font-extrabold text-[#062454] mb-2"><i class="fa-solid fa-mobile-screen mr-1"></i> Mobile View (Drag to adjust)</span>
+                <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
+                     class="relative w-[260px] h-[500px] bg-slate-900 rounded-[2.2rem] p-2.5 shadow-2xl ring-4 ring-[#062454] transition">
+                  <!-- Top Speaker Notch -->
+                  <div class="w-20 h-3.5 bg-slate-900 rounded-b-xl mx-auto absolute top-2 left-1/2 -translate-x-1/2 z-30"></div>
+                  <!-- Actual Editable Mobile Screen -->
+                  <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[1.7rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                    <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile Preview" draggable="false"
+                         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
+                    <!-- Sample Login Card -->
+                    <div class="relative z-10 w-full h-full flex items-center justify-center p-3 pointer-events-none">
+                      <div class="bg-white/95 shadow-lg border border-slate-200 p-3 rounded-lg w-full max-w-[195px]">
+                        <div class="flex items-center gap-1.5 mb-2">
+                          <div class="w-5 h-5 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-[10px]">K.</div>
+                          <span class="text-[10px] font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
                         </div>
-                      </div>
-                      <p class="text-sm font-semibold text-[#1b1b1b] mb-2">Sign in</p>
-                      <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-2">Username (kbfs0001)</div>
-                      <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-3">Password</div>
-                      <div class="flex justify-end">
-                        <span class="bg-[#0067b8] text-white text-[10px] font-semibold px-3 py-1">Sign in</span>
+                        <p class="text-xs font-semibold text-[#1b1b1b] mb-1.5">Sign in</p>
+                        <div class="h-4 border-b border-slate-400 text-[8px] text-slate-400 flex items-end pb-0.5 mb-1.5">Username</div>
+                        <div class="h-4 border-b border-slate-400 text-[8px] text-slate-400 flex items-end pb-0.5 mb-2">Password</div>
+                        <div class="flex justify-end"><span class="bg-[#0067b8] text-white text-[8px] font-semibold px-2.5 py-0.5">Sign in</span></div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
+
+              <!-- DESKTOP MONITOR FRAME -->
+              <div class="xl:col-span-8 flex flex-col items-center w-full">
+                <span class="text-xs font-extrabold text-[#062454] mb-2"><i class="fa-solid fa-desktop mr-1"></i> Desktop View (Drag to adjust)</span>
+                <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
+                     class="w-full max-w-[680px] bg-slate-900 rounded-2xl p-2.5 shadow-2xl ring-2 ring-transparent transition">
+                  <!-- Top Browser Bar -->
+                  <div class="flex items-center gap-1.5 px-2 pb-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                    <div class="ml-2 bg-slate-800 text-slate-300 text-[10px] px-3 py-0.5 rounded-md flex-1 truncate">https://kannadiga-tech.in</div>
+                  </div>
+                  <!-- Actual Editable Desktop Screen -->
+                  <div id="desktopScreenBox" class="relative w-full h-[360px] bg-white rounded-lg overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                    <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop Preview" draggable="false"
+                         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#062454]/15 via-transparent to-[#062454]/30 pointer-events-none"></div>
+                    <!-- Sample Login Card -->
+                    <div class="relative z-10 w-full h-full flex items-center justify-center p-4 pointer-events-none">
+                      <div class="bg-white/95 shadow-xl border border-slate-200 p-5 rounded-xl w-full max-w-[260px]">
+                        <div class="flex items-center gap-2 mb-3">
+                          <div class="w-6 h-6 rounded bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-xs">K.</div>
+                          <div class="leading-none">
+                            <span class="text-xs font-bold text-[#1b1b1b]">Kannadiga-Tech</span>
+                            <span class="block text-[9px] font-semibold text-[#0067b8]">Operations • KBFS</span>
+                          </div>
+                        </div>
+                        <p class="text-sm font-semibold text-[#1b1b1b] mb-2">Sign in</p>
+                        <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-2">Username (kbfs0001)</div>
+                        <div class="h-5 border-b border-slate-400 text-[9px] text-slate-400 flex items-end pb-0.5 mb-3">Password</div>
+                        <div class="flex justify-end"><span class="bg-[#0067b8] text-white text-[10px] font-semibold px-3 py-1">Sign in</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Monitor Stand -->
+                <div class="w-24 h-4 bg-slate-700 rounded-b-md"></div>
+                <div class="w-40 h-2 bg-slate-600 rounded-full"></div>
+              </div>
+
             </div>
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-2.5 pt-1">
               <button onclick="saveBgToFirebase()" class="flex-1 bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Background
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Settings
               </button>
               <button onclick="resetBgControls()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-sm">
-                Reset Zoom/Pos
+                Reset Current Screen
               </button>
               <button onclick="clearPageBg()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 px-4 rounded-xl text-sm">
                 Remove Custom
@@ -585,14 +621,16 @@
     }
     window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
 
-    // 7. BACKGROUND PHOTO EDITOR
+    // 7. BACKGROUND PHOTO EDITOR (Separate Mobile & Desktop State)
     let currentBgDataUrl = "";
-    let isDraggingBg = false, dragStartX = 0, dragStartY = 0, startPosX = 50, startPosY = 50;
+    let activeTarget = "mobile";
+    let bgState = {
+      mobile:  { fit: "cover", zoom: 100, posX: 50, posY: 50 },
+      desktop: { fit: "cover", zoom: 100, posX: 50, posY: 50 }
+    };
 
     const dropZone = document.getElementById("bgDropZone");
     const fileInput = document.getElementById("bgFileInput");
-    const previewBox = document.getElementById("bgPreviewBox");
-
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => handleBgFile(e.target.files[0]));
     dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("border-[#062454]"); });
@@ -616,79 +654,107 @@
           canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           currentBgDataUrl = canvas.toDataURL("image/jpeg", 0.72);
-          document.getElementById("bgPreviewImg").src = currentBgDataUrl;
-          updateBgPreview();
+          document.getElementById("mobilePreviewImg").src = currentBgDataUrl;
+          document.getElementById("desktopPreviewImg").src = currentBgDataUrl;
+          renderBothScreens();
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function startDrag(x, y) {
-      isDraggingBg = true; dragStartX = x; dragStartY = y;
-      startPosX = Number(document.getElementById("bgPosX").value);
-      startPosY = Number(document.getElementById("bgPosY").value);
-    }
-    function moveDrag(x, y) {
-      if (!isDraggingBg) return;
-      const dx = ((dragStartX - x) / previewBox.clientWidth) * 100;
-      const dy = ((dragStartY - y) / previewBox.clientHeight) * 100;
-      document.getElementById("bgPosX").value = Math.max(0, Math.min(100, Math.round(startPosX + dx)));
-      document.getElementById("bgPosY").value = Math.max(0, Math.min(100, Math.round(startPosY + dy)));
-      updateBgPreview();
-    }
-    previewBox.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
-    window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
-    window.addEventListener("mouseup", () => { isDraggingBg = false; });
-    previewBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
-    previewBox.addEventListener("touchmove", (e) => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
-    previewBox.addEventListener("touchend", () => { isDraggingBg = false; });
+    window.selectEditTarget = (target) => {
+      activeTarget = target;
+      const btnM = document.getElementById("btnEditMobile");
+      const btnD = document.getElementById("btnEditDesktop");
+      const wrapM = document.getElementById("mobileFrameWrap");
+      const wrapD = document.getElementById("desktopFrameWrap");
 
-    window.setPreviewMode = (mode) => {
-      const box = document.getElementById("bgPreviewBox");
-      const btnM = document.getElementById("btnViewMobile");
-      const btnD = document.getElementById("btnViewDesktop");
-      if (mode === "mobile") {
-        box.style.maxWidth = "320px";
-        box.style.height = "520px";
-        btnM.className = "px-3 py-1 rounded-lg bg-[#062454] text-white transition";
-        btnD.className = "px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition";
+      if (target === "mobile") {
+        btnM.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition";
+        btnD.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition";
+        wrapM.classList.add("ring-4", "ring-[#062454]");
+        wrapD.classList.remove("ring-4", "ring-[#062454]");
       } else {
-        box.style.maxWidth = "100%";
-        box.style.height = "340px";
-        btnD.className = "px-3 py-1 rounded-lg bg-[#062454] text-white transition";
-        btnM.className = "px-3 py-1 rounded-lg text-slate-700 hover:text-[#062454] transition";
+        btnD.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-[#062454] text-white border border-[#062454] transition";
+        btnM.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 transition";
+        wrapD.classList.add("ring-4", "ring-[#062454]");
+        wrapM.classList.remove("ring-4", "ring-[#062454]");
       }
-      updateBgPreview();
+      syncSlidersFromActive();
+    };
+
+    function syncSlidersFromActive() {
+      const s = bgState[activeTarget];
+      document.getElementById("bgFitMode").value = s.fit;
+      document.getElementById("bgZoomRange").value = s.zoom;
+      document.getElementById("bgPosX").value = s.posX;
+      document.getElementById("bgPosY").value = s.posY;
+      document.getElementById("bgZoomVal").textContent = s.zoom + "%";
+      document.getElementById("bgPosXVal").textContent = s.posX + "%";
+      document.getElementById("bgPosYVal").textContent = s.posY + "%";
+    }
+
+    window.applyControlToActive = () => {
+      const s = bgState[activeTarget];
+      s.fit = document.getElementById("bgFitMode").value;
+      s.zoom = Number(document.getElementById("bgZoomRange").value);
+      s.posX = Number(document.getElementById("bgPosX").value);
+      s.posY = Number(document.getElementById("bgPosY").value);
+      document.getElementById("bgZoomVal").textContent = s.zoom + "%";
+      document.getElementById("bgPosXVal").textContent = s.posX + "%";
+      document.getElementById("bgPosYVal").textContent = s.posY + "%";
+      renderBothScreens();
     };
 
     window.stepBgZoom = (delta) => {
       const el = document.getElementById("bgZoomRange");
       el.value = Math.max(50, Math.min(250, Number(el.value) + delta));
-      updateBgPreview();
+      applyControlToActive();
     };
 
-    window.updateBgPreview = () => {
-      const fit = document.getElementById("bgFitMode").value;
-      const zoom = Number(document.getElementById("bgZoomRange").value);
-      const posX = Number(document.getElementById("bgPosX").value);
-      const posY = Number(document.getElementById("bgPosY").value);
-      document.getElementById("bgZoomVal").textContent = zoom + "%";
-      document.getElementById("bgPosXVal").textContent = posX + "%";
-      document.getElementById("bgPosYVal").textContent = posY + "%";
+    function renderBothScreens() {
+      ["mobile", "desktop"].forEach(t => {
+        const s = bgState[t];
+        const img = document.getElementById(t + "PreviewImg");
+        img.style.objectFit = s.fit;
+        img.style.objectPosition = `${s.posX}% ${s.posY}%`;
+        img.style.transform = `scale(${s.zoom / 100})`;
+      });
+    }
 
-      const img = document.getElementById("bgPreviewImg");
-      img.style.objectFit = fit;
-      img.style.objectPosition = `${posX}% ${posY}%`;
-      img.style.transform = `scale(${zoom / 100})`;
-    };
+    // Enable Direct Dragging inside BOTH Mobile & Desktop Screens
+    function attachDrag(boxId, target) {
+      const box = document.getElementById(boxId);
+      let dragging = false, sx = 0, sy = 0, ox = 50, oy = 50;
+      const start = (x, y) => {
+        selectEditTarget(target);
+        dragging = true; sx = x; sy = y;
+        ox = bgState[target].posX; oy = bgState[target].posY;
+      };
+      const move = (x, y) => {
+        if (!dragging) return;
+        const dx = ((sx - x) / box.clientWidth) * 100;
+        const dy = ((sy - y) / box.clientHeight) * 100;
+        bgState[target].posX = Math.max(0, Math.min(100, Math.round(ox + dx)));
+        bgState[target].posY = Math.max(0, Math.min(100, Math.round(oy + dy)));
+        syncSlidersFromActive();
+        renderBothScreens();
+      };
+      box.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+      window.addEventListener("mouseup", () => { dragging = false; });
+      box.addEventListener("touchstart", (e) => { const t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
+      box.addEventListener("touchmove", (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+      box.addEventListener("touchend", () => { dragging = false; });
+    }
+    attachDrag("mobileScreenBox", "mobile");
+    attachDrag("desktopScreenBox", "desktop");
 
     window.resetBgControls = () => {
-      document.getElementById("bgFitMode").value = "cover";
-      document.getElementById("bgZoomRange").value = 100;
-      document.getElementById("bgPosX").value = 50;
-      document.getElementById("bgPosY").value = 50;
-      updateBgPreview();
+      bgState[activeTarget] = { fit: "cover", zoom: 100, posX: 50, posY: 50 };
+      syncSlidersFromActive();
+      renderBothScreens();
     };
 
     window.loadPageBgSettings = async () => {
@@ -698,12 +764,14 @@
       const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
       const data = snap.exists() ? (snap.data()[pageKey] || {}) : {};
       currentBgDataUrl = data.imageData || "";
-      document.getElementById("bgPreviewImg").src = currentBgDataUrl || "./login-bg.png";
-      document.getElementById("bgFitMode").value = data.fit || "cover";
-      document.getElementById("bgZoomRange").value = data.zoom || 100;
-      document.getElementById("bgPosX").value = data.posX ?? 50;
-      document.getElementById("bgPosY").value = data.posY ?? 50;
-      updateBgPreview();
+      const src = currentBgDataUrl || "./login-bg.png";
+      document.getElementById("mobilePreviewImg").src = src;
+      document.getElementById("desktopPreviewImg").src = src;
+
+      bgState.mobile = data.mobile || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
+      bgState.desktop = data.desktop || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
+      syncSlidersFromActive();
+      renderBothScreens();
       status.textContent = "";
     };
 
@@ -714,22 +782,24 @@
       await setDoc(doc(db, "siteSettings", "backgrounds"), {
         [pageKey]: {
           imageData: currentBgDataUrl,
-          fit: document.getElementById("bgFitMode").value,
-          zoom: Number(document.getElementById("bgZoomRange").value),
-          posX: Number(document.getElementById("bgPosX").value),
-          posY: Number(document.getElementById("bgPosY").value),
+          mobile: bgState.mobile,
+          desktop: bgState.desktop,
           updatedAt: new Date().toISOString()
         }
       }, { merge: true });
       status.textContent = "Saved!";
-      toast("Background saved to live site!");
+      toast("Mobile & Desktop background saved!");
       setTimeout(() => { status.textContent = ""; }, 3000);
     };
 
     window.clearPageBg = async () => {
       currentBgDataUrl = "";
-      document.getElementById("bgPreviewImg").src = "./login-bg.png";
-      resetBgControls();
+      document.getElementById("mobilePreviewImg").src = "./login-bg.png";
+      document.getElementById("desktopPreviewImg").src = "./login-bg.png";
+      bgState.mobile = { fit: "cover", zoom: 100, posX: 50, posY: 50 };
+      bgState.desktop = { fit: "cover", zoom: 100, posX: 50, posY: 50 };
+      syncSlidersFromActive();
+      renderBothScreens();
       await saveBgToFirebase();
     };
 
