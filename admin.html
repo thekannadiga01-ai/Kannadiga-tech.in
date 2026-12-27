@@ -91,29 +91,94 @@
 
       <main class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
 
-        <!-- 1. EMPLOYEES SECTION -->
+        <!-- 1. EMPLOYEES SECTION (Auto ID KBFS1001+, Auto Password, Site Dropdown & Consumables) -->
         <section id="empSection" class="space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Add / Update Employee</h2>
-            <form id="empForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              <input id="eFullName" required placeholder="Full Name" class="px-3 py-2 border rounded-xl" />
-              <input id="eEmpId" required placeholder="Emp ID (e.g., KBFS0001)" class="px-3 py-2 border rounded-xl" />
-              <input id="eUsername" required placeholder="Username (e.g., kbfs0001)" class="px-3 py-2 border rounded-xl" />
-              <input id="ePassword" required placeholder="Password" class="px-3 py-2 border rounded-xl" />
-              <input id="eCompany" required placeholder="Company / Site Name" class="px-3 py-2 border rounded-xl" />
-              <select id="eEntryMode" class="px-3 py-2 border rounded-xl bg-slate-50">
-                <option value="consumption">Mode: Today Consumption</option>
-                <option value="closing">Mode: Closing Stock</option>
-              </select>
-              <input id="eMedTest" type="date" title="Medical Test Date" class="px-3 py-2 border rounded-xl" />
-              <input id="eMedExp" type="date" title="Medical Expiry Date" class="px-3 py-2 border rounded-xl" />
-              <button type="submit" class="bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2 px-4 rounded-xl">Save Employee</button>
+            <h2 class="text-sm font-extrabold text-[#062454] mb-3">Employee Onboarding</h2>
+            <form id="empForm" class="space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Full Name *</label>
+                  <input id="eFullName" required oninput="autoGeneratePassword()" placeholder="e.g., Ramesh Kumar" class="w-full px-3 py-2 border rounded-xl" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Phone Number *</label>
+                  <input id="ePhone" type="tel" maxlength="10" required oninput="autoGeneratePassword()" placeholder="10-digit Mobile No" class="w-full px-3 py-2 border rounded-xl" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Company / Site *</label>
+                  <select id="eCompany" required onchange="renderOnboardingConsumables()" class="w-full px-3 py-2 border rounded-xl bg-slate-50 font-semibold">
+                    <option value="">-- Select Company / Site --</option>
+                    <option value="Syngene">Syngene</option>
+                    <option value="Wipro">Wipro</option>
+                    <option value="HCLTech">HCLTech</option>
+                    <option value="Bosch">Bosch</option>
+                    <option value="ELCITA">ELCITA</option>
+                    <option value="IDFC First Bank">IDFC First Bank</option>
+                    <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Emp ID (Auto)</label>
+                  <input id="eEmpId" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-bold text-[#062454]" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">User ID (Auto)</label>
+                  <input id="eUsername" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-mono font-bold text-[#062454]" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Password (Auto: Name + Phone)</label>
+                  <input id="ePassword" readonly placeholder="Enter Name & Phone" class="w-full px-3 py-2 border rounded-xl bg-slate-100 font-mono font-bold text-green-700" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Entry Mode</label>
+                  <select id="eEntryMode" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
+                    <option value="consumption">Mode: Today Consumption</option>
+                    <option value="closing">Mode: Closing Stock</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Medical Test Date</label>
+                  <input id="eMedTest" type="date" class="w-full px-3 py-2 border rounded-xl" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Medical Expiry Date</label>
+                  <input id="eMedExp" type="date" class="w-full px-3 py-2 border rounded-xl" />
+                </div>
+              </div>
+
+              <!-- Assign Site Consumables during Onboarding -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label class="font-bold text-[#062454]">Assign Consumables for this Site (tick maadida items maatra Employee App alli kanutte):</label>
+                  <button type="button" onclick="toggleAllOnboardingCons()" class="text-[11px] font-bold text-blue-600 hover:underline">Select / Clear All</button>
+                </div>
+                <div id="eConsumablesBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
+                  <p class="text-slate-400 col-span-full">Loading consumables...</p>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full sm:w-auto bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 px-6 rounded-xl shadow-sm">
+                <i class="fa-solid fa-user-plus mr-1.5"></i> Onboard &amp; Save Employee
+              </button>
             </form>
           </div>
+
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
             <h2 class="text-sm font-extrabold text-[#062454] mb-3">Registered Employees</h2>
             <table class="w-full text-xs text-left">
-              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-3">Emp ID</th><th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Username</th><th class="py-2 pr-3">Site</th><th class="py-2 pr-3">Medical Exp</th><th class="py-2 text-right">Action</th></tr></thead>
+              <thead>
+                <tr class="border-b text-slate-500">
+                  <th class="py-2 pr-3">Emp ID</th>
+                  <th class="py-2 pr-3">Name</th>
+                  <th class="py-2 pr-3">Phone</th>
+                  <th class="py-2 pr-3">User ID</th>
+                  <th class="py-2 pr-3">Site</th>
+                  <th class="py-2 pr-3">Consumables</th>
+                  <th class="py-2 pr-3">Medical Exp</th>
+                  <th class="py-2 text-right">Action</th>
+                </tr>
+              </thead>
               <tbody id="empTableBody" class="divide-y"></tbody>
             </table>
           </div>
@@ -293,22 +358,8 @@
                        class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#062454] transition cursor-pointer">
                     <!-- Editable Screen -->
                     <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                      <<div id="mobileScreenBox" class="relative w-full h-full bg-[#f5f7f9] rounded-[2.1rem] overflow-hidden flex flex-col cursor-grab active:cursor-grabbing select-none">
-  <!-- Top 42% Editable Photo Zone -->
-  <div class="relative w-full h-[42%] overflow-hidden bg-[#062454]">
-    <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
-         class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-    <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#f5f7f9] to-transparent pointer-events-none"></div>
-    <p class="absolute inset-x-0 bottom-0 text-center text-xs font-extrabold text-slate-800 pointer-events-none">Login</p>
-  </div>
-  <!-- Bottom 58% Sample Form (Non-editable preview) -->
-  <div class="flex-1 px-4 pt-2 space-y-2 pointer-events-none">
-    <p class="text-[7px] text-center text-slate-400">Enter your User ID and Password</p>
-    <div class="h-6 rounded-md border border-slate-300 bg-white"></div>
-    <div class="h-6 rounded-md border border-slate-300 bg-white"></div>
-    <div class="h-6 rounded-lg bg-[#4a9f43]"></div>
-  </div>
-</div>>
+                      <img id="mobilePreviewImg" src="./login-bg.png" alt="Mobile View" draggable="false"
+                           class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
                       <!-- Top Status Bar & Dynamic Island -->
                       <div class="relative z-10 flex items-center justify-between px-4 pt-2.5 text-[9px] font-bold text-slate-900 pointer-events-none">
                         <span>9:41</span>
@@ -450,38 +501,131 @@
       showSection("empSection");
     }
 
-    // 1. EMPLOYEES
+    // 1. EMPLOYEES (Auto KBFS1001+, Auto Password, Site Dropdown & Consumables)
+    let allConsumablesList = [];
+    let toggleConsFlag = false;
+
+    window.autoGeneratePassword = () => {
+      const nameClean = (document.getElementById("eFullName").value || "").replace(/[^a-zA-Z]/g, "");
+      const phoneClean = (document.getElementById("ePhone").value || "").replace(/\D/g, "");
+      if (!nameClean || phoneClean.length < 4) {
+        document.getElementById("ePassword").value = "";
+        return;
+      }
+      const namePart = nameClean.slice(0, 4).charAt(0).toUpperCase() + nameClean.slice(1, 4).toLowerCase();
+      const phonePart = phoneClean.slice(-4);
+      document.getElementById("ePassword").value = `${namePart}@${phonePart}`;
+    };
+
+    window.renderOnboardingConsumables = () => {
+      const box = document.getElementById("eConsumablesBox");
+      if (!box) return;
+      if (!allConsumablesList.length) {
+        box.innerHTML = `<p class="text-slate-400 col-span-full">Consumables illa. Modalu "Consumables" tab alli items add maadi.</p>`;
+        return;
+      }
+      box.innerHTML = allConsumablesList.map(c => `
+        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer hover:border-[#062454]">
+          <input type="checkbox" name="empCons" value="${c.name}" class="rounded text-[#062454]" />
+          <span class="font-semibold text-slate-700 truncate">${c.name} <span class="text-slate-400">(${c.unit || '-'})</span></span>
+        </label>
+      `).join("");
+    };
+
+    window.toggleAllOnboardingCons = () => {
+      toggleConsFlag = !toggleConsFlag;
+      document.querySelectorAll('input[name="empCons"]').forEach(cb => { cb.checked = toggleConsFlag; });
+    };
+
+    async function prepareNextEmpId() {
+      const snap = await getDocs(collection(db, "employees"));
+      let maxNum = 1000;
+      snap.forEach(d => {
+        const idStr = (d.data().empId || d.id || "").toUpperCase();
+        const m = idStr.match(/KBFS(\d+)/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const nextId = `KBFS${maxNum + 1}`;
+      document.getElementById("eEmpId").value = nextId;
+      document.getElementById("eUsername").value = nextId.toLowerCase();
+    }
+
+    async function loadCompaniesAndConsumables() {
+      const cSnap = await getDocs(collection(db, "consumables"));
+      allConsumablesList = [];
+      cSnap.forEach(d => allConsumablesList.push({ id: d.id, ...d.data() }));
+      renderOnboardingConsumables();
+
+      const sel = document.getElementById("eCompany");
+      const existing = new Set(Array.from(sel.options).map(o => o.value.toLowerCase()));
+      const mSnap = await getDocs(collection(db, "machines"));
+      mSnap.forEach(d => {
+        const comp = (d.data().company || "").trim();
+        if (comp && !existing.has(comp.toLowerCase())) {
+          existing.add(comp.toLowerCase());
+          const opt = document.createElement("option");
+          opt.value = comp;
+          opt.textContent = comp;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
     document.getElementById("empForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("eUsername").value.trim().toLowerCase();
+      autoGeneratePassword();
+      const empId = document.getElementById("eEmpId").value.trim().toUpperCase();
+      const username = empId.toLowerCase();
+      const password = document.getElementById("ePassword").value.trim();
+      const selectedConsumables = Array.from(document.querySelectorAll('input[name="empCons"]:checked')).map(cb => cb.value);
+
+      if (!password) {
+        toast("Valid Name & min 4-digit Phone Number haaki!", true);
+        return;
+      }
+
       await setDoc(doc(db, "employees", username), {
         fullName: document.getElementById("eFullName").value.trim(),
-        empId: document.getElementById("eEmpId").value.trim(),
+        phone: document.getElementById("ePhone").value.trim(),
+        empId,
         username,
-        password: document.getElementById("ePassword").value,
-        company: document.getElementById("eCompany").value.trim(),
+        password,
+        company: document.getElementById("eCompany").value,
+        assignedConsumables: selectedConsumables,
         entryMode: document.getElementById("eEntryMode").value,
         medTestDate: document.getElementById("eMedTest").value,
         medExpiryDate: document.getElementById("eMedExp").value,
         updatedAt: serverTimestamp()
       }, { merge: true });
+
       e.target.reset();
-      toast("Employee saved!");
+      toast(`Employee Onboarded! ID: ${empId} | Pass: ${password}`);
       loadEmployees();
     });
 
     async function loadEmployees() {
       const tb = document.getElementById("empTableBody");
-      tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
+      await loadCompaniesAndConsumables();
+      await prepareNextEmpId();
+
       const snap = await getDocs(collection(db, "employees"));
       tb.innerHTML = "";
       snap.forEach(d => {
         const x = d.data();
+        const consText = (x.assignedConsumables && x.assignedConsumables.length)
+          ? x.assignedConsumables.join(", ")
+          : "All";
         tb.innerHTML += `<tr>
           <td class="py-2 pr-3 font-bold">${x.empId || "-"}</td>
           <td class="py-2 pr-3">${x.fullName || "-"}</td>
+          <td class="py-2 pr-3">${x.phone || "-"}</td>
           <td class="py-2 pr-3 font-mono">${x.username || d.id}</td>
-          <td class="py-2 pr-3">${x.company || "-"}</td>
+          <td class="py-2 pr-3 font-semibold">${x.company || "-"}</td>
+          <td class="py-2 pr-3 max-w-[160px] truncate text-[11px]">${consText}</td>
           <td class="py-2 pr-3 text-red-600">${x.medExpiryDate || "-"}</td>
           <td class="py-2 text-right"><button onclick="delEmp('${d.id}')" class="text-red-600 font-bold hover:underline">Delete</button></td>
         </tr>`;
