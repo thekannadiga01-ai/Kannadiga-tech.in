@@ -590,5 +590,10 @@
     if (saved) getDoc(doc(db, "employees", saved)).then(s => { if (s.exists()) { currentEmp = s.data(); initApp(); } });
   </script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+</script>
 </body>
 </html>
