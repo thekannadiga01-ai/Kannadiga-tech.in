@@ -275,13 +275,6 @@
 
   </div>
 
-  <script type="module">
-    import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-enableIndexedDbPersistence(db).catch((err) => {
-  console.log("Offline persistence note:", err.code);
 });
     // Password Eye Toggle
     window.togglePassEye = () => {
