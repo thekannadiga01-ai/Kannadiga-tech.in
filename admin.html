@@ -126,6 +126,7 @@
             <button onclick="showSection('empSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-users w-4 text-[#0078d4]"></i> Employees</button>
             <button onclick="showSection('machSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-mug-hot w-4 text-[#0078d4]"></i> Machines</button>
             <button onclick="showSection('consSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Consumables</button>
+            <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="showSection('logsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-clipboard-check w-4 text-[#0078d4]"></i> Operator Logs</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
@@ -162,7 +163,7 @@
 
         <main class="p-4 sm:p-5 space-y-4 max-w-6xl w-full">
 
-          <!-- 1. EMPLOYEES SECTION (Auto ID KBFS1001+, Auto Password, Site Dropdown & Consumables) -->
+          <!-- 1. EMPLOYEES SECTION -->
           <section id="empSection" class="space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-4">Employee Onboarding</h2>
@@ -218,7 +219,6 @@
                   </div>
                 </div>
 
-                <!-- Assign Site Consumables during Onboarding -->
                 <div class="bg-[#faf9f8] border border-[#e1dfdd] p-3.5 rounded-[2px]">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <label class="font-semibold text-[#201f1e]">Assign Consumables for this Site (tick maadida items maatra Employee App alli kanutte):</label>
@@ -296,6 +296,59 @@
             </div>
           </section>
 
+          <!-- 3B. OPENING STOCK SECTION -->
+          <section id="stockSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Set / Update Opening Stock</h2>
+              <form id="stockForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Company / Site *</label>
+                  <select id="sCompany" required class="d365-input w-full px-3 py-1.5 font-semibold">
+                    <option value="">-- Select Site --</option>
+                    <option value="Syngene">Syngene</option>
+                    <option value="Wipro">Wipro</option>
+                    <option value="HCLTech">HCLTech</option>
+                    <option value="Bosch">Bosch</option>
+                    <option value="ELCITA">ELCITA</option>
+                    <option value="IDFC First Bank">IDFC First Bank</option>
+                    <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Consumable Item *</label>
+                  <select id="sItem" required class="d365-input w-full px-3 py-1.5 font-semibold">
+                    <option value="">-- Loading Items --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Opening Stock Qty *</label>
+                  <input id="sOpeningQty" type="number" step="0.01" required placeholder="e.g., 50" class="d365-input w-full px-3 py-1.5 font-bold" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="d365-btn-primary w-full font-semibold py-1.5 px-4">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Save Opening Stock
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Current Site Stocks</h2>
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Site / Company</th>
+                    <th class="py-2 px-2">Item</th>
+                    <th class="py-2 px-2">Opening Stock</th>
+                    <th class="py-2 px-2">Closing / Current</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 4. DC RECEIPTS SECTION -->
           <section id="dcSection" class="hidden space-y-4">
             <div class="d365-card p-5">
@@ -339,7 +392,7 @@
             </div>
           </section>
 
-          <!-- 7. BACKGROUND PHOTO EDITOR (Exact 9:16 Mobile & 16:9 Desktop Mockup) -->
+          <!-- 7. BACKGROUND PHOTO EDITOR -->
           <section id="bgEditorSection" class="hidden space-y-4">
             <div class="d365-card p-4 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#edebe9] pb-3">
@@ -350,7 +403,6 @@
                 <span id="bgSaveStatus" class="text-xs font-semibold text-[#107c10]"></span>
               </div>
 
-              <!-- Page Selector + Active Screen Switcher -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-[#323130] mb-1">1. Select Page</label>
@@ -376,13 +428,11 @@
                 </div>
               </div>
 
-              <!-- Upload / Drag & Drop Zone -->
               <div id="bgDropZone" class="border border-dashed border-[#0078d4] bg-[#eff6fc] hover:bg-[#deecf9] p-3.5 text-center cursor-pointer transition rounded-[2px]">
                 <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
                 <p class="text-xs font-semibold text-[#004578]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
               </div>
 
-              <!-- Controls (Applies to selected screen) -->
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#faf9f8] p-3 border border-[#e1dfdd]">
                 <div>
                   <label class="block text-[11px] font-semibold text-[#323130] mb-1">Fit Mode</label>
@@ -415,16 +465,13 @@
                 </div>
               </div>
 
-              <!-- SIDE-BY-SIDE: MOBILE (9:16) & DESKTOP (16:9) -->
               <div class="bg-[#f3f2f1] border border-[#e1dfdd] p-4 sm:p-6">
                 <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-8">
 
-                  <!-- MOBILE VIEW (PORTRAIT 9:16) -->
                   <div class="flex flex-col items-center shrink-0">
                     <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
                       <i class="fa-solid fa-mobile-screen"></i> Mobile View
                     </div>
-
                     <div id="mobileFrameWrap" onclick="selectEditTarget('mobile')"
                          class="relative w-[225px] sm:w-[240px] aspect-[9/16] bg-neutral-900 rounded-[2.6rem] p-[8px] shadow-2xl ring-4 ring-[#0078d4] transition cursor-pointer">
                       <div id="mobileScreenBox" class="relative w-full h-full bg-white rounded-[2.1rem] overflow-hidden cursor-grab active:cursor-grabbing select-none">
@@ -437,7 +484,6 @@
                         </div>
                       </div>
                     </div>
-
                     <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
                       <i class="fa-solid fa-mobile-screen text-lg text-[#0078d4]"></i>
                       <div class="leading-tight">
@@ -447,12 +493,10 @@
                     </div>
                   </div>
 
-                  <!-- DESKTOP VIEW (LANDSCAPE 16:9) -->
                   <div class="flex flex-col items-center w-full max-w-[660px]">
                     <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
                       <i class="fa-solid fa-desktop"></i> Desktop View
                     </div>
-
                     <div id="desktopFrameWrap" onclick="selectEditTarget('desktop')"
                          class="w-full bg-neutral-900 rounded-xl p-[8px] pb-[14px] shadow-2xl ring-2 ring-transparent transition cursor-pointer">
                       <div id="desktopScreenBox" class="relative w-full aspect-video bg-white rounded-md overflow-hidden cursor-grab active:cursor-grabbing select-none">
@@ -462,7 +506,6 @@
                     </div>
                     <div class="w-28 h-12 bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner"></div>
                     <div class="w-48 h-2.5 bg-gradient-to-b from-neutral-600 to-neutral-900 rounded-t-sm rounded-b-md shadow-md"></div>
-
                     <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
                       <i class="fa-solid fa-desktop text-lg text-[#0078d4]"></i>
                       <div class="leading-tight">
@@ -475,7 +518,6 @@
                 </div>
               </div>
 
-              <!-- Action Buttons -->
               <div class="flex flex-wrap gap-2.5 pt-1">
                 <button onclick="saveBgToFirebase()" class="d365-btn-primary flex-1 font-semibold py-2 px-4 text-sm">
                   <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Mobile &amp; Desktop Backgrounds
@@ -506,6 +548,7 @@
       empSection: "Employees",
       machSection: "Machines",
       consSection: "Consumables Master",
+      stockSection: "Opening Stock Management",
       dcSection: "DC Receipts",
       logsSection: "Operator Logs",
       otpSection: "OTP Reset Requests",
@@ -544,6 +587,7 @@
       if (id === "empSection") loadEmployees();
       if (id === "machSection") loadMachines();
       if (id === "consSection") loadConsumables();
+      if (id === "stockSection") loadOpeningStockSection();
       if (id === "dcSection") loadDC();
       if (id === "logsSection") loadLogs();
       if (id === "otpSection") loadOTPs();
@@ -576,7 +620,7 @@
       showSection("empSection");
     }
 
-    // 1. EMPLOYEES (Auto KBFS1001+, Auto Password, Site Dropdown & Consumables)
+    // 1. EMPLOYEES
     let allConsumablesList = [];
     let toggleConsFlag = false;
 
@@ -777,6 +821,76 @@
     window.toggleConsVis = async (id, state) => { await updateDoc(doc(db, "consumables", id), { visibleToEmployees: state }); loadConsumables(); };
     window.delCons = async (id) => { await deleteDoc(doc(db, "consumables", id)); toast("Deleted"); loadConsumables(); };
 
+    // 3B. OPENING STOCK
+    async function loadOpeningStockSection() {
+      const itemSel = document.getElementById("sItem");
+      const compSel = document.getElementById("sCompany");
+      const tb = document.getElementById("stockTableBody");
+
+      const cSnap = await getDocs(collection(db, "consumables"));
+      itemSel.innerHTML = `<option value="">-- Select Item --</option>`;
+      cSnap.forEach(d => {
+        const c = d.data();
+        itemSel.innerHTML += `<option value="${c.name}">${c.name} (${c.unit || "-"})</option>`;
+      });
+
+      const existing = new Set(Array.from(compSel.options).map(o => o.value.toLowerCase()));
+      const [eSnap, mSnap] = await Promise.all([getDocs(collection(db, "employees")), getDocs(collection(db, "machines"))]);
+      [eSnap, mSnap].forEach(sn => sn.forEach(d => {
+        const comp = (d.data().company || "").trim();
+        if (comp && !existing.has(comp.toLowerCase())) {
+          existing.add(comp.toLowerCase());
+          const opt = document.createElement("option");
+          opt.value = comp;
+          opt.textContent = comp;
+          compSel.appendChild(opt);
+        }
+      }));
+
+      tb.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
+      const sSnap = await getDocs(collection(db, "stocks"));
+      tb.innerHTML = "";
+      sSnap.forEach(d => {
+        const s = d.data();
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold">${s.company || "-"}</td>
+          <td class="py-2 px-2 font-semibold text-[#0078d4]">${s.item || "-"}</td>
+          <td class="py-2 px-2 font-bold">${s.openingStock ?? 0}</td>
+          <td class="py-2 px-2 font-bold text-[#107c10]">${s.closingStock ?? s.openingStock ?? 0}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delStock('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
+        </tr>`;
+      });
+      if (!tb.innerHTML) {
+        tb.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-[#605e5c]">No stocks added yet.</td></tr>`;
+      }
+    }
+
+    document.getElementById("stockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = document.getElementById("sCompany").value.trim();
+      const item = document.getElementById("sItem").value.trim();
+      const qty = parseFloat(document.getElementById("sOpeningQty").value) || 0;
+      const key = (company + "_" + item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+
+      await setDoc(doc(db, "stocks", key), {
+        company,
+        item,
+        openingStock: qty,
+        closingStock: qty,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      e.target.reset();
+      toast(`Opening stock saved: ${item} (${qty})`);
+      loadOpeningStockSection();
+    });
+
+    window.delStock = async (id) => {
+      await deleteDoc(doc(db, "stocks", id));
+      toast("Stock deleted");
+      loadOpeningStockSection();
+    };
+
     // 4. DC RECEIPTS
     document.getElementById("dcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -846,7 +960,7 @@
     }
     window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
 
-    // 7. BACKGROUND PHOTO EDITOR (Separate Mobile 9:16 & Desktop 16:9 State)
+    // 7. BACKGROUND PHOTO EDITOR
     let currentBgDataUrl = "";
     let activeTarget = "mobile";
     let bgState = {
