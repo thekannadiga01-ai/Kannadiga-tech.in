@@ -668,7 +668,7 @@ window.saveConsumption = async () => {
     const saved = localStorage.getItem("kbfs_emp_user");
     if (saved) getDoc(doc(db, "employees", saved)).then(s => { if (s.exists()) { currentEmp = s.data(); initApp(); } });
   </script>
-  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+ 
   <script>
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
