@@ -212,13 +212,13 @@
       </table>
     </section>
 
-    <!-- 3B. MONTHLY READING CONSUMPTION PANEL -->
+    <!-- 3B. MONTHLY READING CONSUMPTION PANEL (Excel Sheet Format) -->
     <section id="panel-readings" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h3 class="text-sm font-extrabold text-[#062454]">Monthly Reading Consumption</h3>
-            <p class="text-[11px] text-slate-500">Total beverage/cup consumption by machine for the selected month</p>
+            <h3 class="text-sm font-extrabold text-[#062454]">Monthly Reading Consumption (Excel Sheet View)</h3>
+            <p class="text-[11px] text-slate-500">Machine-wise &amp; beverage-wise consumption for the selected month</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <label class="font-bold text-[#062454]">Month:</label>
@@ -226,19 +226,12 @@
                    class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50" />
           </div>
         </div>
-        <table class="w-full text-xs text-left">
-          <thead>
-            <tr class="border-b bg-slate-50 text-slate-600">
-              <th class="py-2.5 px-3">Machine No</th>
-              <th class="py-2.5 px-3">Type</th>
-              <th class="py-2.5 px-3">Month</th>
-              <th class="py-2.5 px-3 text-right">Monthly Total Consumption</th>
-              <th class="py-2.5 px-3">Details (Beverage-wise)</th>
-            </tr>
-          </thead>
-          <tbody id="machineMonthlyBody" class="divide-y divide-slate-100">
-            <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading monthly consumption...</td></tr>
+        <table class="w-full text-xs text-left border border-slate-300 border-collapse">
+          <thead id="machineMonthlyHead"></thead>
+          <tbody id="machineMonthlyBody">
+            <tr><td class="py-6 text-center text-slate-400">Loading monthly consumption...</td></tr>
           </tbody>
+          <tfoot id="machineMonthlyFoot"></tfoot>
         </table>
       </div>
     </section>
@@ -532,8 +525,9 @@
         monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       }
       const selectedMonth = monthInput.value;
+      const head = document.getElementById("machineMonthlyHead");
       const body = document.getElementById("machineMonthlyBody");
-      body.innerHTML = "";
+      const foot = document.getElementById("machineMonthlyFoot");
 
       const readingLogs = cache.logs.filter(l => {
         if (!matchesSite(l.company)) return false;
@@ -543,32 +537,53 @@
 
       const siteMachines = cache.machines.filter(m => matchesSite(m.company));
 
+      const defaultBevs = [
+        "Light Coffee",
+        "Strong Coffee",
+        "Black Coffee",
+        "Light Tea",
+        "Strong Tea",
+        "Black Tea",
+        "Milk",
+        "Hot Water"
+      ];
+      const bevSet = new Set(defaultBevs);
+      const bevCanonical = {};
+      defaultBevs.forEach(b => { bevCanonical[b.toLowerCase()] = b; });
+
       const machineTotals = {};
       siteMachines.forEach(m => {
         const num = (m.machineNumber || "").trim();
-        machineTotals[num] = {
-          type: m.machineType || "-",
-          total: 0,
-          items: {}
-        };
+        if (!num) return;
+        machineTotals[num] = { total: 0, items: {} };
       });
+
+      const addValue = (targetNum, rawName, val) => {
+        const clean = rawName.trim();
+        if (!clean) return;
+        const low = clean.toLowerCase();
+        const name = bevCanonical[low] || clean;
+        if (!bevCanonical[low]) {
+          bevCanonical[low] = name;
+          bevSet.add(name);
+        }
+        if (!machineTotals[targetNum]) {
+          machineTotals[targetNum] = { total: 0, items: {} };
+        }
+        machineTotals[targetNum].items[name] = (machineTotals[targetNum].items[name] || 0) + val;
+        machineTotals[targetNum].total += val;
+      };
 
       if (readingLogs.length > 0) {
         readingLogs.forEach(l => {
           const summary = l.summary || "";
-          const machMatch = siteMachines.find(m => summary.toLowerCase().includes((m.machineNumber || "").toLowerCase()));
+          const machMatch = siteMachines.find(m =>
+            summary.toLowerCase().includes((m.machineNumber || "").toLowerCase())
+          );
           const targetNum = machMatch ? machMatch.machineNumber : (siteMachines[0]?.machineNumber || "All Machines");
-          if (!machineTotals[targetNum]) {
-            machineTotals[targetNum] = { type: "-", total: 0, items: {} };
-          }
           summary.split(",").forEach(part => {
             const m = part.match(/^\s*([^:]+):\s*([0-9.]+)/);
-            if (m) {
-              const name = m[1].trim();
-              const val = parseFloat(m[2]) || 0;
-              machineTotals[targetNum].items[name] = (machineTotals[targetNum].items[name] || 0) + val;
-              machineTotals[targetNum].total += val;
-            }
+            if (m) addValue(targetNum, m[1], parseFloat(m[2]) || 0);
           });
         });
       } else {
@@ -576,33 +591,50 @@
           const r = m.readings;
           if (!r || typeof r !== "object") return;
           const num = (m.machineNumber || "").trim();
-          Object.keys(r).forEach(k => {
-            const val = parseFloat(r[k]) || 0;
-            machineTotals[num].items[k] = (machineTotals[num].items[k] || 0) + val;
-            machineTotals[num].total += val;
-          });
+          Object.keys(r).forEach(k => addValue(num, k, parseFloat(r[k]) || 0));
         });
       }
 
+      const beverages = Array.from(bevSet);
+
+      head.innerHTML = `<tr class="bg-[#062454] text-white whitespace-nowrap">
+        <th class="py-2.5 px-3 border border-slate-300 sticky left-0 bg-[#062454] z-10">Machine No</th>
+        ${beverages.map(b => `<th class="py-2.5 px-3 border border-slate-300 text-right">${b}</th>`).join("")}
+        <th class="py-2.5 px-3 border border-slate-300 text-right bg-[#0a367d]">Total</th>
+      </tr>`;
+
       const keys = Object.keys(machineTotals);
-      keys.forEach(num => {
-        const entry = machineTotals[num];
-        const detailsHtml = Object.keys(entry.items).length
-          ? Object.keys(entry.items).map(k => `<span class="inline-block bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 mr-1 mb-1"><b>${k}:</b> ${entry.items[k]}</span>`).join("")
-          : `<span class="text-slate-400">No consumption recorded</span>`;
-
-        body.innerHTML += `<tr class="hover:bg-slate-50 align-top">
-          <td class="py-2.5 px-3 font-bold text-[#062454] whitespace-nowrap">${num}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap">${entry.type}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-600">${selectedMonth}</td>
-          <td class="py-2.5 px-3 text-right font-extrabold text-green-700 text-sm">${entry.total}</td>
-          <td class="py-2.5 px-3 text-[11px]">${detailsHtml}</td>
-        </tr>`;
-      });
-
-      if (!body.innerHTML) {
-        body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No monthly consumption data found for ${selectedMonth}.</td></tr>`;
+      if (!keys.length) {
+        body.innerHTML = `<tr><td colspan="${beverages.length + 2}" class="py-6 text-center text-slate-400">No machines or consumption found for ${selectedMonth}.</td></tr>`;
+        foot.innerHTML = "";
+        return;
       }
+
+      const colTotals = {};
+      beverages.forEach(b => { colTotals[b] = 0; });
+      let grandTotal = 0;
+
+      body.innerHTML = keys.map(num => {
+        const entry = machineTotals[num];
+        grandTotal += entry.total;
+        const cells = beverages.map(b => {
+          const v = entry.items[b] || 0;
+          colTotals[b] += v;
+          return `<td class="py-2 px-3 border border-slate-200 text-right font-semibold ${v > 0 ? 'text-slate-800 bg-blue-50/30' : 'text-slate-400'}">${v}</td>`;
+        }).join("");
+
+        return `<tr class="hover:bg-slate-50 whitespace-nowrap">
+          <td class="py-2 px-3 border border-slate-200 font-bold text-[#062454] sticky left-0 bg-white">${num}</td>
+          ${cells}
+          <td class="py-2 px-3 border border-slate-200 text-right font-extrabold text-green-700 bg-green-50/40">${entry.total}</td>
+        </tr>`;
+      }).join("");
+
+      foot.innerHTML = `<tr class="bg-slate-100 font-extrabold text-[#062454] whitespace-nowrap">
+        <td class="py-2.5 px-3 border border-slate-300 sticky left-0 bg-slate-100">Total</td>
+        ${beverages.map(b => `<td class="py-2.5 px-3 border border-slate-300 text-right">${colTotals[b]}</td>`).join("")}
+        <td class="py-2.5 px-3 border border-slate-300 text-right text-green-800 bg-green-100">${grandTotal}</td>
+      </tr>`;
     };
 
     function renderEmpDetails() {
