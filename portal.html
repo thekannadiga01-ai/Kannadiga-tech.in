@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SITE FILTER (Shown only when Admin logs into Company Portal) -->
+    <!-- ADMIN SITE FILTER (Shown only when Super Admin logs into Company Portal) -->
     <div id="adminSiteFilterWrap" class="hidden bg-white px-4 py-3 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-3 text-xs">
       <label class="font-bold text-[#062454]"><i class="fa-solid fa-filter mr-1"></i> Filter Site:</label>
       <select id="adminSiteFilter" onchange="applySiteFilter()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50">
@@ -164,6 +164,7 @@
 
     window.logoutPortal = () => {
       localStorage.removeItem("kbfs_portal_user");
+      localStorage.removeItem("kbfs_portal_role");
       window.location.href = "login.html";
     };
 
@@ -215,16 +216,18 @@
         document.getElementById("welcomeSite").textContent = "All Corporate Sites";
         document.getElementById("adminSiteFilterWrap").classList.remove("hidden");
       } else {
-        const snap = await getDoc(doc(db, "employees", portalUser));
+        const role = localStorage.getItem("kbfs_portal_role");
+        const coll = role === "companyAdmin" ? "companyAdmins" : "employees";
+        const snap = await getDoc(doc(db, coll, portalUser));
         if (!snap.exists()) {
           logoutPortal();
           return;
         }
-        const emp = snap.data();
-        userCompany = (emp.company || "").trim();
-        document.getElementById("headerUser").textContent = emp.fullName || portalUser;
+        const userData = snap.data();
+        userCompany = (userData.company || "").trim();
+        document.getElementById("headerUser").textContent = userData.fullName || portalUser;
         document.getElementById("headerSite").textContent = userCompany || "-";
-        document.getElementById("welcomeName").textContent = emp.fullName || portalUser;
+        document.getElementById("welcomeName").textContent = userData.fullName || portalUser;
         document.getElementById("welcomeSite").textContent = userCompany || "All Sites";
       }
 
