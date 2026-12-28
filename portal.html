@@ -32,8 +32,8 @@
     </div>
   </header>
 
-  <!-- MAIN CONTENT (NO SECOND LOGIN SCREEN) -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-5">
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
 
     <!-- Welcome & Tabs -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
@@ -43,7 +43,7 @@
       </div>
       <div class="flex flex-wrap gap-2 text-xs font-bold">
         <button onclick="switchTab('stocks')" class="tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition" id="tab-stocks">
-          <i class="fa-solid fa-boxes-stacked mr-1"></i> Site Stocks
+          <i class="fa-solid fa-boxes-stacked mr-1"></i> Stock Inventory
         </button>
         <button onclick="switchTab('dc')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-dc">
           <i class="fa-solid fa-file-invoice mr-1"></i> DC Receipts
@@ -51,26 +51,38 @@
         <button onclick="switchTab('machines')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-machines">
           <i class="fa-solid fa-mug-hot mr-1"></i> Machines
         </button>
-        <button onclick="switchTab('logs')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-logs">
-          <i class="fa-solid fa-clipboard-list mr-1"></i> Activity Logs
+        <button onclick="switchTab('attendance')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-attendance">
+          <i class="fa-solid fa-user-check mr-1"></i> Emp Attendance
         </button>
       </div>
     </div>
 
-    <!-- 1. SITE STOCKS PANEL -->
+    <!-- ADMIN SITE FILTER (Shown only when Admin logs into Company Portal) -->
+    <div id="adminSiteFilterWrap" class="hidden bg-white px-4 py-3 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-3 text-xs">
+      <label class="font-bold text-[#062454]"><i class="fa-solid fa-filter mr-1"></i> Filter Site:</label>
+      <select id="adminSiteFilter" onchange="applySiteFilter()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50">
+        <option value="">All Corporate Sites</option>
+      </select>
+    </div>
+
+    <!-- 1. STOCK INVENTORY PANEL -->
     <section id="panel-stocks" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Current Consumables Stock</h3>
-      <table class="w-full text-xs text-left">
-        <thead>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-sm font-extrabold text-[#062454]">Stock Inventory (Date-wise Operator Consumption)</h3>
+        <span class="text-[11px] text-slate-500">Formula: <b>Closing = Opening + Received − Total Consumption</b></span>
+      </div>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead id="stocksHead">
           <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">Site / Company</th>
+            <th class="py-2.5 px-3">Site</th>
             <th class="py-2.5 px-3">Item</th>
             <th class="py-2.5 px-3">Opening Stock</th>
-            <th class="py-2.5 px-3">Closing / Current Stock</th>
+            <th class="py-2.5 px-3">Received Stock</th>
+            <th class="py-2.5 px-3">Closing Stock</th>
           </tr>
         </thead>
         <tbody id="stocksBody" class="divide-y divide-slate-100">
-          <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading stocks...</td></tr>
+          <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading stock inventory...</td></tr>
         </tbody>
       </table>
     </section>
@@ -96,7 +108,7 @@
 
     <!-- 3. MACHINES PANEL -->
     <section id="panel-machines" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Deployed Vending Machines</h3>
+      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Site Vending Machines</h3>
       <table class="w-full text-xs text-left">
         <thead>
           <tr class="border-b bg-slate-50 text-slate-600">
@@ -111,21 +123,22 @@
       </table>
     </section>
 
-    <!-- 4. ACTIVITY LOGS PANEL -->
-    <section id="panel-logs" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Operator Activity &amp; Readings Logs</h3>
+    <!-- 4. EMP ATTENDANCE PANEL -->
+    <section id="panel-attendance" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Emp Attendance</h3>
       <table class="w-full text-xs text-left">
         <thead>
           <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">Date &amp; Time</th>
-            <th class="py-2.5 px-3">Type</th>
-            <th class="py-2.5 px-3">Operator</th>
-            <th class="py-2.5 px-3">Summary</th>
+            <th class="py-2.5 px-3">Employee Name</th>
+            <th class="py-2.5 px-3">Emp ID</th>
+            <th class="py-2.5 px-3">Mobile Number</th>
+            <th class="py-2.5 px-3">Site / Company</th>
+            <th class="py-2.5 px-3">Last Login / Check-In Time</th>
             <th class="py-2.5 px-3">Status</th>
           </tr>
         </thead>
-        <tbody id="logsBody" class="divide-y divide-slate-100">
-          <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading logs...</td></tr>
+        <tbody id="attendanceBody" class="divide-y divide-slate-100">
+          <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading employee attendance...</td></tr>
         </tbody>
       </table>
     </section>
@@ -140,13 +153,14 @@
     import { db } from "./firebase-config.js";
     import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Redirect immediately to login.html if not logged in (no duplicate login form here)
     const portalUser = localStorage.getItem("kbfs_portal_user");
     if (!portalUser) {
       window.location.href = "login.html";
     }
 
-    let userCompany = ""; // empty means show all (for admin)
+    let userCompany = ""; // empty means Admin (can see all + filter)
+    let selectedFilterSite = "";
+    let cache = { stocks: [], dc: [], machines: [], logs: [], employees: [] };
 
     window.logoutPortal = () => {
       localStorage.removeItem("kbfs_portal_user");
@@ -154,7 +168,7 @@
     };
 
     window.switchTab = (tab) => {
-      ["stocks", "dc", "machines", "logs"].forEach(t => {
+      ["stocks", "dc", "machines", "attendance"].forEach(t => {
         document.getElementById("panel-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
         btn.className = "tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
@@ -162,6 +176,35 @@
       document.getElementById("panel-" + tab).classList.remove("hidden");
       document.getElementById("tab-" + tab).className = "tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition";
     };
+
+    window.applySiteFilter = () => {
+      selectedFilterSite = document.getElementById("adminSiteFilter").value;
+      renderAll();
+    };
+
+    function matchesSite(site) {
+      const target = userCompany || selectedFilterSite;
+      if (!target) return true;
+      return (site || "").toLowerCase() === target.toLowerCase();
+    }
+
+    function parseSummaryConsumption(summary) {
+      // Parses "Sugar: 2 (Close: 8), Milk: 1.5 (Close: 5)" into { "sugar": 2, "milk": 1.5 }
+      const out = {};
+      if (!summary) return out;
+      summary.split(",").forEach(part => {
+        const m = part.match(/^\s*([^:]+):\s*([0-9.]+)/);
+        if (m) {
+          out[m[1].trim().toLowerCase()] = parseFloat(m[2]) || 0;
+        }
+      });
+      return out;
+    }
+
+    function extractDateKey(dateStr) {
+      if (!dateStr) return "";
+      return String(dateStr).split(",")[0].trim();
+    }
 
     async function initPortal() {
       if (!portalUser) return;
@@ -171,6 +214,7 @@
         document.getElementById("headerSite").textContent = "ALL SITES";
         document.getElementById("welcomeName").textContent = "Admin";
         document.getElementById("welcomeSite").textContent = "All Corporate Sites";
+        document.getElementById("adminSiteFilterWrap").classList.remove("hidden");
       } else {
         const snap = await getDoc(doc(db, "employees", portalUser));
         if (!snap.exists()) {
@@ -185,44 +229,114 @@
         document.getElementById("welcomeSite").textContent = userCompany || "All Sites";
       }
 
-      loadAllData();
-    }
-
-    function matchesSite(site) {
-      if (!userCompany) return true;
-      return (site || "").toLowerCase() === userCompany.toLowerCase();
-    }
-
-    async function loadAllData() {
-      const [sSnap, dSnap, mSnap, lSnap] = await Promise.all([
+      const [sSnap, dSnap, mSnap, lSnap, eSnap] = await Promise.all([
         getDocs(collection(db, "stocks")),
         getDocs(collection(db, "dcReceipts")),
         getDocs(collection(db, "machines")),
-        getDocs(collection(db, "operatorLogs"))
+        getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "employees"))
       ]);
 
-      // 1. Stocks
-      const sBody = document.getElementById("stocksBody");
-      sBody.innerHTML = "";
-      sSnap.forEach(d => {
-        const s = d.data();
+      cache.stocks = sSnap.docs.map(d => d.data());
+      cache.dc = dSnap.docs.map(d => d.data());
+      cache.machines = mSnap.docs.map(d => d.data());
+      cache.logs = lSnap.docs.map(d => d.data());
+      cache.employees = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      if (portalUser === "admin") {
+        const siteSet = new Set();
+        [...cache.stocks, ...cache.dc, ...cache.machines, ...cache.employees].forEach(x => {
+          if (x.company) siteSet.add(x.company.trim());
+        });
+        const sel = document.getElementById("adminSiteFilter");
+        Array.from(siteSet).sort().forEach(st => {
+          sel.innerHTML += `<option value="${st}">${st}</option>`;
+        });
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStocks();
+      renderDC();
+      renderMachines();
+      renderAttendance();
+    }
+
+    function renderStocks() {
+      // Collect Received qty by (site + item)
+      const receivedMap = {};
+      cache.dc.forEach(d => {
+        if (!matchesSite(d.company)) return;
+        const k = `${(d.company || "").toLowerCase()}__${(d.item || "").toLowerCase()}`;
+        receivedMap[k] = (receivedMap[k] || 0) + (parseFloat(d.qty) || 0);
+      });
+
+      // Collect Date-wise Consumption totals by (site + item + date)
+      const dateSet = new Set();
+      const consMap = {}; // consMap[site__item][date] = total
+      cache.logs.forEach(l => {
+        if (l.type !== "Consumption Entry" || !matchesSite(l.company)) return;
+        const dk = extractDateKey(l.dateStr);
+        if (!dk) return;
+        dateSet.add(dk);
+        const parsed = parseSummaryConsumption(l.summary);
+        Object.keys(parsed).forEach(itemLow => {
+          const k = `${(l.company || "").toLowerCase()}__${itemLow}`;
+          if (!consMap[k]) consMap[k] = {};
+          consMap[k][dk] = (consMap[k][dk] || 0) + parsed[itemLow];
+        });
+      });
+      const dates = Array.from(dateSet).sort();
+
+      // Build Header
+      const head = document.getElementById("stocksHead");
+      head.innerHTML = `<tr class="border-b bg-slate-50 text-slate-600 whitespace-nowrap">
+        <th class="py-2.5 px-3">Site</th>
+        <th class="py-2.5 px-3">Item</th>
+        <th class="py-2.5 px-3 text-right">Opening Stock</th>
+        <th class="py-2.5 px-3 text-right">Received Stock</th>
+        ${dates.map(dt => `<th class="py-2.5 px-3 text-right text-[#062454] bg-blue-50/70">${dt}<br><span class="text-[9px] font-normal text-slate-500">Cons. Total</span></th>`).join("")}
+        <th class="py-2.5 px-3 text-right">Closing Stock</th>
+      </tr>`;
+
+      const body = document.getElementById("stocksBody");
+      body.innerHTML = "";
+      cache.stocks.forEach(s => {
         if (!matchesSite(s.company)) return;
-        sBody.innerHTML += `<tr class="hover:bg-slate-50">
+        const k = `${(s.company || "").toLowerCase()}__${(s.item || "").toLowerCase()}`;
+        const open = parseFloat(s.openingStock) || 0;
+        const rec = receivedMap[k] || 0;
+        let totalCons = 0;
+        const dateCells = dates.map(dt => {
+          const v = (consMap[k] && consMap[k][dt]) ? consMap[k][dt] : 0;
+          totalCons += v;
+          return `<td class="py-2.5 px-3 text-right font-semibold bg-blue-50/30">${v ? (Number.isInteger(v) ? v : v.toFixed(1)) : "-"}</td>`;
+        }).join("");
+        const closing = open + rec - totalCons;
+
+        body.innerHTML += `<tr class="hover:bg-slate-50 whitespace-nowrap">
           <td class="py-2.5 px-3 font-semibold">${s.company || "-"}</td>
           <td class="py-2.5 px-3 font-bold text-[#062454]">${s.item || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${s.openingStock ?? 0}</td>
-          <td class="py-2.5 px-3 font-extrabold text-green-700">${s.closingStock ?? s.openingStock ?? 0}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${open}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-blue-700">${rec}</td>
+          ${dateCells}
+          <td class="py-2.5 px-3 text-right font-extrabold text-green-700">${Number.isInteger(closing) ? closing : closing.toFixed(1)}</td>
         </tr>`;
       });
-      if (!sBody.innerHTML) sBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No stock records found.</td></tr>`;
 
-      // 2. DC Receipts
-      const dBody = document.getElementById("dcBody");
-      dBody.innerHTML = "";
-      dSnap.forEach(d => {
-        const x = d.data();
+      if (!body.innerHTML) {
+        body.innerHTML = `<tr><td colspan="${5 + dates.length}" class="py-6 text-center text-slate-400">No stock inventory records found.</td></tr>`;
+      }
+    }
+
+    function renderDC() {
+      const body = document.getElementById("dcBody");
+      body.innerHTML = "";
+      cache.dc.forEach(x => {
         if (!matchesSite(x.company)) return;
-        dBody.innerHTML += `<tr class="hover:bg-slate-50">
+        body.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-[#062454]">${x.dcNumber || "-"}</td>
           <td class="py-2.5 px-3">${x.company || "-"}</td>
           <td class="py-2.5 px-3 font-semibold">${x.item || "-"}</td>
@@ -230,37 +344,57 @@
           <td class="py-2.5 px-3 text-slate-500">${x.receivedDate || "-"}</td>
         </tr>`;
       });
-      if (!dBody.innerHTML) dBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No DC receipts found.</td></tr>`;
+      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No DC receipts found.</td></tr>`;
+    }
 
-      // 3. Machines
-      const mBody = document.getElementById("machinesBody");
-      mBody.innerHTML = "";
-      mSnap.forEach(d => {
-        const m = d.data();
+    function renderMachines() {
+      const body = document.getElementById("machinesBody");
+      body.innerHTML = "";
+      cache.machines.forEach(m => {
         if (!matchesSite(m.company)) return;
-        mBody.innerHTML += `<tr class="hover:bg-slate-50">
+        body.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-[#062454]">${m.machineNumber || "-"}</td>
           <td class="py-2.5 px-3">${m.machineType || "-"}</td>
-          <td class="py-2.5 px-3">${m.company || "-"}</td>
+          <td class="py-2.5 px-3 font-semibold">${m.company || "-"}</td>
         </tr>`;
       });
-      if (!mBody.innerHTML) mBody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines found.</td></tr>`;
+      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines assigned for this site.</td></tr>`;
+    }
 
-      // 4. Activity Logs
-      const lBody = document.getElementById("logsBody");
-      lBody.innerHTML = "";
-      lSnap.forEach(d => {
-        const l = d.data();
-        if (!matchesSite(l.company)) return;
-        lBody.innerHTML += `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-[11px] text-slate-500">${l.dateStr || "-"}</td>
-          <td class="py-2.5 px-3 font-bold text-[#062454]">${l.type || "-"}</td>
-          <td class="py-2.5 px-3">${l.empName || l.username || "-"}</td>
-          <td class="py-2.5 px-3 max-w-xs truncate">${l.summary || "-"}</td>
-          <td class="py-2.5 px-3 font-bold ${l.status === 'Approved' ? 'text-green-700' : 'text-amber-600'}">${l.status || "Pending"}</td>
+    function renderAttendance() {
+      // Find latest Check In / Check Out status & time per employee
+      const latestMap = {};
+      cache.logs.forEach(l => {
+        if (l.type !== "Check In" && l.type !== "Check Out") return;
+        const u = (l.username || "").toLowerCase();
+        if (!u) return;
+        const ts = l.createdAt?.seconds || 0;
+        if (!latestMap[u] || ts >= latestMap[u].ts) {
+          latestMap[u] = { type: l.type, dateStr: l.dateStr || "-", ts };
+        }
+      });
+
+      const body = document.getElementById("attendanceBody");
+      body.innerHTML = "";
+      cache.employees.forEach(emp => {
+        if (!matchesSite(emp.company)) return;
+        const u = (emp.username || emp.id || "").toLowerCase();
+        const last = latestMap[u];
+        const isActive = last && last.type === "Check In";
+        body.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-[#062454]">${emp.fullName || "-"}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-blue-700">${emp.empId || "-"}</td>
+          <td class="py-2.5 px-3">${emp.phone || "-"}</td>
+          <td class="py-2.5 px-3 font-semibold">${emp.company || "-"}</td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-600">${last ? last.dateStr : "No login yet"}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isActive ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}">
+              ${isActive ? 'Active' : 'Inactive'}
+            </span>
+          </td>
         </tr>`;
       });
-      if (!lBody.innerHTML) lBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No activity logs found.</td></tr>`;
+      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No employees found for this site.</td></tr>`;
     }
 
     initPortal();
