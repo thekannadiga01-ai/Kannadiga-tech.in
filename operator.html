@@ -274,9 +274,11 @@
     </div>
 
   </div>
-<script type="module">
-  import { db } from "./firebase-config.js";
-  import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     // Password Eye Toggle
     window.togglePassEye = () => {
       const inp = document.getElementById("loginPass");
@@ -491,143 +493,65 @@
       showStatus(`Saved ${m.machineNumber} readings!`);
     };
 
-    // 4. Consumption Entry (Dynamic from Admin + DC Receipts Auto-Calc)
-window.openConsumptionModal = async () => {
-  openModal("consumptionModal");
-  document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-  const isClosingMode = currentEmp.entryMode === "closing";
-  document.getElementById("modeBadge").textContent = isClosingMode
-    ? "Mode: Enter Closing Stock (Auto-calc Consumption)"
-    : "Mode: Enter Today Consumption (Auto-calc Closing)";
-  document.getElementById("ceInputColTitle").textContent = isClosingMode ? "Closing" : "Today Cons.";
-  document.getElementById("ceResultColTitle").textContent = isClosingMode ? "Cons." : "Closing";
+    // 4. Consumption Entry (Dynamic from Admin + Assigned Site Filter Fixed)
+    window.openConsumptionModal = async () => {
+      openModal("consumptionModal");
+      document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+      const isClosingMode = currentEmp.entryMode === "closing";
+      document.getElementById("modeBadge").textContent = isClosingMode ? "Mode: Enter Closing Stock (Auto-calc Consumption)" : "Mode: Enter Today Consumption (Auto-calc Closing)";
+      document.getElementById("ceInputColTitle").textContent = isClosingMode ? "Closing" : "Today Cons.";
+      document.getElementById("ceResultColTitle").textContent = isClosingMode ? "Cons." : "Closing";
+      const list = document.getElementById("ceItemsList");
+      list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Loading items...</p>`;
+      const [cSnap, sSnap] = await Promise.all([getDocs(collection(db, "consumables")), getDocs(collection(db, "stocks"))]);
+      const allowedCons = currentEmp.assignedConsumables || [];
+      const dbMap = {};
+      sSnap.forEach(d => { const s = d.data(); if (s.company === currentEmp.company) dbMap[s.item.toLowerCase()] = { id: d.id, item: s.item, open: (s.closingStock ?? (s.openingStock + s.receivedStock)) || 0 }; });
+      ceRows = [];
+      cSnap.forEach(d => {
+        const c = d.data();
+        if (c.visibleToEmployees === false) return;
+        if (allowedCons.length > 0 && !allowedCons.includes(c.name)) return;
+        const k = c.name.toLowerCase();
+        ceRows.push(dbMap[k] || { id: null, item: c.name, open: 0 });
+      });
+      if (ceRows.length === 0) { list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">No consumables enabled by Admin yet.</p>`; return; }
+      list.innerHTML = "";
+      ceRows.forEach((row, i) => {
+        list.innerHTML += `
+          <div class="grid grid-cols-12 gap-2 items-center py-3">
+            <div class="col-span-4 text-xs sm:text-sm font-bold text-slate-800 leading-tight">${row.item}</div>
+            <div class="col-span-2 text-center text-xs sm:text-sm font-extrabold text-blue-600">${row.open}</div>
+            <div class="col-span-4"><input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+            <div id="ce-res-${i}" class="col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600">${row.open}</div>
+          </div>`;
+      });
+    };
 
-  const list = document.getElementById("ceItemsList");
-  list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Loading items & DC receipts...</p>`;
+    window.calcStockRow = (i) => {
+      const open = ceRows[i].open, valStr = document.getElementById("ce-in-" + i).value, resEl = document.getElementById("ce-res-" + i);
+      if (valStr === "") { resEl.textContent = currentEmp.entryMode === "closing" ? "0" : open; return; }
+      const calc = open - (parseFloat(valStr) || 0);
+      resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
+      resEl.className = calc < 0 ? "col-span-2 text-right text-xs sm:text-sm font-extrabold text-red-600" : "col-span-2 text-right text-xs sm:text-sm font-extrabold text-green-600";
+    };
 
-  const [cSnap, sSnap, dcSnap] = await Promise.all([
-    getDocs(collection(db, "consumables")),
-    getDocs(collection(db, "stocks")),
-    getDocs(collection(db, "dcReceipts"))
-  ]);
-
-  const allowedCons = (currentEmp.assignedConsumables || []).map(x => x.trim().toLowerCase());
-  const siteLow = (currentEmp.company || "").trim().toLowerCase();
-
-  // Map DC Receipts (Received Stock)
-  const dcMap = {};
-  dcSnap.forEach(d => {
-    const x = d.data();
-    if ((x.company || "").trim().toLowerCase() === siteLow) {
-      const k = (x.item || "").trim().toLowerCase();
-      dcMap[k] = (dcMap[k] || 0) + (parseFloat(x.qty) || 0);
-    }
-  });
-
-  // Map Opening Stock
-  const dbMap = {};
-  sSnap.forEach(d => {
-    const s = d.data();
-    if ((s.company || "").trim().toLowerCase() === siteLow) {
-      dbMap[(s.item || "").trim().toLowerCase()] = {
-        id: d.id,
-        item: s.item,
-        open: parseFloat(s.openingStock) || 0
-      };
-    }
-  });
-
-  ceRows = [];
-  cSnap.forEach(d => {
-    const c = d.data();
-    if (c.visibleToEmployees === false) return;
-    const k = (c.name || "").trim().toLowerCase();
-    if (allowedCons.length > 0 && !allowedCons.includes(k)) return;
-    const row = dbMap[k] || { id: null, item: c.name, open: 0 };
-    row.rec = dcMap[k] || 0;
-    ceRows.push(row);
-  });
-
-  if (ceRows.length === 0) {
-    list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">No items found</p>`;
-    return;
-  }
-
-  list.innerHTML = "";
-  ceRows.forEach((row, i) => {
-    const avail = row.open + (row.rec || 0);
-    list.innerHTML += `
-      <div class="grid grid-cols-12 gap-1 items-center py-2.5 border-b border-slate-100">
-        <div class="col-span-4 text-xs sm:text-sm font-bold text-[#062454] leading-tight">
-          ${row.item}
-          ${row.rec > 0 ? `<span class="block text-[10px] font-semibold text-indigo-600">+DC Rec: ${row.rec}</span>` : ""}
-        </div>
-        <div class="col-span-2 text-center text-xs font-bold text-blue-600">${Number.isInteger(avail) ? avail : avail.toFixed(1)}</div>
-        <div class="col-span-4">
-          <input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center text-xs font-semibold" />
-        </div>
-        <div id="ce-res-${i}" class="col-span-2 text-right text-xs font-extrabold text-green-600">${isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1))}</div>
-      </div>`;
-  });
-};
-
-window.calcStockRow = (i) => {
-  const isClosingMode = currentEmp.entryMode === "closing";
-  const open = ceRows[i].open || 0;
-  const rec = ceRows[i].rec || 0;
-  const avail = open + rec;
-  const valStr = document.getElementById("ce-in-" + i).value;
-  const resEl = document.getElementById("ce-res-" + i);
-  if (valStr === "") {
-    resEl.textContent = isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1));
-    resEl.className = "col-span-2 text-right text-xs font-extrabold text-green-600";
-    return;
-  }
-  const calc = avail - (parseFloat(valStr) || 0);
-  resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
-  resEl.className = calc < 0
-    ? "col-span-2 text-right text-xs font-extrabold text-red-600"
-    : "col-span-2 text-right text-xs font-extrabold text-green-600";
-};
-
-window.saveConsumption = async () => {
-  const isClosingMode = currentEmp.entryMode === "closing";
-  const summaryParts = [];
-  for (let i = 0; i < ceRows.length; i++) {
-    const valStr = document.getElementById("ce-in-" + i).value;
-    if (valStr === "") continue;
-    const val = parseFloat(valStr) || 0;
-    const row = ceRows[i];
-    const avail = (row.open || 0) + (row.rec || 0);
-    const newClosing = isClosingMode ? val : (avail - val);
-    const cons = isClosingMode ? (avail - val) : val;
-    summaryParts.push(`${row.item}: ${cons} (Closing: ${newClosing})`);
-    const key = row.id || (currentEmp.company + "_" + row.item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-    await setDoc(doc(db, "stocks", key), {
-      company: currentEmp.company,
-      item: row.item,
-      openingStock: newClosing,
-      closingStock: newClosing,
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-  }
-  if (!summaryParts.length) {
-    showStatus("Enter at least one value!", true);
-    return;
-  }
-  await addDoc(collection(db, "operatorLogs"), {
-    type: "Consumption Entry",
-    company: currentEmp.company || "",
-    empName: currentEmp.fullName || currentEmp.username,
-    username: currentEmp.username || currentEmp.id,
-    summary: summaryParts.join(", "),
-    dateStr: new Date().toLocaleString("en-GB"),
-    status: "Approved",
-    createdAt: serverTimestamp()
-  });
-  closeModal("consumptionModal");
-  showStatus(`Saved ${summaryParts.length} consumption entries!`);
-};
+    window.saveConsumption = async () => {
+      const isClosingMode = currentEmp.entryMode === "closing", summaryParts = [];
+      for (let i = 0; i < ceRows.length; i++) {
+        const valStr = document.getElementById("ce-in-" + i).value;
+        if (valStr === "") continue;
+        const val = parseFloat(valStr) || 0, row = ceRows[i];
+        const newClosing = isClosingMode ? val : (row.open - val), cons = isClosingMode ? (row.open - val) : val;
+        summaryParts.push(`${row.item}: ${cons} (Close: ${newClosing})`);
+        const key = row.id || (currentEmp.company + "_" + row.item).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+        await setDoc(doc(db, "stocks", key), { company: currentEmp.company, item: row.item, openingStock: row.open, closingStock: newClosing, updatedAt: serverTimestamp() }, { merge: true });
+      }
+      if (!summaryParts.length) { showStatus("Enter at least one item value.", true); return; }
+      await addDoc(collection(db, "operatorLogs"), { type: "Consumption Entry", username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, summary: summaryParts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
+      closeModal("consumptionModal");
+      showStatus(`Saved ${summaryParts.length} consumption entries!`);
+    };
 
     // 5. Medical Report
     window.openMedicalModal = () => {
@@ -666,10 +590,5 @@ window.saveConsumption = async () => {
     if (saved) getDoc(doc(db, "employees", saved)).then(s => { if (s.exists()) { currentEmp = s.data(); initApp(); } });
   </script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
-  <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-</script>
 </body>
 </html>
