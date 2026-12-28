@@ -42,7 +42,10 @@
         <p class="text-xs text-slate-500">Site / Company: <b id="welcomeSite" class="text-[#062454]">All Sites</b></p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs font-bold">
-        <button onclick="switchTab('stocks')" class="tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition" id="tab-stocks">
+        <button onclick="switchTab('dashboard')" class="tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition" id="tab-dashboard">
+          <i class="fa-solid fa-chart-pie mr-1"></i> Dashboard
+        </button>
+        <button onclick="switchTab('stocks')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-stocks">
           <i class="fa-solid fa-boxes-stacked mr-1"></i> Stock Inventory
         </button>
         <button onclick="switchTab('dc')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-dc">
@@ -50,6 +53,9 @@
         </button>
         <button onclick="switchTab('machines')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-machines">
           <i class="fa-solid fa-mug-hot mr-1"></i> Machines
+        </button>
+        <button onclick="switchTab('readings')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-readings">
+          <i class="fa-solid fa-gauge-high mr-1"></i> Machine Readings
         </button>
         <button onclick="switchTab('details')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-details">
           <i class="fa-solid fa-users mr-1"></i> Emp Details
@@ -65,8 +71,91 @@
       </select>
     </div>
 
+    <!-- 0. DASHBOARD PANEL -->
+    <section id="panel-dashboard" class="space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#062454] flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-mug-hot"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Total Machines</p>
+            <p id="kpiMachines" class="text-xl font-extrabold text-[#062454]">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-green-50 text-green-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Active Employees</p>
+            <p id="kpiEmployees" class="text-xl font-extrabold text-green-700">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Stock Items</p>
+            <p id="kpiStocks" class="text-xl font-extrabold text-[#062454]">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">DC Receipts</p>
+            <p id="kpiDC" class="text-xl font-extrabold text-[#062454]">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Quick Stock Summary -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-[#062454]">Current Stock Summary</h3>
+            <button onclick="switchTab('stocks')" class="text-[11px] font-bold text-[#0078d4] hover:underline">View All</button>
+          </div>
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b bg-slate-50 text-slate-600">
+                <th class="py-2 px-2">Item</th>
+                <th class="py-2 px-2 text-right">Opening</th>
+                <th class="py-2 px-2 text-right">Closing</th>
+              </tr>
+            </thead>
+            <tbody id="dashStockBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Recent Machine Readings -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-[#062454]">Recent Machine Readings</h3>
+            <button onclick="switchTab('readings')" class="text-[11px] font-bold text-[#0078d4] hover:underline">View All</button>
+          </div>
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b bg-slate-50 text-slate-600">
+                <th class="py-2 px-2">Date</th>
+                <th class="py-2 px-2">Operator</th>
+                <th class="py-2 px-2">Readings</th>
+              </tr>
+            </thead>
+            <tbody id="dashReadingsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. STOCK INVENTORY PANEL -->
-    <section id="panel-stocks" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+    <section id="panel-stocks" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 class="text-sm font-extrabold text-[#062454]">Stock Inventory (Date-wise Operator Consumption)</h3>
         <span class="text-[11px] text-slate-500">Formula: <b>Closing = Opening + Received − Total Consumption</b></span>
@@ -123,6 +212,45 @@
       </table>
     </section>
 
+    <!-- 3B. MACHINE READINGS PANEL -->
+    <section id="panel-readings" class="hidden space-y-4">
+      <!-- Latest Machine Readings -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+        <h3 class="text-sm font-extrabold text-[#062454] mb-3">Latest Machine Meter Readings</h3>
+        <table class="w-full text-xs text-left">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="py-2.5 px-3">Machine No</th>
+              <th class="py-2.5 px-3">Type</th>
+              <th class="py-2.5 px-3">Site / Company</th>
+              <th class="py-2.5 px-3">Latest Readings</th>
+            </tr>
+          </thead>
+          <tbody id="machineLatestBody" class="divide-y divide-slate-100">
+            <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading machine readings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Daily Machine Reading History Logs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+        <h3 class="text-sm font-extrabold text-[#062454] mb-3">Operator Machine Reading Entries</h3>
+        <table class="w-full text-xs text-left">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="py-2.5 px-3">Date &amp; Time</th>
+              <th class="py-2.5 px-3">Operator</th>
+              <th class="py-2.5 px-3">Site</th>
+              <th class="py-2.5 px-3">Reading Details</th>
+            </tr>
+          </thead>
+          <tbody id="readingsHistoryBody" class="divide-y divide-slate-100">
+            <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading reading logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 4. EMP DETAILS PANEL -->
     <section id="panel-details" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
       <h3 class="text-sm font-extrabold text-[#062454] mb-3">Emp Details</h3>
@@ -169,7 +297,7 @@
     };
 
     window.switchTab = (tab) => {
-      ["stocks", "dc", "machines", "details"].forEach(t => {
+      ["dashboard", "stocks", "dc", "machines", "readings", "details"].forEach(t => {
         document.getElementById("panel-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
         btn.className = "tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
@@ -204,6 +332,13 @@
     function extractDateKey(dateStr) {
       if (!dateStr) return "";
       return String(dateStr).split(",")[0].trim();
+    }
+
+    function formatReadingsObj(readings) {
+      if (!readings || typeof readings !== "object") return "No readings recorded yet";
+      const keys = Object.keys(readings);
+      if (!keys.length) return "No readings recorded yet";
+      return keys.map(k => `<span class="inline-block bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 mr-1 mb-1"><b>${k}:</b> ${readings[k]}</span>`).join("");
     }
 
     async function initPortal() {
@@ -260,10 +395,49 @@
     }
 
     function renderAll() {
+      renderDashboard();
       renderStocks();
       renderDC();
       renderMachines();
+      renderMachineReadings();
       renderEmpDetails();
+    }
+
+    function renderDashboard() {
+      const siteMachines = cache.machines.filter(m => matchesSite(m.company));
+      const siteDC = cache.dc.filter(d => matchesSite(d.company));
+      const siteStocks = cache.stocks.filter(s => matchesSite(s.company));
+      const siteEmps = cache.employees.filter(e => matchesSite(e.company));
+      const activeEmps = siteEmps.filter(e => e.isActive !== false);
+
+      document.getElementById("kpiMachines").textContent = siteMachines.length;
+      document.getElementById("kpiEmployees").textContent = `${activeEmps.length} / ${siteEmps.length}`;
+      document.getElementById("kpiStocks").textContent = siteStocks.length;
+      document.getElementById("kpiDC").textContent = siteDC.length;
+
+      // Dashboard Stock Summary (Top 6)
+      const dsBody = document.getElementById("dashStockBody");
+      dsBody.innerHTML = siteStocks.slice(0, 6).map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2 font-semibold text-[#062454]">${s.item || "-"}</td>
+          <td class="py-2 px-2 text-right">${s.openingStock ?? 0}</td>
+          <td class="py-2 px-2 text-right font-bold text-green-700">${s.closingStock ?? s.openingStock ?? 0}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" class="py-4 text-center text-slate-400">No stock records yet.</td></tr>`;
+
+      // Dashboard Recent Machine Readings (Top 5)
+      const readingLogs = cache.logs
+        .filter(l => matchesSite(l.company) && /reading|machine/i.test(l.type || ""))
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      const drBody = document.getElementById("dashReadingsBody");
+      drBody.innerHTML = readingLogs.slice(0, 5).map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || "-"}</td>
+          <td class="py-2 px-2 font-semibold">${l.empName || l.username || "-"}</td>
+          <td class="py-2 px-2 max-w-[180px] truncate text-[#062454]">${l.summary || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" class="py-4 text-center text-slate-400">No machine readings logged yet.</td></tr>`;
     }
 
     function renderStocks() {
@@ -358,6 +532,43 @@
         </tr>`;
       });
       if (!body.innerHTML) body.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines assigned for this site.</td></tr>`;
+    }
+
+    function renderMachineReadings() {
+      // 1. Latest Machine Meter Readings from machines collection
+      const latestBody = document.getElementById("machineLatestBody");
+      latestBody.innerHTML = "";
+      cache.machines.forEach(m => {
+        if (!matchesSite(m.company)) return;
+        latestBody.innerHTML += `<tr class="hover:bg-slate-50 align-top">
+          <td class="py-2.5 px-3 font-bold text-[#062454] whitespace-nowrap">${m.machineNumber || "-"}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${m.machineType || "-"}</td>
+          <td class="py-2.5 px-3 font-semibold">${m.company || "-"}</td>
+          <td class="py-2.5 px-3 text-[11px]">${formatReadingsObj(m.readings)}</td>
+        </tr>`;
+      });
+      if (!latestBody.innerHTML) {
+        latestBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No machine readings found for this site.</td></tr>`;
+      }
+
+      // 2. Reading History from operatorLogs
+      const histBody = document.getElementById("readingsHistoryBody");
+      histBody.innerHTML = "";
+      const readingLogs = cache.logs
+        .filter(l => matchesSite(l.company) && /reading|machine/i.test(l.type || ""))
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      readingLogs.forEach(l => {
+        histBody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || "-"}</td>
+          <td class="py-2.5 px-3 font-semibold">${l.empName || l.username || "-"}</td>
+          <td class="py-2.5 px-3">${l.company || "-"}</td>
+          <td class="py-2.5 px-3 text-[#062454]">${l.summary || "-"}</td>
+        </tr>`;
+      });
+      if (!histBody.innerHTML) {
+        histBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No operator machine reading entries yet.</td></tr>`;
+      }
     }
 
     function renderEmpDetails() {
