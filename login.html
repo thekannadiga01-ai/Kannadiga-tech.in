@@ -2,116 +2,208 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Company Portal Login - Kannadiga-Tech</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Kannadiga.tech | KBFS Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
+<body class="min-h-screen flex flex-col justify-between bg-[#dcebf7] font-sans text-slate-800 relative overflow-x-hidden">
 
-  <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl p-6 sm:p-7 space-y-5 border border-slate-200">
-    <!-- Brand Header -->
-    <div class="text-center">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-3xl mb-3 shadow-md">
-        K<span class="text-orange-500 text-2xl">.</span>
-      </div>
-      <h1 class="text-xl font-extrabold text-[#062454]">Company Portal Login</h1>
-      <p class="text-xs text-slate-500 mt-1">Kannadiga Beverages &amp; Facility Services</p>
-    </div>
+  <!-- FULL-SCREEN BACKGROUND IMAGE -->
+  <img id="portalBgImg" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"
+       alt="Background" class="fixed inset-0 w-full h-full object-cover object-center -z-20" />
+  <div class="fixed inset-0 bg-gradient-to-r from-[#e6f2ff]/90 via-[#dcebf7]/70 to-[#062454]/20 -z-10"></div>
 
-    <!-- Error Message -->
-    <div id="loginErr" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+  <!-- MAIN SPLIT LAYOUT -->
+  <main class="flex-1 flex items-center justify-center px-6 py-10 lg:py-16">
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 
-    <!-- Login Form (Username & Password ONLY — No Email/SSO) -->
-    <form id="portalLoginForm" class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
-        <div class="relative">
-          <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
-          <input id="pUser" required placeholder="e.g., admin" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+      <!-- LEFT SIDE BRANDING -->
+      <div class="lg:col-span-7 text-left space-y-5 px-2">
+        <div>
+          <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-[#062454]">
+            Kannadiga<span class="text-[#dc2626]">.tech</span>
+          </h1>
+          <div class="flex items-center gap-3 mt-2">
+            <div class="h-[1px] w-10 bg-slate-500"></div>
+            <p class="text-xs sm:text-sm font-semibold text-[#062454] tracking-wide">
+              Innovate <span class="text-orange-500 mx-1">•</span> Build <span class="text-orange-500 mx-1">•</span> Grow
+            </p>
+            <div class="h-[1px] w-10 bg-slate-500"></div>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base font-bold text-[#062454]">
+          Kannadiga Beverages &amp; Facility Services (KBFS)
+        </p>
+
+        <div class="pt-1">
+          <p class="text-2xl sm:text-3xl font-extrabold italic text-[#062454] leading-snug">
+            Together<br />for a Better Tomorrow
+          </p>
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-        <div class="relative">
-          <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
-          <input id="pPass" type="password" required placeholder="Enter Password" class="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-          <button type="button" onclick="togglePwd()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-            <i id="eyeIcon" class="fa-solid fa-eye text-sm"></i>
-          </button>
+      <!-- RIGHT SIDE LOGIN CARD -->
+      <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div class="relative w-full max-w-[380px] bg-white rounded-3xl shadow-2xl border border-slate-100 p-7 sm:p-8 overflow-hidden">
+
+          <!-- Top-Right Corner Accent -->
+          <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-[#062454] border-4 border-yellow-400"></div>
+
+          <!-- Top Center Icon -->
+          <div class="relative z-10 flex flex-col items-center text-center mb-6">
+            <div class="w-14 h-14 rounded-full bg-[#062454] text-white flex items-center justify-center shadow-lg mb-3">
+              <i class="fa-solid fa-users text-xl"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-[#062454]">Login to Your Account</h2>
+            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Access your portal securely</p>
+          </div>
+
+          <!-- Error Alert -->
+          <div id="loginErr" class="hidden mb-4 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+
+          <!-- Success Alert -->
+          <div id="loginOk" class="hidden mb-4 p-2.5 rounded-xl bg-green-50 text-green-700 text-xs font-semibold border border-green-200 text-center"></div>
+
+          <!-- Login Form -->
+          <form id="portalLoginForm" class="space-y-4 text-xs">
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-[#062454]"></i>
+              <input id="pUser" required placeholder="Username / Email ID"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+            </div>
+
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#062454]"></i>
+              <input id="pPass" type="password" required placeholder="Password"
+                     class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+              <button type="button" onclick="togglePass()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#062454]">
+                <i id="pEye" class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px]">
+              <label class="flex items-center gap-1.5 font-semibold text-slate-600 cursor-pointer">
+                <input id="pRemember" type="checkbox" class="rounded accent-[#062454]" /> Remember me
+              </label>
+              <button type="button" onclick="handleForgot()" class="font-bold text-[#062454] hover:underline">
+                Forgot Password?
+              </button>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition active:scale-[0.99]">
+              Login
+            </button>
+
+            <div class="pt-2 text-center space-y-2 border-t border-slate-100">
+              <a href="index.html" class="inline-block text-[11px] font-bold text-[#062454] hover:underline">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Home
+              </a>
+              <p class="text-[10px] text-slate-400">© 2026 Kannadiga.tech. All Rights Reserved.</p>
+            </div>
+          </form>
         </div>
       </div>
 
-      <button type="submit" id="loginBtn" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
-        Login <i class="fa-solid fa-arrow-right ml-1.5"></i>
-      </button>
-    </form>
-
-    <!-- Footer Link -->
-    <div class="text-center pt-2 border-t border-slate-100">
-      <a href="index.html" class="text-xs font-semibold text-blue-600 hover:underline">
-        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Home
-      </a>
     </div>
-  </div>
+  </main>
+
+  <!-- BOTTOM NAVY FEATURE BAR -->
+  <footer class="bg-[#062454] text-white py-3.5 px-4 shadow-inner">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15 text-center">
+      <div class="flex flex-col items-center justify-center pt-1 sm:pt-0">
+        <i class="fa-regular fa-lightbulb text-base text-sky-300 mb-1"></i>
+        <p class="text-xs font-bold leading-tight">Innovative</p>
+        <p class="text-[10px] text-sky-200/80">Solutions</p>
+      </div>
+      <div class="flex flex-col items-center justify-center pt-2 sm:pt-0">
+        <i class="fa-solid fa-gear text-base text-sky-300 mb-1"></i>
+        <p class="text-xs font-bold leading-tight">Operational</p>
+        <p class="text-[10px] text-sky-200/80">Excellence</p>
+      </div>
+      <div class="flex flex-col items-center justify-center pt-2 sm:pt-0">
+        <i class="fa-solid fa-users text-base text-sky-300 mb-1"></i>
+        <p class="text-xs font-bold leading-tight">People</p>
+        <p class="text-[10px] text-sky-200/80">First</p>
+      </div>
+      <div class="flex flex-col items-center justify-center pt-2 sm:pt-0">
+        <i class="fa-solid fa-chart-line text-base text-sky-300 mb-1"></i>
+        <p class="text-xs font-bold leading-tight">Sustainable</p>
+        <p class="text-[10px] text-sky-200/80">Growth</p>
+      </div>
+    </div>
+  </footer>
 
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    window.togglePwd = () => {
+    window.togglePass = () => {
       const inp = document.getElementById("pPass");
-      const icon = document.getElementById("eyeIcon");
+      const eye = document.getElementById("pEye");
       if (inp.type === "password") {
         inp.type = "text";
-        icon.className = "fa-solid fa-eye-slash text-sm";
+        eye.className = "fa-solid fa-eye-slash text-sm";
       } else {
         inp.type = "password";
-        icon.className = "fa-solid fa-eye text-sm";
+        eye.className = "fa-solid fa-eye text-sm";
       }
     };
 
-    if (localStorage.getItem("kbfs_portal_logged_in") === "1") {
-      window.location.href = "portal.html";
-    }
+    window.handleForgot = () => {
+      const ok = document.getElementById("loginOk");
+      const err = document.getElementById("loginErr");
+      err.classList.add("hidden");
+      ok.textContent = "Please contact Admin (info@kannadiga-tech.in) to reset your portal password.";
+      ok.classList.remove("hidden");
+    };
 
+    // Load Admin custom background for companyPortal if set
+    (async function loadPortalBg() {
+      try {
+        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
+        if (!snap.exists()) return;
+        const cfg = snap.data().companyPortal;
+        if (!cfg || !cfg.imageData) return;
+        const img = document.getElementById("portalBgImg");
+        const isMobile = window.innerWidth < 768;
+        const viewCfg = (isMobile ? cfg.mobile : cfg.desktop) || cfg;
+        img.src = cfg.imageData;
+        img.style.objectFit = viewCfg.fit || "cover";
+        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+
+    // Login Handler (checks Admin or Employee credentials in Firestore)
     document.getElementById("portalLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const user = document.getElementById("pUser").value.trim().toLowerCase();
-      const pass = document.getElementById("pPass").value;
-      const errEl = document.getElementById("loginErr");
-      const btn = document.getElementById("loginBtn");
+      const u = document.getElementById("pUser").value.trim().toLowerCase();
+      const p = document.getElementById("pPass").value;
+      const err = document.getElementById("loginErr");
+      const ok = document.getElementById("loginOk");
+      err.classList.add("hidden");
+      ok.classList.add("hidden");
 
-      errEl.classList.add("hidden");
-      btn.textContent = "Checking...";
-      btn.disabled = true;
-
-      try {
-        if (user === "admin" && pass === "KBFS@2026") {
-          localStorage.setItem("kbfs_portal_logged_in", "1");
-          localStorage.setItem("kbfs_portal_user", user);
-          window.location.href = "portal.html";
-          return;
-        }
-
-        const snap = await getDoc(doc(db, "portalUsers", user));
-        if (snap.exists() && snap.data().password === pass) {
-          localStorage.setItem("kbfs_portal_logged_in", "1");
-          localStorage.setItem("kbfs_portal_user", user);
-          window.location.href = "portal.html";
-          return;
-        }
-
-        errEl.textContent = "Invalid Username or Password. Please try again.";
-        errEl.classList.remove("hidden");
-      } catch (err) {
-        errEl.textContent = "Login error: " + err.message;
-        errEl.classList.remove("hidden");
-      } finally {
-        btn.innerHTML = 'Login <i class="fa-solid fa-arrow-right ml-1.5"></i>';
-        btn.disabled = false;
+      if (u === "admin" && p === "KBFS@2026") {
+        localStorage.setItem("kbfs_admin_logged", "1");
+        window.location.href = "admin.html";
+        return;
       }
+
+      const snap = await getDoc(doc(db, "employees", u));
+      if (!snap.exists() || snap.data().password !== p) {
+        err.textContent = "Invalid Username or Password.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      localStorage.setItem("kbfs_emp_user", u);
+      window.location.href = "operator.html";
     });
   </script>
 </body>
