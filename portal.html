@@ -176,9 +176,22 @@
       </table>
     </section>
 
-    <!-- 2. DC RECEIPTS PANEL -->
+    <!-- 2. DC RECEIPTS PANEL (With DC Number Dropdown Filter) -->
     <section id="panel-dc" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">DC Receipts</h3>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#062454]">DC Receipts</h3>
+          <p class="text-[11px] text-slate-500">Select a DC Number to view consumables received in that DC</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="font-bold text-[#062454]">Select DC No:</label>
+          <select id="dcNumberFilter" onchange="renderDC()"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50 min-w-[180px]">
+            <option value="">-- All DC Numbers --</option>
+          </select>
+        </div>
+      </div>
+
       <table class="w-full text-xs text-left">
         <thead>
           <tr class="border-b bg-slate-50 text-slate-600">
@@ -488,21 +501,39 @@
       }
     }
 
-    function renderDC() {
+    window.renderDC = () => {
+      const sel = document.getElementById("dcNumberFilter");
+      const currentVal = sel ? sel.value : "";
+      const siteDC = cache.dc.filter(x => matchesSite(x.company));
+
+      if (sel) {
+        const dcSet = new Set();
+        siteDC.forEach(x => {
+          const num = (x.dcNumber !== undefined && x.dcNumber !== null) ? String(x.dcNumber).trim() : "";
+          if (num) dcSet.add(num);
+        });
+        const sortedDC = Array.from(dcSet).sort();
+        sel.innerHTML = `<option value="">-- All DC Numbers --</option>` +
+          sortedDC.map(n => `<option value="${n}">${n}</option>`).join("");
+        sel.value = sortedDC.includes(currentVal) ? currentVal : "";
+      }
+
+      const selectedDC = sel ? sel.value : "";
+      const filteredDC = selectedDC
+        ? siteDC.filter(x => String(x.dcNumber || "").trim() === selectedDC)
+        : siteDC;
+
       const body = document.getElementById("dcBody");
-      body.innerHTML = "";
-      cache.dc.forEach(x => {
-        if (!matchesSite(x.company)) return;
-        body.innerHTML += `<tr class="hover:bg-slate-50">
+      body.innerHTML = filteredDC.map(x => `
+        <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-[#062454]">${x.dcNumber || "-"}</td>
           <td class="py-2.5 px-3">${x.company || "-"}</td>
           <td class="py-2.5 px-3 font-semibold">${x.item || "-"}</td>
-          <td class="py-2.5 px-3">${x.qty ?? 0} ${x.unit || ""}</td>
+          <td class="py-2.5 px-3 font-bold text-green-700">${x.qty ?? 0} ${x.unit || ""}</td>
           <td class="py-2.5 px-3 text-slate-500">${x.receivedDate || "-"}</td>
-        </tr>`;
-      });
-      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No DC receipts found.</td></tr>`;
-    }
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-slate-400">No DC receipts found.</td></tr>`;
+    };
 
     function renderMachines() {
       const body = document.getElementById("machinesBody");
