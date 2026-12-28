@@ -248,6 +248,7 @@
                     <th class="py-2 px-2">Site</th>
                     <th class="py-2 px-2">Consumables</th>
                     <th class="py-2 px-2">Medical Exp</th>
+                    <th class="py-2 px-2">Status</th>
                     <th class="py-2 px-2 text-right">Action</th>
                   </tr>
                 </thead>
@@ -783,6 +784,7 @@
       tb.innerHTML = "";
       snap.forEach(d => {
         const x = d.data();
+        const isActive = x.isActive !== false; // default Active
         const consText = (x.assignedConsumables && x.assignedConsumables.length)
           ? x.assignedConsumables.join(", ")
           : "All";
@@ -795,12 +797,21 @@
           <td class="py-2 px-2 font-semibold">${x.company || "-"}</td>
           <td class="py-2 px-2 max-w-[160px] truncate text-[11px]">${consText}</td>
           <td class="py-2 px-2 text-[#a4262c]">${x.medExpiryDate || "-"}</td>
+          <td class="py-2 px-2">
+            <button onclick="toggleEmpStatus('${d.id}', ${!isActive})" class="px-2.5 py-0.5 text-[10px] font-semibold border ${isActive ? 'bg-[#dff6dd] text-[#107c10] border-[#107c10]/30' : 'bg-[#fde7e9] text-[#a4262c] border-[#a4262c]/30'}">
+              ${isActive ? "Active" : "Inactive"}
+            </button>
+          </td>
           <td class="py-2 px-2 text-right"><button onclick="delEmp('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
         </tr>`;
       });
     }
-    window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(); };
 
+    window.toggleEmpStatus = async (id, state) => {
+      await updateDoc(doc(db, "employees", id), { isActive: state, updatedAt: serverTimestamp() });
+      toast(`Employee marked as ${state ? 'Active' : 'Inactive'}`);
+      loadEmployees();
+    };
     // 1B. COMPANY PORTAL ADMINS
     document.getElementById("companyAdminForm").addEventListener("submit", async (e) => {
       e.preventDefault();
