@@ -349,16 +349,35 @@
             </div>
           </section>
 
-          <!-- 4. DC RECEIPTS SECTION -->
+          <!-- 4. DC RECEIPTS SECTION (With Site, Item & Unit Dropdowns) -->
           <section id="dcSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add DC Receipt</h2>
               <form id="dcForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
                 <input id="dcNum" required placeholder="DC No" class="d365-input px-3 py-1.5" />
-                <input id="dcCompany" required placeholder="Site / Company" class="d365-input px-3 py-1.5" />
-                <input id="dcItem" required placeholder="Item" class="d365-input px-3 py-1.5" />
+                <select id="dcCompany" required class="d365-input px-3 py-1.5 font-semibold">
+                  <option value="">-- Select Site / Company --</option>
+                  <option value="Syngene">Syngene</option>
+                  <option value="Wipro">Wipro</option>
+                  <option value="HCLTech">HCLTech</option>
+                  <option value="Bosch">Bosch</option>
+                  <option value="ELCITA">ELCITA</option>
+                  <option value="IDFC First Bank">IDFC First Bank</option>
+                  <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                </select>
+                <select id="dcItem" required onchange="autoSelectDcUnit()" class="d365-input px-3 py-1.5 font-semibold">
+                  <option value="">-- Select Item --</option>
+                </select>
                 <input id="dcQty" type="number" step="0.01" required placeholder="Qty" class="d365-input px-3 py-1.5" />
-                <input id="dcUnit" required placeholder="Unit" class="d365-input px-3 py-1.5" />
+                <select id="dcUnit" required class="d365-input px-3 py-1.5 font-semibold">
+                  <option value="">-- Select Unit --</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Pkt">Pkt</option>
+                  <option value="Box">Box</option>
+                  <option value="Nos">Nos</option>
+                  <option value="Ltr">Ltr</option>
+                  <option value="Sachets">Sachets</option>
+                </select>
                 <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Save DC</button>
               </form>
             </div>
@@ -891,7 +910,25 @@
       loadOpeningStockSection();
     };
 
-    // 4. DC RECEIPTS
+    // 4. DC RECEIPTS (With Dropdowns & Auto Unit Selection)
+    let dcItemUnitMap = {};
+
+    window.autoSelectDcUnit = () => {
+      const itemName = document.getElementById("dcItem").value;
+      const unitSel = document.getElementById("dcUnit");
+      if (itemName && dcItemUnitMap[itemName]) {
+        const u = dcItemUnitMap[itemName];
+        const exists = Array.from(unitSel.options).some(o => o.value.toLowerCase() === u.toLowerCase());
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = u;
+          opt.textContent = u;
+          unitSel.appendChild(opt);
+        }
+        unitSel.value = u;
+      }
+    };
+
     document.getElementById("dcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "dcReceipts"), {
@@ -909,7 +946,49 @@
     });
 
     async function loadDC() {
+      const compSel = document.getElementById("dcCompany");
+      const itemSel = document.getElementById("dcItem");
+      const unitSel = document.getElementById("dcUnit");
       const tb = document.getElementById("dcTableBody");
+
+      const existingSites = new Set(Array.from(compSel.options).map(o => o.value.toLowerCase()));
+      const [eSnap, mSnap, cSnap] = await Promise.all([
+        getDocs(collection(db, "employees")),
+        getDocs(collection(db, "machines")),
+        getDocs(collection(db, "consumables"))
+      ]);
+
+      [eSnap, mSnap].forEach(sn => sn.forEach(d => {
+        const comp = (d.data().company || "").trim();
+        if (comp && !existingSites.has(comp.toLowerCase())) {
+          existingSites.add(comp.toLowerCase());
+          const opt = document.createElement("option");
+          opt.value = comp;
+          opt.textContent = comp;
+          compSel.appendChild(opt);
+        }
+      }));
+
+      itemSel.innerHTML = `<option value="">-- Select Item --</option>`;
+      dcItemUnitMap = {};
+      const existingUnits = new Set(Array.from(unitSel.options).map(o => o.value.toLowerCase()));
+
+      cSnap.forEach(d => {
+        const c = d.data();
+        if (!c.name) return;
+        itemSel.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+        if (c.unit) {
+          dcItemUnitMap[c.name] = c.unit;
+          if (!existingUnits.has(c.unit.toLowerCase())) {
+            existingUnits.add(c.unit.toLowerCase());
+            const opt = document.createElement("option");
+            opt.value = c.unit;
+            opt.textContent = c.unit;
+            unitSel.appendChild(opt);
+          }
+        }
+      });
+
       tb.innerHTML = "";
       const snap = await getDocs(collection(db, "dcReceipts"));
       snap.forEach(d => {
