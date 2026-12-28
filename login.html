@@ -179,7 +179,7 @@
       }
     })();
 
-    // Login Handler (Redirects Company Portal logins to portal.html)
+    // Login Handler (Supports Super Admin + Company Portal Admins + Employees)
     document.getElementById("portalLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const u = document.getElementById("pUser").value.trim().toLowerCase();
@@ -190,11 +190,22 @@
       ok.classList.add("hidden");
 
       if (u === "admin" && p === "KBFS@2026") {
-        localStorage.setItem("kbfs_portal_user", u);
+        localStorage.setItem("kbfs_portal_user", "admin");
+        localStorage.removeItem("kbfs_portal_role");
         window.location.href = "portal.html";
         return;
       }
 
+      // Check Company Portal Admins created in Admin Portal
+      const caSnap = await getDoc(doc(db, "companyAdmins", u));
+      if (caSnap.exists() && caSnap.data().password === p) {
+        localStorage.setItem("kbfs_portal_user", u);
+        localStorage.setItem("kbfs_portal_role", "companyAdmin");
+        window.location.href = "portal.html";
+        return;
+      }
+
+      // Fallback: Check Employees
       const snap = await getDoc(doc(db, "employees", u));
       if (!snap.exists() || snap.data().password !== p) {
         err.textContent = "Invalid Username or Password.";
@@ -203,6 +214,7 @@
       }
 
       localStorage.setItem("kbfs_portal_user", u);
+      localStorage.setItem("kbfs_portal_role", "employee");
       window.location.href = "portal.html";
     });
   </script>
