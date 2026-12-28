@@ -460,7 +460,7 @@
             </div>
           </section>
 
-          <!-- 4B. MACHINE READINGS SECTION (Edit, Error Flag & Delete) -->
+          <!-- 4B. MACHINE READINGS SECTION (Edit, Error Flag & Full Sync Delete) -->
           <section id="readingsSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading / Flag Error</h2>
@@ -1223,7 +1223,7 @@
       });
     }
 
-    // 4B. MACHINE READINGS (Edit, Error Flag & Delete)
+    // 4B. MACHINE READINGS (Edit, Error Flag & Full Sync Delete)
     let readingsRecordsMap = {};
 
     window.resetReadingForm = () => {
@@ -1256,9 +1256,23 @@
     };
 
     window.delReading = async (id) => {
-      if (!confirm("Delete this machine reading log?")) return;
+      if (!confirm("Delete this machine reading log and reset machine readings?")) return;
+      const r = readingsRecordsMap[id];
       await deleteDoc(doc(db, "operatorLogs", id));
-      toast("Reading deleted");
+
+      // Also clear the matching machine's stored readings so Operator App & Company Portal clear immediately
+      if (r && r.summary) {
+        const mSnap = await getDocs(collection(db, "machines"));
+        for (const md of mSnap.docs) {
+          const mData = md.data();
+          const mNum = (mData.machineNumber || "").trim();
+          if (mNum && r.summary.toLowerCase().includes(mNum.toLowerCase())) {
+            await updateDoc(doc(db, "machines", md.id), { readings: {} });
+          }
+        }
+      }
+
+      toast("Reading deleted from Admin, Operator App & Company Portal!");
       loadReadings();
     };
 
