@@ -557,22 +557,7 @@ window.openConsumptionModal = async () => {
   }
 
   list.innerHTML = "";
-  ceRows.forEach((row, i) => {
-    const avail = row.open + (row.rec || 0);
-    list.innerHTML += `
-      <div class="grid grid-cols-12 gap-1 items-center py-2.5 border-b border-slate-100">
-        <div class="col-span-4 text-xs sm:text-sm font-bold text-[#062454] leading-tight">
-          ${row.item}
-          ${row.rec > 0 ? `<span class="block text-[10px] font-semibold text-indigo-600">+DC Rec: ${row.rec}</span>` : ""}
-        </div>
-        <div class="col-span-2 text-center text-xs font-bold text-blue-600">${Number.isInteger(avail) ? avail : avail.toFixed(1)}</div>
-        <div class="col-span-4">
-          <input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center text-xs font-semibold" />
-        </div>
-        <div id="ce-res-${i}" class="col-span-2 text-right text-xs font-extrabold text-green-600">${isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1))}</div>
-      </div>`;
-  });
-};
+  
 
 window.calcStockRow = (i) => {
   const isClosingMode = currentEmp.entryMode === "closing";
@@ -585,7 +570,20 @@ window.calcStockRow = (i) => {
     resEl.textContent = isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1));
     resEl.className = "col-span-2 text-right text-xs font-extrabold text-green-600";
     return;
-  }
+  }  ceRows.forEach((row, i) => {
+    const avail = (row.open || 0) + (row.rec || 0);
+    const recVal = row.rec || 0;
+    list.innerHTML += `
+      <div class="grid grid-cols-12 gap-1 items-center py-2.5 border-b border-slate-100">
+        <div class="col-span-4 text-xs font-bold text-[#062454] leading-tight pr-1">${row.item}</div>
+        <div class="col-span-2 text-center text-xs font-bold text-blue-600">${row.open || 0}</div>
+        <div class="col-span-2 text-center text-xs font-bold text-indigo-600">${recVal}</div>
+        <div class="col-span-2">
+          <input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-1 py-1.5 rounded-lg border border-slate-300 text-center text-xs font-semibold" />
+        </div>
+        <div id="ce-res-${i}" class="col-span-2 text-right text-xs font-extrabold text-green-600">${isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1))}</div>
+      </div>`;
+  });
   const calc = avail - (parseFloat(valStr) || 0);
   resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
   resEl.className = calc < 0
