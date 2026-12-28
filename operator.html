@@ -573,24 +573,26 @@ window.openConsumptionModal = async () => {
         <div id="ce-res-${i}" class="col-span-2 text-right text-xs font-extrabold text-green-600">${isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1))}</div>
       </div>`;
   });
-    list.innerHTML += `
-      <div class="grid grid-cols-12 gap-1 items-center py-2.5 border-b border-slate-100">
-        <div class="col-span-4 text-xs font-bold text-[#062454] leading-tight pr-1">${row.item}</div>
-        <div class="col-span-2 text-center text-xs font-bold text-blue-600">${row.open || 0}</div>
-        <div class="col-span-2 text-center text-xs font-bold text-indigo-600">${recVal}</div>
-        <div class="col-span-2">
-          <input id="ce-in-${i}" type="number" step="0.01" oninput="calcStockRow(${i})" class="w-full px-1 py-1.5 rounded-lg border border-slate-300 text-center text-xs font-semibold" />
-        </div>
-        <div id="ce-res-${i}" class="col-span-2 text-right text-xs font-extrabold text-green-600">${isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1))}</div>
-      </div>`;
-  });
+    };
+
+window.calcStockRow = (i) => {
+  const isClosingMode = currentEmp.entryMode === "closing";
+  const open = ceRows[i].open || 0;
+  const rec = ceRows[i].rec || 0;
+  const avail = open + rec;
+  const valStr = document.getElementById("ce-in-" + i).value;
+  const resEl = document.getElementById("ce-res-" + i);
+  if (valStr === "") {
+    resEl.textContent = isClosingMode ? 0 : (Number.isInteger(avail) ? avail : avail.toFixed(1));
+    resEl.className = "col-span-2 text-right text-xs font-extrabold text-green-600";
+    return;
+  }
   const calc = avail - (parseFloat(valStr) || 0);
   resEl.textContent = Number.isInteger(calc) ? calc : calc.toFixed(1);
   resEl.className = calc < 0
     ? "col-span-2 text-right text-xs font-extrabold text-red-600"
     : "col-span-2 text-right text-xs font-extrabold text-green-600";
 };
-
 window.saveConsumption = async () => {
   const isClosingMode = currentEmp.entryMode === "closing";
   const summaryParts = [];
