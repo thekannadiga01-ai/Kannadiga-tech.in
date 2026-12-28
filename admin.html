@@ -129,6 +129,7 @@
             <button onclick="showSection('consSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Consumables</button>
             <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
+            <button onclick="showSection('readingsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Readings</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
@@ -410,10 +411,10 @@
             </div>
           </section>
 
-          <!-- 4. DC RECEIPTS SECTION -->
+          <!-- 4. DC RECEIPTS SECTION (With Edit & Delete) -->
           <section id="dcSection" class="hidden space-y-4">
             <div class="d365-card p-5">
-              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add DC Receipt</h2>
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add / Edit DC Receipt</h2>
               <form id="dcForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
                 <input id="dcNum" required placeholder="DC No" class="d365-input px-3 py-1.5" />
                 <select id="dcCompany" required class="d365-input px-3 py-1.5 font-semibold">
@@ -439,13 +440,89 @@
                   <option value="Ltr">Ltr</option>
                   <option value="Sachets">Sachets</option>
                 </select>
-                <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Save DC</button>
+                <button id="dcSubmitBtn" type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Save DC</button>
               </form>
             </div>
             <div class="d365-card p-5 overflow-x-auto">
               <table class="w-full text-xs text-left">
-                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">DC No</th><th class="py-2 px-2">Site</th><th class="py-2 px-2">Item</th><th class="py-2 px-2">Qty</th><th class="py-2 px-2">Date</th></tr></thead>
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">DC No</th>
+                    <th class="py-2 px-2">Site</th>
+                    <th class="py-2 px-2">Item</th>
+                    <th class="py-2 px-2">Qty</th>
+                    <th class="py-2 px-2">Date</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
                 <tbody id="dcTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4B. MACHINE READINGS SECTION (Edit, Error Flag & Delete) -->
+          <section id="readingsSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading / Flag Error</h2>
+              <form id="readingEditForm" class="space-y-3 text-xs">
+                <input type="hidden" id="rEditId" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Date &amp; Time</label>
+                    <input id="rDate" class="d365-input w-full px-3 py-1.5" placeholder="e.g., 28/12/2026, 10:30 AM" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Site / Company</label>
+                    <input id="rCompany" class="d365-input w-full px-3 py-1.5" placeholder="Site Name" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Operator</label>
+                    <input id="rOperator" class="d365-input w-full px-3 py-1.5" placeholder="Operator Name" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Status / Error</label>
+                    <select id="rStatus" class="d365-input w-full px-3 py-1.5 font-semibold">
+                      <option value="OK">OK (Valid)</option>
+                      <option value="Error">Reading Error</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Reading Details (Summary)</label>
+                  <input id="rSummary" class="d365-input w-full px-3 py-1.5 font-mono" placeholder="e.g., FLTR-01942 — Light Tea: 56, Milk: 868" />
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" id="rSaveBtn" class="d365-btn-primary font-semibold py-1.5 px-4">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Reading
+                  </button>
+                  <button type="button" onclick="resetReadingForm()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold py-1.5 px-4 rounded-[2px]">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-semibold text-[#201f1e]">All Machine Reading Logs</h2>
+                <select id="rFilterStatus" onchange="loadReadings()" class="d365-input px-2.5 py-1 text-xs font-semibold">
+                  <option value="">All Readings</option>
+                  <option value="Error">Errors Only</option>
+                  <option value="OK">Valid Only</option>
+                </select>
+              </div>
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Date &amp; Time</th>
+                    <th class="py-2 px-2">Site</th>
+                    <th class="py-2 px-2">Operator</th>
+                    <th class="py-2 px-2">Reading Details</th>
+                    <th class="py-2 px-2">Status</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="readingsTableBody" class="divide-y divide-[#edebe9]"></tbody>
               </table>
             </div>
           </section>
@@ -601,6 +678,7 @@
       consSection: "Consumables Master",
       stockSection: "Opening Stock Management",
       dcSection: "DC Receipts",
+      readingsSection: "Machine Readings",
       otpSection: "OTP Reset Requests",
       bgEditorSection: "Background Photo Editor"
     };
@@ -640,6 +718,7 @@
       if (id === "consSection") loadConsumables();
       if (id === "stockSection") loadOpeningStockSection();
       if (id === "dcSection") loadDC();
+      if (id === "readingsSection") loadReadings();
       if (id === "otpSection") loadOTPs();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
@@ -766,6 +845,7 @@
         entryMode: document.getElementById("eEntryMode").value,
         medTestDate: document.getElementById("eMedTest").value,
         medExpiryDate: document.getElementById("eMedExp").value,
+        isActive: true,
         updatedAt: serverTimestamp()
       }, { merge: true });
 
@@ -776,7 +856,7 @@
 
     async function loadEmployees() {
       const tb = document.getElementById("empTableBody");
-      tb.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="10" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
       await loadCompaniesAndConsumables();
       await prepareNextEmpId();
 
@@ -784,7 +864,7 @@
       tb.innerHTML = "";
       snap.forEach(d => {
         const x = d.data();
-        const isActive = x.isActive !== false; // default Active
+        const isActive = x.isActive !== false;
         const consText = (x.assignedConsumables && x.assignedConsumables.length)
           ? x.assignedConsumables.join(", ")
           : "All";
@@ -806,12 +886,13 @@
         </tr>`;
       });
     }
-
     window.toggleEmpStatus = async (id, state) => {
       await updateDoc(doc(db, "employees", id), { isActive: state, updatedAt: serverTimestamp() });
       toast(`Employee marked as ${state ? 'Active' : 'Inactive'}`);
       loadEmployees();
     };
+    window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(); };
+
     // 1B. COMPANY PORTAL ADMINS
     document.getElementById("companyAdminForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1007,8 +1088,10 @@
       loadOpeningStockSection();
     };
 
-    // 4. DC RECEIPTS
+    // 4. DC RECEIPTS (With Edit & Delete)
     let dcItemUnitMap = {};
+    let dcRecordsMap = {};
+    let editingDcId = null;
 
     window.autoSelectDcUnit = () => {
       const itemName = document.getElementById("dcItem").value;
@@ -1028,19 +1111,53 @@
 
     document.getElementById("dcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "dcReceipts"), {
+      const payload = {
         dcNumber: document.getElementById("dcNum").value.trim(),
         company: document.getElementById("dcCompany").value.trim(),
         item: document.getElementById("dcItem").value.trim(),
         qty: parseFloat(document.getElementById("dcQty").value) || 0,
         unit: document.getElementById("dcUnit").value.trim(),
-        receivedDate: new Date().toLocaleDateString("en-GB"),
-        createdAt: serverTimestamp()
-      });
+        updatedAt: serverTimestamp()
+      };
+
+      if (editingDcId) {
+        await updateDoc(doc(db, "dcReceipts", editingDcId), payload);
+        toast("DC Receipt updated!");
+        editingDcId = null;
+        document.getElementById("dcSubmitBtn").textContent = "Save DC";
+      } else {
+        await addDoc(collection(db, "dcReceipts"), {
+          ...payload,
+          receivedDate: new Date().toLocaleDateString("en-GB"),
+          createdAt: serverTimestamp()
+        });
+        toast("DC Receipt saved!");
+      }
+
       e.target.reset();
-      toast("DC Receipt saved!");
       loadDC();
     });
+
+    window.editDC = (id) => {
+      const x = dcRecordsMap[id];
+      if (!x) return;
+      editingDcId = id;
+      document.getElementById("dcNum").value = x.dcNumber || "";
+      document.getElementById("dcCompany").value = x.company || "";
+      document.getElementById("dcItem").value = x.item || "";
+      document.getElementById("dcQty").value = x.qty ?? "";
+      document.getElementById("dcUnit").value = x.unit || "";
+      document.getElementById("dcSubmitBtn").textContent = "Update DC";
+      document.getElementById("dcNum").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.delDC = async (id) => {
+      if (!confirm("Delete this DC Receipt?")) return;
+      await deleteDoc(doc(db, "dcReceipts", id));
+      toast("DC Receipt deleted");
+      loadDC();
+    };
 
     async function loadDC() {
       const compSel = document.getElementById("dcCompany");
@@ -1086,18 +1203,130 @@
         }
       });
 
+      dcRecordsMap = {};
       tb.innerHTML = "";
       const snap = await getDocs(collection(db, "dcReceipts"));
       snap.forEach(d => {
         const x = d.data();
+        dcRecordsMap[d.id] = x;
         tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
           <td class="py-2 px-2 font-semibold text-[#0078d4]">${x.dcNumber}</td>
           <td class="py-2 px-2">${x.company}</td>
           <td class="py-2 px-2">${x.item}</td>
           <td class="py-2 px-2">${x.qty} ${x.unit}</td>
           <td class="py-2 px-2">${x.receivedDate}</td>
+          <td class="py-2 px-2 text-right whitespace-nowrap space-x-2">
+            <button onclick="editDC('${d.id}')" class="text-[#0078d4] font-semibold hover:underline">Edit</button>
+            <button onclick="delDC('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button>
+          </td>
         </tr>`;
       });
+    }
+
+    // 4B. MACHINE READINGS (Edit, Error Flag & Delete)
+    let readingsRecordsMap = {};
+
+    window.resetReadingForm = () => {
+      document.getElementById("readingEditForm").reset();
+      document.getElementById("rEditId").value = "";
+      document.getElementById("rSaveBtn").innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Reading';
+    };
+
+    window.editReading = (id) => {
+      const r = readingsRecordsMap[id];
+      if (!r) return;
+      document.getElementById("rEditId").value = id;
+      document.getElementById("rDate").value = r.dateStr || "";
+      document.getElementById("rCompany").value = r.company || "";
+      document.getElementById("rOperator").value = r.empName || r.username || "";
+      document.getElementById("rStatus").value = r.status === "Error" ? "Error" : "OK";
+      document.getElementById("rSummary").value = r.summary || "";
+      document.getElementById("rSaveBtn").innerHTML = '<i class="fa-solid fa-check mr-1"></i> Update Reading';
+      document.getElementById("rSummary").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.toggleReadingError = async (id, makeError) => {
+      await updateDoc(doc(db, "operatorLogs", id), {
+        status: makeError ? "Error" : "OK",
+        updatedAt: serverTimestamp()
+      });
+      toast(makeError ? "Marked as Reading Error" : "Marked as Valid (OK)");
+      loadReadings();
+    };
+
+    window.delReading = async (id) => {
+      if (!confirm("Delete this machine reading log?")) return;
+      await deleteDoc(doc(db, "operatorLogs", id));
+      toast("Reading deleted");
+      loadReadings();
+    };
+
+    document.getElementById("readingEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("rEditId").value;
+      const payload = {
+        type: "Machine Reading",
+        dateStr: document.getElementById("rDate").value.trim() || new Date().toLocaleString("en-GB"),
+        company: document.getElementById("rCompany").value.trim(),
+        empName: document.getElementById("rOperator").value.trim(),
+        summary: document.getElementById("rSummary").value.trim(),
+        status: document.getElementById("rStatus").value,
+        updatedAt: serverTimestamp()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "operatorLogs", id), payload);
+        toast("Machine reading updated!");
+      } else {
+        await addDoc(collection(db, "operatorLogs"), {
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+        toast("Machine reading added!");
+      }
+      resetReadingForm();
+      loadReadings();
+    });
+
+    async function loadReadings() {
+      const tb = document.getElementById("readingsTableBody");
+      const filter = document.getElementById("rFilterStatus").value;
+      tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
+
+      const snap = await getDocs(collection(db, "operatorLogs"));
+      readingsRecordsMap = {};
+      const rows = [];
+
+      snap.forEach(d => {
+        const x = d.data();
+        if (!/reading|machine/i.test(x.type || "")) return;
+        const st = x.status === "Error" ? "Error" : "OK";
+        if (filter && st !== filter) return;
+        readingsRecordsMap[d.id] = x;
+        rows.push({ id: d.id, st, ...x });
+      });
+
+      rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      tb.innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#f3f2f1] ${r.st === 'Error' ? 'bg-[#fde7e9]/40' : ''}">
+          <td class="py-2 px-2 whitespace-nowrap text-[11px]">${r.dateStr || "-"}</td>
+          <td class="py-2 px-2 font-semibold">${r.company || "-"}</td>
+          <td class="py-2 px-2">${r.empName || r.username || "-"}</td>
+          <td class="py-2 px-2 max-w-xs truncate font-mono text-[11px]">${r.summary || "-"}</td>
+          <td class="py-2 px-2">
+            <button onclick="toggleReadingError('${r.id}', ${r.st !== 'Error'})"
+                    class="px-2 py-0.5 text-[10px] font-semibold border ${r.st === 'Error' ? 'bg-[#fde7e9] text-[#a4262c] border-[#a4262c]/30' : 'bg-[#dff6dd] text-[#107c10] border-[#107c10]/30'}">
+              ${r.st === 'Error' ? 'Error' : 'OK'}
+            </button>
+          </td>
+          <td class="py-2 px-2 text-right whitespace-nowrap space-x-2">
+            <button onclick="editReading('${r.id}')" class="text-[#0078d4] font-semibold hover:underline">Edit</button>
+            <button onclick="delReading('${r.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
 
     // 5. OTP RESETS
