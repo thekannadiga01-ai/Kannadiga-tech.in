@@ -586,13 +586,6 @@
             if (m) addValue(targetNum, m[1], parseFloat(m[2]) || 0);
           });
         });
-      } else {
-        siteMachines.forEach(m => {
-          const r = m.readings;
-          if (!r || typeof r !== "object") return;
-          const num = (m.machineNumber || "").trim();
-          Object.keys(r).forEach(k => addValue(num, k, parseFloat(r[k]) || 0));
-        });
       }
 
       const beverages = Array.from(bevSet);
