@@ -212,40 +212,32 @@
       </table>
     </section>
 
-    <!-- 3B. MACHINE READINGS PANEL -->
+    <!-- 3B. MONTHLY READING CONSUMPTION PANEL -->
     <section id="panel-readings" class="hidden space-y-4">
-      <!-- Latest Machine Readings -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-        <h3 class="text-sm font-extrabold text-[#062454] mb-3">Latest Machine Meter Readings</h3>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-[#062454]">Monthly Reading Consumption</h3>
+            <p class="text-[11px] text-slate-500">Total beverage/cup consumption by machine for the selected month</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="font-bold text-[#062454]">Month:</label>
+            <input id="readingMonthFilter" type="month" onchange="renderMachineReadings()"
+                   class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50" />
+          </div>
+        </div>
         <table class="w-full text-xs text-left">
           <thead>
             <tr class="border-b bg-slate-50 text-slate-600">
               <th class="py-2.5 px-3">Machine No</th>
               <th class="py-2.5 px-3">Type</th>
-              <th class="py-2.5 px-3">Site / Company</th>
-              <th class="py-2.5 px-3">Latest Readings</th>
+              <th class="py-2.5 px-3">Month</th>
+              <th class="py-2.5 px-3 text-right">Monthly Total Consumption</th>
+              <th class="py-2.5 px-3">Details (Beverage-wise)</th>
             </tr>
           </thead>
-          <tbody id="machineLatestBody" class="divide-y divide-slate-100">
-            <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading machine readings...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Daily Machine Reading History Logs -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-        <h3 class="text-sm font-extrabold text-[#062454] mb-3">Operator Machine Reading Entries</h3>
-        <table class="w-full text-xs text-left">
-          <thead>
-            <tr class="border-b bg-slate-50 text-slate-600">
-              <th class="py-2.5 px-3">Date &amp; Time</th>
-              <th class="py-2.5 px-3">Operator</th>
-              <th class="py-2.5 px-3">Site</th>
-              <th class="py-2.5 px-3">Reading Details</th>
-            </tr>
-          </thead>
-          <tbody id="readingsHistoryBody" class="divide-y divide-slate-100">
-            <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading reading logs...</td></tr>
+          <tbody id="machineMonthlyBody" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading monthly consumption...</td></tr>
           </tbody>
         </table>
       </div>
@@ -334,11 +326,12 @@
       return String(dateStr).split(",")[0].trim();
     }
 
-    function formatReadingsObj(readings) {
-      if (!readings || typeof readings !== "object") return "No readings recorded yet";
-      const keys = Object.keys(readings);
-      if (!keys.length) return "No readings recorded yet";
-      return keys.map(k => `<span class="inline-block bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 mr-1 mb-1"><b>${k}:</b> ${readings[k]}</span>`).join("");
+    function extractMonthKey(dateStr) {
+      if (!dateStr) return "";
+      const datePart = String(dateStr).split(",")[0].trim();
+      const m = datePart.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}`;
+      return "";
     }
 
     async function initPortal() {
@@ -415,7 +408,6 @@
       document.getElementById("kpiStocks").textContent = siteStocks.length;
       document.getElementById("kpiDC").textContent = siteDC.length;
 
-      // Dashboard Stock Summary (Top 6)
       const dsBody = document.getElementById("dashStockBody");
       dsBody.innerHTML = siteStocks.slice(0, 6).map(s => `
         <tr class="hover:bg-slate-50">
@@ -425,7 +417,6 @@
         </tr>
       `).join("") || `<tr><td colspan="3" class="py-4 text-center text-slate-400">No stock records yet.</td></tr>`;
 
-      // Dashboard Recent Machine Readings (Top 5)
       const readingLogs = cache.logs
         .filter(l => matchesSite(l.company) && /reading|machine/i.test(l.type || ""))
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -534,42 +525,85 @@
       if (!body.innerHTML) body.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines assigned for this site.</td></tr>`;
     }
 
-    function renderMachineReadings() {
-      // 1. Latest Machine Meter Readings from machines collection
-      const latestBody = document.getElementById("machineLatestBody");
-      latestBody.innerHTML = "";
-      cache.machines.forEach(m => {
-        if (!matchesSite(m.company)) return;
-        latestBody.innerHTML += `<tr class="hover:bg-slate-50 align-top">
-          <td class="py-2.5 px-3 font-bold text-[#062454] whitespace-nowrap">${m.machineNumber || "-"}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap">${m.machineType || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${m.company || "-"}</td>
-          <td class="py-2.5 px-3 text-[11px]">${formatReadingsObj(m.readings)}</td>
-        </tr>`;
+    window.renderMachineReadings = () => {
+      const monthInput = document.getElementById("readingMonthFilter");
+      if (!monthInput.value) {
+        const now = new Date();
+        monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      }
+      const selectedMonth = monthInput.value;
+      const body = document.getElementById("machineMonthlyBody");
+      body.innerHTML = "";
+
+      const readingLogs = cache.logs.filter(l => {
+        if (!matchesSite(l.company)) return false;
+        if (!/reading|machine/i.test(l.type || "")) return false;
+        return extractMonthKey(l.dateStr) === selectedMonth;
       });
-      if (!latestBody.innerHTML) {
-        latestBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No machine readings found for this site.</td></tr>`;
+
+      const siteMachines = cache.machines.filter(m => matchesSite(m.company));
+
+      const machineTotals = {};
+      siteMachines.forEach(m => {
+        const num = (m.machineNumber || "").trim();
+        machineTotals[num] = {
+          type: m.machineType || "-",
+          total: 0,
+          items: {}
+        };
+      });
+
+      if (readingLogs.length > 0) {
+        readingLogs.forEach(l => {
+          const summary = l.summary || "";
+          const machMatch = siteMachines.find(m => summary.toLowerCase().includes((m.machineNumber || "").toLowerCase()));
+          const targetNum = machMatch ? machMatch.machineNumber : (siteMachines[0]?.machineNumber || "All Machines");
+          if (!machineTotals[targetNum]) {
+            machineTotals[targetNum] = { type: "-", total: 0, items: {} };
+          }
+          summary.split(",").forEach(part => {
+            const m = part.match(/^\s*([^:]+):\s*([0-9.]+)/);
+            if (m) {
+              const name = m[1].trim();
+              const val = parseFloat(m[2]) || 0;
+              machineTotals[targetNum].items[name] = (machineTotals[targetNum].items[name] || 0) + val;
+              machineTotals[targetNum].total += val;
+            }
+          });
+        });
+      } else {
+        siteMachines.forEach(m => {
+          const r = m.readings;
+          if (!r || typeof r !== "object") return;
+          const num = (m.machineNumber || "").trim();
+          Object.keys(r).forEach(k => {
+            const val = parseFloat(r[k]) || 0;
+            machineTotals[num].items[k] = (machineTotals[num].items[k] || 0) + val;
+            machineTotals[num].total += val;
+          });
+        });
       }
 
-      // 2. Reading History from operatorLogs
-      const histBody = document.getElementById("readingsHistoryBody");
-      histBody.innerHTML = "";
-      const readingLogs = cache.logs
-        .filter(l => matchesSite(l.company) && /reading|machine/i.test(l.type || ""))
-        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const keys = Object.keys(machineTotals);
+      keys.forEach(num => {
+        const entry = machineTotals[num];
+        const detailsHtml = Object.keys(entry.items).length
+          ? Object.keys(entry.items).map(k => `<span class="inline-block bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 mr-1 mb-1"><b>${k}:</b> ${entry.items[k]}</span>`).join("")
+          : `<span class="text-slate-400">No consumption recorded</span>`;
 
-      readingLogs.forEach(l => {
-        histBody.innerHTML += `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${l.empName || l.username || "-"}</td>
-          <td class="py-2.5 px-3">${l.company || "-"}</td>
-          <td class="py-2.5 px-3 text-[#062454]">${l.summary || "-"}</td>
+        body.innerHTML += `<tr class="hover:bg-slate-50 align-top">
+          <td class="py-2.5 px-3 font-bold text-[#062454] whitespace-nowrap">${num}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${entry.type}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-600">${selectedMonth}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-green-700 text-sm">${entry.total}</td>
+          <td class="py-2.5 px-3 text-[11px]">${detailsHtml}</td>
         </tr>`;
       });
-      if (!histBody.innerHTML) {
-        histBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No operator machine reading entries yet.</td></tr>`;
+
+      if (!body.innerHTML) {
+        body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No monthly consumption data found for ${selectedMonth}.</td></tr>`;
       }
-    }
+    };
 
     function renderEmpDetails() {
       const latestMap = {};
