@@ -378,7 +378,7 @@
         if (!matchesSite(emp.company)) return;
         const u = (emp.username || emp.id || "").toLowerCase();
         const last = latestMap[u];
-        const isActive = last && last.type === "Check In";
+        const isActive = emp.isActive !== undefined ? emp.isActive : (last && last.type === "Check In");
         body.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-[#062454]">${emp.fullName || "-"}</td>
           <td class="py-2.5 px-3 font-mono font-semibold text-blue-700">${emp.empId || "-"}</td>
