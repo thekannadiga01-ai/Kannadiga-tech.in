@@ -217,13 +217,12 @@
           <p id="ceDateHeader" class="text-sm font-extrabold text-[#062454]"></p>
           <p id="modeBadge" class="text-[10px] font-bold text-blue-700 mt-0.5"></p>
         </div>
-        <div class="grid grid-cols-12 gap-1 text-[11px] font-bold text-slate-600 px-2 pb-1 border-b">
-  <div class="col-span-4">Item</div>
-  <div class="col-span-2 text-center">Open</div>
-  <div class="col-span-2 text-center text-blue-700">Rec.</div>
-  <div class="col-span-2 text-center">Today Cons.</div>
-  <div class="col-span-2 text-right">Closing</div>
-</div>
+        <div class="grid grid-cols-12 gap-2 px-4 py-2 bg-white border-b text-[11px] font-extrabold text-slate-600">
+          <div class="col-span-4">Item</div>
+          <div class="col-span-2 text-center">Open</div>
+          <div id="ceInputColTitle" class="col-span-4 text-center">Today Cons.</div>
+          <div id="ceResultColTitle" class="col-span-2 text-right">Closing</div>
+        </div>
         <div id="ceItemsList" class="flex-1 overflow-y-auto px-4 divide-y divide-slate-100"></div>
         <div class="p-4 border-t bg-slate-50">
           <button onclick="saveConsumption()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl text-sm shadow-md">
@@ -405,45 +404,17 @@
       showStatus(`${action} marked!`);
     };
 
-    // 1. Fetch DC Receipts for this employee's site/company
-const dcSnap = await getDocs(collection(db, "dcReceipts"));
-const receivedMap = {};
-dcSnap.forEach(d => {
-  const x = d.data();
-  if ((x.company || "").trim().toLowerCase() !== (currentEmp.company || "").trim().toLowerCase()) return;
-  const k = (x.item || "").trim().toLowerCase();
-  receivedMap[k] = (receivedMap[k] || 0) + (parseFloat(x.qty) || 0);
-});
-
-// 2. Inside the loop that creates each item row:
-const openQty = parseFloat(stockObj.openingStock) || 0;
-const recQty = receivedMap[itemName.trim().toLowerCase()] || 0;
-const available = openQty + recQty;
-
-// Row HTML (shows Open, Rec., Today Cons. input, and Auto Closing)
-container.innerHTML += `
-  <div class="grid grid-cols-12 gap-1 items-center py-2.5 border-b border-slate-100 text-xs">
-    <div class="col-span-4 font-bold text-[#062454]">${itemName}</div>
-    <div class="col-span-2 text-center font-bold text-blue-600">${openQty}</div>
-    <div class="col-span-2 text-center font-bold text-indigo-600">${recQty}</div>
-    <div class="col-span-2">
-      <input type="number" step="0.01" data-item="${itemName}" data-open="${openQty}" data-rec="${recQty}"
-             oninput="calcClosingFromCons(this)" placeholder="Qty"
-             class="w-full px-1.5 py-1.5 rounded-lg border border-slate-300 text-center font-semibold bg-white" />
-    </div>
-    <div class="col-span-2 text-right font-extrabold text-green-700 closing-val">${Number.isInteger(available) ? available : available.toFixed(1)}</div>
-  </div>
-`;
-window.calcClosingFromCons = (inp) => {
-  const open = parseFloat(inp.dataset.open) || 0;
-  const rec = parseFloat(inp.dataset.rec) || 0;
-  const todayCons = inp.value === "" ? 0 : (parseFloat(inp.value) || 0);
-  const closing = Math.max(0, (open + rec) - todayCons);
-  const closingEl = inp.closest(".grid").querySelector(".closing-val");
-  if (closingEl) {
-    closingEl.textContent = Number.isInteger(closing) ? closing : closing.toFixed(1);
-  }
-};
+    // 2. DC Receipt
+    window.openDCModal = async () => {
+      openModal("dcModal");
+      const box = document.getElementById("dcContent"); box.innerHTML = "Loading...";
+      const snap = await getDocs(collection(db, "dcReceipts")); box.innerHTML = "";
+      snap.forEach(d => {
+        const x = d.data();
+        if (x.company === currentEmp.company) box.innerHTML += `<div class="border rounded-xl p-3 bg-slate-50"><p class="font-bold text-[#062454]">${x.dcNumber} — ${x.item}</p><p class="text-xs text-slate-600">Qty: <b>${x.qty} ${x.unit}</b> • ${x.receivedDate}</p></div>`;
+      });
+      if (!box.innerHTML) box.innerHTML = `<p class="text-slate-400 text-center py-4">No DC receipts for your site yet.</p>`;
+    };
 
     // 3. Machine Reading
     window.openReadingModal = async () => {
