@@ -124,11 +124,11 @@
           </div>
           <nav class="space-y-0.5 text-[13px]">
             <button onclick="showSection('empSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-users w-4 text-[#0078d4]"></i> Employees</button>
+            <button onclick="showSection('companyAdminSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-building-user w-4 text-[#0078d4]"></i> Company Admins</button>
             <button onclick="showSection('machSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-mug-hot w-4 text-[#0078d4]"></i> Machines</button>
             <button onclick="showSection('consSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Consumables</button>
             <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
-            <button onclick="showSection('logsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-clipboard-check w-4 text-[#0078d4]"></i> Operator Logs</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
@@ -256,6 +256,66 @@
             </div>
           </section>
 
+          <!-- 1B. COMPANY PORTAL ADMIN REGISTRATION -->
+          <section id="companyAdminSection" class="hidden space-y-4">
+            <div class="d365-card p-5">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-4">Company Portal — Client Admin Registration</h2>
+              <form id="companyAdminForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Assign Client / Company *</label>
+                  <select id="caCompany" required class="d365-input w-full px-3 py-1.5 font-semibold">
+                    <option value="">-- Select Client / Company --</option>
+                    <option value="Syngene">Syngene</option>
+                    <option value="Wipro">Wipro</option>
+                    <option value="HCLTech">HCLTech</option>
+                    <option value="Bosch">Bosch</option>
+                    <option value="ELCITA">ELCITA</option>
+                    <option value="IDFC First Bank">IDFC First Bank</option>
+                    <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Admin Full Name *</label>
+                  <input id="caName" required placeholder="e.g., Suresh Rao" class="d365-input w-full px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Mobile Number</label>
+                  <input id="caPhone" type="tel" maxlength="10" placeholder="10-digit Mobile No" class="d365-input w-full px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Portal User ID *</label>
+                  <input id="caUsername" required placeholder="e.g., bosch_admin" class="d365-input w-full px-3 py-1.5 font-mono font-semibold text-[#0078d4]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#323130] mb-1">Portal Password *</label>
+                  <input id="caPassword" required placeholder="Enter Password" class="d365-input w-full px-3 py-1.5 font-mono font-semibold text-[#107c10]" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="d365-btn-primary w-full font-semibold py-2 px-4">
+                    <i class="fa-solid fa-user-plus mr-1.5"></i> Save Company Admin
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Registered Company Portal Admins</h2>
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Assigned Client / Company</th>
+                    <th class="py-2 px-2">Admin Name</th>
+                    <th class="py-2 px-2">Mobile</th>
+                    <th class="py-2 px-2">User ID</th>
+                    <th class="py-2 px-2">Password</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="caTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 2. MACHINES SECTION -->
           <section id="machSection" class="hidden space-y-4">
             <div class="d365-card p-5">
@@ -349,7 +409,7 @@
             </div>
           </section>
 
-          <!-- 4. DC RECEIPTS SECTION (With Site, Item & Unit Dropdowns) -->
+          <!-- 4. DC RECEIPTS SECTION -->
           <section id="dcSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add DC Receipt</h2>
@@ -389,18 +449,7 @@
             </div>
           </section>
 
-          <!-- 5. OPERATOR LOGS SECTION -->
-          <section id="logsSection" class="hidden space-y-4">
-            <div class="d365-card p-5 overflow-x-auto">
-              <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Operator Logs &amp; Approvals</h2>
-              <table class="w-full text-xs text-left">
-                <thead><tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]"><th class="py-2 px-2">Date</th><th class="py-2 px-2">Type</th><th class="py-2 px-2">Employee</th><th class="py-2 px-2">Summary</th><th class="py-2 px-2">Status</th><th class="py-2 px-2 text-right">Action</th></tr></thead>
-                <tbody id="logsTableBody" class="divide-y divide-[#edebe9]"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- 6. OTP PASSWORD RESETS -->
+          <!-- 5. OTP PASSWORD RESETS -->
           <section id="otpSection" class="hidden space-y-4">
             <div class="d365-card p-5 overflow-x-auto">
               <h2 class="text-sm font-semibold text-[#201f1e] mb-3">Operator OTP Reset Requests</h2>
@@ -411,7 +460,7 @@
             </div>
           </section>
 
-          <!-- 7. BACKGROUND PHOTO EDITOR -->
+          <!-- 6. BACKGROUND PHOTO EDITOR -->
           <section id="bgEditorSection" class="hidden space-y-4">
             <div class="d365-card p-4 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#edebe9] pb-3">
@@ -486,7 +535,6 @@
 
               <div class="bg-[#f3f2f1] border border-[#e1dfdd] p-4 sm:p-6">
                 <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-8">
-
                   <div class="flex flex-col items-center shrink-0">
                     <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
                       <i class="fa-solid fa-mobile-screen"></i> Mobile View
@@ -503,15 +551,7 @@
                         </div>
                       </div>
                     </div>
-                    <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
-                      <i class="fa-solid fa-mobile-screen text-lg text-[#0078d4]"></i>
-                      <div class="leading-tight">
-                        <p class="text-xs font-semibold">Mobile View</p>
-                        <p class="text-[11px] text-[#605e5c]">Portrait (9:16)</p>
-                      </div>
-                    </div>
                   </div>
-
                   <div class="flex flex-col items-center w-full max-w-[660px]">
                     <div class="mb-2.5 bg-[#002050] text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
                       <i class="fa-solid fa-desktop"></i> Desktop View
@@ -523,17 +563,7 @@
                              class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
                       </div>
                     </div>
-                    <div class="w-28 h-12 bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner"></div>
-                    <div class="w-48 h-2.5 bg-gradient-to-b from-neutral-600 to-neutral-900 rounded-t-sm rounded-b-md shadow-md"></div>
-                    <div class="mt-2.5 flex items-center gap-2 text-[#201f1e]">
-                      <i class="fa-solid fa-desktop text-lg text-[#0078d4]"></i>
-                      <div class="leading-tight">
-                        <p class="text-xs font-semibold">Desktop View</p>
-                        <p class="text-[11px] text-[#605e5c]">Landscape (16:9)</p>
-                      </div>
-                    </div>
                   </div>
-
                 </div>
               </div>
 
@@ -565,11 +595,11 @@
 
     const titles = {
       empSection: "Employees",
+      companyAdminSection: "Company Portal Admins",
       machSection: "Machines",
       consSection: "Consumables Master",
       stockSection: "Opening Stock Management",
       dcSection: "DC Receipts",
-      logsSection: "Operator Logs",
       otpSection: "OTP Reset Requests",
       bgEditorSection: "Background Photo Editor"
     };
@@ -604,16 +634,15 @@
       document.getElementById("sidebar").classList.add("-translate-x-full");
       document.getElementById("sidebarOverlay").classList.add("hidden");
       if (id === "empSection") loadEmployees();
+      if (id === "companyAdminSection") loadCompanyAdmins();
       if (id === "machSection") loadMachines();
       if (id === "consSection") loadConsumables();
       if (id === "stockSection") loadOpeningStockSection();
       if (id === "dcSection") loadDC();
-      if (id === "logsSection") loadLogs();
       if (id === "otpSection") loadOTPs();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
 
-    // LOGIN & LOGOUT
     document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const u = document.getElementById("adminUser").value.trim();
@@ -772,12 +801,69 @@
     }
     window.delEmp = async (id) => { await deleteDoc(doc(db, "employees", id)); toast("Employee deleted"); loadEmployees(); };
 
+    // 1B. COMPANY PORTAL ADMINS
+    document.getElementById("companyAdminForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("caUsername").value.trim().toLowerCase();
+      const company = document.getElementById("caCompany").value.trim();
+      await setDoc(doc(db, "companyAdmins", username), {
+        company,
+        fullName: document.getElementById("caName").value.trim(),
+        phone: document.getElementById("caPhone").value.trim(),
+        username,
+        password: document.getElementById("caPassword").value,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      e.target.reset();
+      toast(`Company Admin saved for ${company}!`);
+      loadCompanyAdmins();
+    });
+
+    async function loadCompanyAdmins() {
+      const compSel = document.getElementById("caCompany");
+      const existing = new Set(Array.from(compSel.options).map(o => o.value.toLowerCase()));
+      const [eSnap, mSnap, caSnap] = await Promise.all([
+        getDocs(collection(db, "employees")),
+        getDocs(collection(db, "machines")),
+        getDocs(collection(db, "companyAdmins"))
+      ]);
+
+      [eSnap, mSnap].forEach(sn => sn.forEach(d => {
+        const comp = (d.data().company || "").trim();
+        if (comp && !existing.has(comp.toLowerCase())) {
+          existing.add(comp.toLowerCase());
+          const opt = document.createElement("option");
+          opt.value = comp;
+          opt.textContent = comp;
+          compSel.appendChild(opt);
+        }
+      }));
+
+      const tb = document.getElementById("caTableBody");
+      tb.innerHTML = "";
+      caSnap.forEach(d => {
+        const x = d.data();
+        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold">${x.company || "-"}</td>
+          <td class="py-2 px-2">${x.fullName || "-"}</td>
+          <td class="py-2 px-2">${x.phone || "-"}</td>
+          <td class="py-2 px-2 font-mono font-semibold text-[#0078d4]">${x.username || d.id}</td>
+          <td class="py-2 px-2 font-mono font-semibold text-[#107c10]">${x.password || "-"}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delCompanyAdmin('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
+        </tr>`;
+      });
+      if (!tb.innerHTML) {
+        tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No Company Portal Admins registered yet.</td></tr>`;
+      }
+    }
+    window.delCompanyAdmin = async (id) => { await deleteDoc(doc(db, "companyAdmins", id)); toast("Company Admin deleted"); loadCompanyAdmins(); };
+
     // 2. MACHINES
     document.getElementById("machForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const num = document.getElementById("mNumber").value.trim();
       await addDoc(collection(db, "machines"), {
-        machineNumber: num,
+        machineNumber: document.getElementById("mNumber").value.trim(),
         machineType: document.getElementById("mType").value,
         company: document.getElementById("mCompany").value.trim(),
         readings: {},
@@ -910,7 +996,7 @@
       loadOpeningStockSection();
     };
 
-    // 4. DC RECEIPTS (With Dropdowns & Auto Unit Selection)
+    // 4. DC RECEIPTS
     let dcItemUnitMap = {};
 
     window.autoSelectDcUnit = () => {
@@ -1003,26 +1089,7 @@
       });
     }
 
-    // 5. OPERATOR LOGS
-    async function loadLogs() {
-      const tb = document.getElementById("logsTableBody");
-      tb.innerHTML = "";
-      const snap = await getDocs(collection(db, "operatorLogs"));
-      snap.forEach(d => {
-        const x = d.data();
-        tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
-          <td class="py-2 px-2 text-[11px]">${x.dateStr || "-"}</td>
-          <td class="py-2 px-2 font-semibold">${x.type}</td>
-          <td class="py-2 px-2">${x.empName || x.username}</td>
-          <td class="py-2 px-2 max-w-xs truncate">${x.summary || "-"}</td>
-          <td class="py-2 px-2 font-semibold ${x.status === 'Approved' ? 'text-[#107c10]' : 'text-[#8a5700]'}">${x.status}</td>
-          <td class="py-2 px-2 text-right">${x.status !== 'Approved' ? `<button onclick="approveLog('${d.id}')" class="bg-[#107c10] text-white px-2.5 py-1 rounded-[2px] font-semibold">Approve</button>` : 'Done'}</td>
-        </tr>`;
-      });
-    }
-    window.approveLog = async (id) => { await updateDoc(doc(db, "operatorLogs", id), { status: "Approved" }); toast("Approved!"); loadLogs(); };
-
-    // 6. OTP RESETS
+    // 5. OTP RESETS
     async function loadOTPs() {
       const tb = document.getElementById("otpTableBody");
       tb.innerHTML = "";
@@ -1039,7 +1106,7 @@
     }
     window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
 
-    // 7. BACKGROUND PHOTO EDITOR
+    // 6. BACKGROUND PHOTO EDITOR
     let currentBgDataUrl = "";
     let activeTarget = "mobile";
     let bgState = {
@@ -1140,33 +1207,6 @@
         img.style.transform = `scale(${s.zoom / 100})`;
       });
     }
-
-    function attachDrag(boxId, target) {
-      const box = document.getElementById(boxId);
-      let dragging = false, sx = 0, sy = 0, ox = 50, oy = 50;
-      const start = (x, y) => {
-        selectEditTarget(target);
-        dragging = true; sx = x; sy = y;
-        ox = bgState[target].posX; oy = bgState[target].posY;
-      };
-      const move = (x, y) => {
-        if (!dragging) return;
-        const dx = ((sx - x) / box.clientWidth) * 100;
-        const dy = ((sy - y) / box.clientHeight) * 100;
-        bgState[target].posX = Math.max(0, Math.min(100, Math.round(ox + dx)));
-        bgState[target].posY = Math.max(0, Math.min(100, Math.round(oy + dy)));
-        syncSlidersFromActive();
-        renderBothScreens();
-      };
-      box.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
-      window.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
-      window.addEventListener("mouseup", () => { dragging = false; });
-      box.addEventListener("touchstart", (e) => { const t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
-      box.addEventListener("touchmove", (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
-      box.addEventListener("touchend", () => { dragging = false; });
-    }
-    attachDrag("mobileScreenBox", "mobile");
-    attachDrag("desktopScreenBox", "desktop");
 
     window.resetBgControls = () => {
       bgState[activeTarget] = { fit: "cover", zoom: 100, posX: 50, posY: 50 };
