@@ -274,8 +274,9 @@
     </div>
 
   </div>
-
-});
+<script type="module">
+  import { db } from "./firebase-config.js";
+  import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     // Password Eye Toggle
     window.togglePassEye = () => {
       const inp = document.getElementById("loginPass");
