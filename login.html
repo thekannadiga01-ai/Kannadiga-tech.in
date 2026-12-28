@@ -179,7 +179,7 @@
       }
     })();
 
-    // Login Handler (checks Admin or Employee credentials in Firestore)
+    // Login Handler (Redirects Company Portal logins to portal.html)
     document.getElementById("portalLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const u = document.getElementById("pUser").value.trim().toLowerCase();
@@ -190,8 +190,8 @@
       ok.classList.add("hidden");
 
       if (u === "admin" && p === "KBFS@2026") {
-        localStorage.setItem("kbfs_admin_logged", "1");
-        window.location.href = "admin.html";
+        localStorage.setItem("kbfs_portal_user", u);
+        window.location.href = "portal.html";
         return;
       }
 
@@ -202,8 +202,8 @@
         return;
       }
 
-      localStorage.setItem("kbfs_emp_user", u);
-      window.location.href = "operator.html";
+      localStorage.setItem("kbfs_portal_user", u);
+      window.location.href = "portal.html";
     });
   </script>
 </body>
