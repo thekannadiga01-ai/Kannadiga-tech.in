@@ -51,8 +51,8 @@
         <button onclick="switchTab('machines')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-machines">
           <i class="fa-solid fa-mug-hot mr-1"></i> Machines
         </button>
-        <button onclick="switchTab('attendance')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-attendance">
-          <i class="fa-solid fa-user-check mr-1"></i> Emp Attendance
+        <button onclick="switchTab('details')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-details">
+          <i class="fa-solid fa-users mr-1"></i> Emp Details
         </button>
       </div>
     </div>
@@ -123,9 +123,9 @@
       </table>
     </section>
 
-    <!-- 4. EMP ATTENDANCE PANEL -->
-    <section id="panel-attendance" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Emp Attendance</h3>
+    <!-- 4. EMP DETAILS PANEL -->
+    <section id="panel-details" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
+      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Emp Details</h3>
       <table class="w-full text-xs text-left">
         <thead>
           <tr class="border-b bg-slate-50 text-slate-600">
@@ -137,8 +137,8 @@
             <th class="py-2.5 px-3">Status</th>
           </tr>
         </thead>
-        <tbody id="attendanceBody" class="divide-y divide-slate-100">
-          <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading employee attendance...</td></tr>
+        <tbody id="empDetailsBody" class="divide-y divide-slate-100">
+          <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading employee details...</td></tr>
         </tbody>
       </table>
     </section>
@@ -158,7 +158,7 @@
       window.location.href = "login.html";
     }
 
-    let userCompany = ""; // empty means Admin (can see all + filter)
+    let userCompany = "";
     let selectedFilterSite = "";
     let cache = { stocks: [], dc: [], machines: [], logs: [], employees: [] };
 
@@ -168,7 +168,7 @@
     };
 
     window.switchTab = (tab) => {
-      ["stocks", "dc", "machines", "attendance"].forEach(t => {
+      ["stocks", "dc", "machines", "details"].forEach(t => {
         document.getElementById("panel-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
         btn.className = "tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
@@ -189,7 +189,6 @@
     }
 
     function parseSummaryConsumption(summary) {
-      // Parses "Sugar: 2 (Close: 8), Milk: 1.5 (Close: 5)" into { "sugar": 2, "milk": 1.5 }
       const out = {};
       if (!summary) return out;
       summary.split(",").forEach(part => {
@@ -261,11 +260,10 @@
       renderStocks();
       renderDC();
       renderMachines();
-      renderAttendance();
+      renderEmpDetails();
     }
 
     function renderStocks() {
-      // Collect Received qty by (site + item)
       const receivedMap = {};
       cache.dc.forEach(d => {
         if (!matchesSite(d.company)) return;
@@ -273,9 +271,8 @@
         receivedMap[k] = (receivedMap[k] || 0) + (parseFloat(d.qty) || 0);
       });
 
-      // Collect Date-wise Consumption totals by (site + item + date)
       const dateSet = new Set();
-      const consMap = {}; // consMap[site__item][date] = total
+      const consMap = {};
       cache.logs.forEach(l => {
         if (l.type !== "Consumption Entry" || !matchesSite(l.company)) return;
         const dk = extractDateKey(l.dateStr);
@@ -290,7 +287,6 @@
       });
       const dates = Array.from(dateSet).sort();
 
-      // Build Header
       const head = document.getElementById("stocksHead");
       head.innerHTML = `<tr class="border-b bg-slate-50 text-slate-600 whitespace-nowrap">
         <th class="py-2.5 px-3">Site</th>
@@ -361,8 +357,7 @@
       if (!body.innerHTML) body.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines assigned for this site.</td></tr>`;
     }
 
-    function renderAttendance() {
-      // Find latest Check In / Check Out status & time per employee
+    function renderEmpDetails() {
       const latestMap = {};
       cache.logs.forEach(l => {
         if (l.type !== "Check In" && l.type !== "Check Out") return;
@@ -374,7 +369,7 @@
         }
       });
 
-      const body = document.getElementById("attendanceBody");
+      const body = document.getElementById("empDetailsBody");
       body.innerHTML = "";
       cache.employees.forEach(emp => {
         if (!matchesSite(emp.company)) return;
