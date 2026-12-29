@@ -51,7 +51,7 @@
         <div class="flex flex-wrap items-end gap-3 justify-between">
           <div>
             <h2 class="text-base font-extrabold text-[#062454]">Monthly Day-wise Attendance</h2>
-            <p class="text-[11px] text-slate-500">Mark P (Present), A (Absent), WO (Week Off), H (Holiday) and click Save.</p>
+            <p class="text-[11px] text-slate-500">Mark P (Present), L (Leave), A (Absent), WO (Week Off), H (Holiday) and click Save.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="attCompanyFilter" class="px-3 py-2 border rounded-xl font-semibold bg-slate-50">
@@ -137,7 +137,6 @@
       setTimeout(() => el.classList.add("hidden"), 3500);
     };
 
-    // Simple Admin Login
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const u = document.getElementById("adminUser").value.trim().toLowerCase();
@@ -145,13 +144,8 @@
       const err = document.getElementById("adminLoginErr");
       try {
         const snap = await getDoc(doc(db, "admins", u));
-        if (snap.exists() && snap.data().password === p) {
+        if ((snap.exists() && snap.data().password === p) || (u === "admin" && p === "admin123")) {
           localStorage.setItem("kbfs_admin_logged", u);
-          initAdmin();
-          return;
-        }
-        if (u === "admin" && p === "admin123") {
-          localStorage.setItem("kbfs_admin_logged", "admin");
           initAdmin();
           return;
         }
@@ -205,7 +199,13 @@
 
       let headHtml = `<tr><th class="p-2 text-left sticky left-0 bg-slate-100 z-10 min-w-[140px]">Operator</th>`;
       for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[44px]">${d}</th>`;
-      headHtml += `<th class="p-2 text-center">P</th><th class="p-2 text-center">A</th><th class="p-2 text-center">Save</th></tr>`;
+      headHtml += `
+        <th class="p-2 text-center bg-slate-200 text-[#062454]">Total</th>
+        <th class="p-2 text-center bg-green-50 text-green-700">P</th>
+        <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
+        <th class="p-2 text-center bg-red-50 text-red-700">A</th>
+        <th class="p-2 text-center">Save</th>
+      </tr>`;
       document.getElementById("attTableHead").innerHTML = headHtml;
 
       const empSnap = await getDocs(collection(db, "employees"));
@@ -218,15 +218,16 @@
 
       const tbody = document.getElementById("attTableBody");
       if (!emps.length) {
-        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 4}" class="p-6 text-center text-slate-400">No operators found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-6 text-center text-slate-400">No operators found.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = "";
       for (const emp of emps) {
         const attSnap = await getDoc(doc(db, "attendance", `${emp.username}_${monthStr}`));
-        const data = attSnap.exists() ? attSnap.data() : { days: {}, present: 0, absent: 0 };
+        const data = attSnap.exists() ? attSnap.data() : { days: {}, totalAttendance: 0, present: 0, leave: 0, absent: 0 };
         const days = data.days || {};
+        const total = data.totalAttendance ?? ((data.present || 0) + (data.leave || 0) + (data.absent || 0) + (data.wo || 0) + (data.holiday || 0));
 
         let rowHtml = `<tr class="hover:bg-slate-50">
           <td class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r">
@@ -236,11 +237,17 @@
 
         for (let d = 1; d <= daysInMonth; d++) {
           const val = days[d] || "";
-          const bg = val === "P" ? "bg-green-100 text-green-800" : val === "A" ? "bg-red-100 text-red-800" : val === "WO" ? "bg-blue-100 text-blue-800" : "bg-white";
+          const bg =
+            val === "P"  ? "bg-green-100 text-green-800" :
+            val === "L"  ? "bg-amber-100 text-amber-800" :
+            val === "A"  ? "bg-red-100 text-red-800" :
+            val === "WO" ? "bg-blue-100 text-blue-800" :
+            val === "H"  ? "bg-purple-100 text-purple-800" : "bg-white";
           rowHtml += `<td class="p-0.5 text-center">
             <select id="att_${emp.username}_${d}" class="text-[11px] font-bold border rounded px-0.5 py-1 ${bg}">
               <option value="" ${val === "" ? "selected" : ""}>-</option>
               <option value="P" ${val === "P" ? "selected" : ""}>P</option>
+              <option value="L" ${val === "L" ? "selected" : ""}>L</option>
               <option value="A" ${val === "A" ? "selected" : ""}>A</option>
               <option value="WO" ${val === "WO" ? "selected" : ""}>WO</option>
               <option value="H" ${val === "H" ? "selected" : ""}>H</option>
@@ -249,8 +256,10 @@
         }
 
         rowHtml += `
-          <td class="p-2 text-center font-bold text-green-700">${data.present || 0}</td>
-          <td class="p-2 text-center font-bold text-red-700">${data.absent || 0}</td>
+          <td class="p-2 text-center font-black text-[#062454] bg-slate-50">${total}</td>
+          <td class="p-2 text-center font-bold text-green-700 bg-green-50/40">${data.present || 0}</td>
+          <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/40">${data.leave || 0}</td>
+          <td class="p-2 text-center font-bold text-red-700 bg-red-50/40">${data.absent || 0}</td>
           <td class="p-2 text-center">
             <button onclick="saveEmpAttendance('${emp.username}','${(emp.fullName || emp.username).replace(/'/g, "")}','${(emp.company || "").replace(/'/g, "")}','${monthStr}',${daysInMonth})"
                     class="bg-[#062454] hover:bg-blue-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Save</button>
@@ -262,19 +271,22 @@
 
     window.saveEmpAttendance = async (username, empName, company, monthStr, daysInMonth) => {
       const days = {};
-      let present = 0, absent = 0, wo = 0, holiday = 0;
+      let present = 0, leave = 0, absent = 0, wo = 0, holiday = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const val = document.getElementById(`att_${username}_${d}`).value;
         if (val) {
           days[d] = val;
           if (val === "P") present++;
+          else if (val === "L") leave++;
           else if (val === "A") absent++;
           else if (val === "WO") wo++;
           else if (val === "H") holiday++;
         }
       }
+      const totalAttendance = present + leave + absent + wo + holiday;
       await setDoc(doc(db, "attendance", `${username}_${monthStr}`), {
-        username, empName, company, month: monthStr, days, present, absent, wo, holiday,
+        username, empName, company, month: monthStr, days,
+        totalAttendance, present, leave, absent, wo, holiday,
         updatedAt: serverTimestamp()
       }, { merge: true });
       showToast(`Attendance saved for ${empName} (${monthStr})!`);
