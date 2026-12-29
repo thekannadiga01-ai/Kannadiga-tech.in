@@ -86,10 +86,10 @@
     </div>
   </div>
 
-  <!-- MAIN ADMIN WORKSPACE (Dynamics 365 App Shell) -->
+  <!-- MAIN ADMIN WORKSPACE -->
   <div id="adminApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- DYNAMICS 365 TOP SUITE BAR -->
+    <!-- TOP SUITE BAR -->
     <header class="h-12 bg-[#002050] text-white px-3 sm:px-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
       <div class="flex items-center gap-3">
         <button onclick="toggleSidebar()" class="lg:hidden w-8 h-8 hover:bg-white/10 flex items-center justify-center rounded-[2px]">
@@ -116,7 +116,7 @@
       <!-- Mobile Overlay -->
       <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/30 z-30 lg:hidden"></div>
 
-      <!-- DYNAMICS 365 LEFT SITEMAP NAVIGATION -->
+      <!-- LEFT SITEMAP NAVIGATION -->
       <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-150 flex flex-col justify-between">
         <div class="py-3">
           <div class="px-4 pb-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#605e5c]">
@@ -131,6 +131,7 @@
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="showSection('readingsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Readings</button>
             <button onclick="showSection('attendanceSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance &amp; OT</button>
+            <button onclick="showSection('milkSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
@@ -152,7 +153,7 @@
       <!-- MAIN CONTENT AREA -->
       <div class="flex-1 flex flex-col min-w-0">
 
-        <!-- DYNAMICS 365 COMMAND / TITLE BAR -->
+        <!-- COMMAND / TITLE BAR -->
         <div class="bg-white border-b border-[#e1dfdd] px-5 py-3 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-[#605e5c]">Kannadiga Beverages &amp; Facility Services / Admin</p>
@@ -556,6 +557,78 @@
             </div>
           </section>
 
+          <!-- 4D. MILK CONSUMPTION SECTION -->
+          <section id="milkSection" class="hidden space-y-4">
+            <div class="d365-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#edebe9] pb-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-[#201f1e]">Daily-wise Milk Received Entry</h2>
+                  <p class="text-[11px] text-[#605e5c]">Sl No, Date, DC Number &amp; Quantity (Ltr) — Auto Total Received</p>
+                </div>
+                <div class="text-xs font-bold bg-[#eff6fc] text-[#0078d4] px-3 py-1.5 border border-[#0078d4]/30">
+                  Total Received: <span id="adminMilkTotal">0</span> Ltr
+                </div>
+              </div>
+
+              <form id="milkForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                <select id="mkCompany" required class="d365-input px-3 py-1.5 font-semibold">
+                  <option value="">-- Select Site / Company --</option>
+                  <option value="Syngene">Syngene</option>
+                  <option value="Wipro">Wipro</option>
+                  <option value="HCLTech">HCLTech</option>
+                  <option value="Bosch">Bosch</option>
+                  <option value="ELCITA">ELCITA</option>
+                  <option value="IDFC First Bank">IDFC First Bank</option>
+                  <option value="Lemon Tree Hotel">Lemon Tree Hotel</option>
+                </select>
+                <input id="mkDate" type="date" required class="d365-input px-3 py-1.5" />
+                <input id="mkDcNum" required placeholder="DC Number" class="d365-input px-3 py-1.5" />
+                <input id="mkQty" type="number" step="0.01" required placeholder="Received Qty (Ltr)" class="d365-input px-3 py-1.5 font-bold" />
+                <button type="submit" class="d365-btn-primary font-semibold py-1.5 px-4">Save Milk Entry</button>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold text-[#201f1e]">Milk Received Records</h2>
+                <select id="mkFilterSite" onchange="loadMilkSection()" class="d365-input px-3 py-1 text-xs font-semibold">
+                  <option value="">All Sites / Companies</option>
+                </select>
+              </div>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Sl No</th>
+                    <th class="py-2 px-2">Date</th>
+                    <th class="py-2 px-2">Site</th>
+                    <th class="py-2 px-2">DC Number</th>
+                    <th class="py-2 px-2 text-right">Received (Ltr)</th>
+                    <th class="py-2 px-2">Added By</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="milkTableBody" class="divide-y divide-[#edebe9]"></tbody>
+                <tfoot id="milkTableFoot" class="bg-[#faf9f8] font-bold border-t-2 border-[#e1dfdd]"></tfoot>
+              </table>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto">
+              <h2 class="text-sm font-semibold text-[#201f1e] mb-2">Employee Milk Entry Permission</h2>
+              <p class="text-[11px] text-[#605e5c] mb-3">Allow ON maadidre aa Employee ge App alli Milk Received add maadalu anumathi sigutte.</p>
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Emp ID</th>
+                    <th class="py-2 px-2">Employee Name</th>
+                    <th class="py-2 px-2">Site</th>
+                    <th class="py-2 px-2 text-right">Milk Entry Permission</th>
+                  </tr>
+                </thead>
+                <tbody id="milkPermBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 5. OTP PASSWORD RESETS -->
           <section id="otpSection" class="hidden space-y-4">
             <div class="d365-card p-5 overflow-x-auto">
@@ -709,6 +782,7 @@
       dcSection: "DC Receipts",
       readingsSection: "Machine Readings",
       attendanceSection: "Monthly Attendance & OT Hours",
+      milkSection: "Milk Consumption",
       otpSection: "OTP Reset Requests",
       bgEditorSection: "Background Photo Editor"
     };
@@ -750,6 +824,7 @@
       if (id === "dcSection") loadDC();
       if (id === "readingsSection") loadReadings();
       if (id === "attendanceSection") loadMonthlyAttendance();
+      if (id === "milkSection") loadMilkSection();
       if (id === "otpSection") loadOTPs();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
@@ -1373,7 +1448,7 @@
       `).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
 
-    // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS (P / L / A / WO / H + OT Hours)
+    // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS
     window.initAttendanceFilters = async () => {
       const mInp = document.getElementById("attMonthInput");
       if (mInp && !mInp.value) {
@@ -1433,7 +1508,6 @@
         const workingDays = ((data.present || 0) + (data.wo || 0) + (data.holiday || 0)) - (data.absent || 0);
         const totalOT = data.totalOT || 0;
 
-        // ROW 1: ATTENDANCE STATUS (P / L / A / WO / H)
         let rowHtml = `<tr class="hover:bg-[#f3f2f1] border-t-2 border-[#e1dfdd]">
           <td rowspan="2" class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9] align-middle">
             ${emp.fullName || emp.username}
@@ -1474,7 +1548,6 @@
           </td>
         </tr>`;
 
-        // ROW 2: OT HOURS LINE
         rowHtml += `<tr class="bg-orange-50/40">`;
         for (let d = 1; d <= daysInMonth; d++) {
           const otVal = otDays[d] ?? "";
@@ -1524,6 +1597,110 @@
 
       toast(`Saved ${empName} (${monthStr}) — Working Days: ${workingDays}, Total OT: ${totalOT.toFixed(1)} hrs!`);
       loadMonthlyAttendance();
+    };
+
+    // 4D. MILK CONSUMPTION (ADMIN)
+    document.getElementById("milkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "milkReceipts"), {
+        company: document.getElementById("mkCompany").value.trim(),
+        date: document.getElementById("mkDate").value,
+        dcNumber: document.getElementById("mkDcNum").value.trim(),
+        qty: parseFloat(document.getElementById("mkQty").value) || 0,
+        addedBy: "Admin",
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast("Milk received entry saved!");
+      loadMilkSection();
+    });
+
+    window.delMilk = async (id) => {
+      if (!confirm("Delete this milk entry?")) return;
+      await deleteDoc(doc(db, "milkReceipts", id));
+      toast("Milk entry deleted");
+      loadMilkSection();
+    };
+
+    window.toggleMilkPerm = async (empId, allow) => {
+      await updateDoc(doc(db, "employees", empId), { canAddMilk: allow, updatedAt: serverTimestamp() });
+      toast(`Milk entry permission ${allow ? "ALLOWED" : "REVOKED"}!`);
+      loadMilkSection();
+    };
+
+    window.loadMilkSection = async () => {
+      const mkDate = document.getElementById("mkDate");
+      if (mkDate && !mkDate.value) mkDate.value = new Date().toISOString().slice(0, 10);
+
+      const [mSnap, eSnap] = await Promise.all([
+        getDocs(collection(db, "milkReceipts")),
+        getDocs(collection(db, "employees"))
+      ]);
+
+      const filterSel = document.getElementById("mkFilterSite");
+      const compSel = document.getElementById("mkCompany");
+      const sites = new Set();
+      eSnap.forEach(d => { if (d.data().company) sites.add(d.data().company.trim()); });
+      mSnap.forEach(d => { if (d.data().company) sites.add(d.data().company.trim()); });
+
+      const curFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="">All Sites / Companies</option>`;
+      sites.forEach(s => {
+        filterSel.innerHTML += `<option value="${s}" ${curFilter === s ? "selected" : ""}>${s}</option>`;
+        if (!Array.from(compSel.options).some(o => o.value.toLowerCase() === s.toLowerCase())) {
+          compSel.innerHTML += `<option value="${s}">${s}</option>`;
+        }
+      });
+
+      const rows = [];
+      mSnap.forEach(d => {
+        const x = d.data();
+        if (curFilter && (x.company || "").toLowerCase() !== curFilter.toLowerCase()) return;
+        rows.push({ id: d.id, ...x });
+      });
+      rows.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      let total = 0;
+      const tb = document.getElementById("milkTableBody");
+      tb.innerHTML = rows.map((r, i) => {
+        const q = parseFloat(r.qty) || 0;
+        total += q;
+        return `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold">${i + 1}</td>
+          <td class="py-2 px-2">${r.date || "-"}</td>
+          <td class="py-2 px-2 font-semibold">${r.company || "-"}</td>
+          <td class="py-2 px-2 font-mono text-[#0078d4]">${r.dcNumber || "-"}</td>
+          <td class="py-2 px-2 text-right font-bold">${q}</td>
+          <td class="py-2 px-2 text-[11px] text-[#605e5c]">${r.addedBy || "Admin"}</td>
+          <td class="py-2 px-2 text-right"><button onclick="delMilk('${r.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7" class="py-4 text-center text-[#605e5c]">No milk entries yet.</td></tr>`;
+
+      document.getElementById("adminMilkTotal").textContent = total.toFixed(2);
+      document.getElementById("milkTableFoot").innerHTML = `
+        <tr>
+          <td colspan="4" class="py-2 px-2 text-right text-[#201f1e]">Total Received:</td>
+          <td class="py-2 px-2 text-right text-[#0078d4] text-sm">${total.toFixed(2)} Ltr</td>
+          <td colspan="2"></td>
+        </tr>`;
+
+      const pBody = document.getElementById("milkPermBody");
+      pBody.innerHTML = "";
+      eSnap.forEach(d => {
+        const e = d.data();
+        const allow = e.canAddMilk === true;
+        pBody.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-2 font-semibold text-[#0078d4]">${e.empId || d.id}</td>
+          <td class="py-2 px-2">${e.fullName || e.username}</td>
+          <td class="py-2 px-2">${e.company || "-"}</td>
+          <td class="py-2 px-2 text-right">
+            <button onclick="toggleMilkPerm('${d.id}', ${!allow})"
+                    class="px-3 py-1 text-[10px] font-bold border ${allow ? 'bg-[#dff6dd] text-[#107c10] border-[#107c10]/30' : 'bg-[#f3f2f1] text-[#605e5c] border-[#c8c6c4]'}">
+              ${allow ? "Allowed (View + Add)" : "View Only"}
+            </button>
+          </td>
+        </tr>`;
+      });
     };
 
     // 5. OTP RESETS
