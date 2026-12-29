@@ -120,6 +120,11 @@
         <span class="text-sm font-bold text-slate-700">My Attendance &amp; OT</span>
       </button>
 
+      <button onclick="openMilkModal()" class="w-full bg-white rounded-2xl border border-slate-200/80 py-4 px-5 flex items-center justify-center gap-3 shadow-sm active:scale-[0.99] transition">
+        <i class="fa-solid fa-bottle-droplet text-2xl text-[#2e7d32]"></i>
+        <span class="text-sm font-bold text-slate-700">Milk Consumption</span>
+      </button>
+
       <button onclick="openMedicalModal()" class="w-full bg-white rounded-2xl border border-slate-200/80 py-4 px-5 flex items-center justify-center gap-3 shadow-sm active:scale-[0.99] transition">
         <i class="fa-regular fa-clipboard text-2xl text-[#2e7d32]"></i>
         <span class="text-sm font-bold text-slate-700">Medical Report</span>
@@ -137,6 +142,7 @@
         <nav class="space-y-2 text-sm">
           <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Home</button>
           <button onclick="closeMenu(); openMyAttendanceModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-regular fa-calendar-check w-5"></i> My Attendance &amp; OT</button>
+          <button onclick="closeMenu(); openMilkModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-bottle-droplet w-5"></i> Milk Consumption</button>
           <button onclick="closeMenu(); openModal('resetOtpModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
           <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Contact Admin</button>
         </nav>
@@ -158,6 +164,41 @@
           <div id="myAttSummary" class="text-xs"></div>
         </div>
         <div id="myAttGrid" class="grid grid-cols-5 gap-2 pt-1"></div>
+      </div>
+    </div>
+
+    <!-- MILK CONSUMPTION MODAL (VIEW ONLY; ADD IF ADMIN APPROVES) -->
+    <div id="milkModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="text-lg font-extrabold text-[#062454]">Milk Consumption</h3>
+          <button onclick="closeModal('milkModal')" class="text-2xl text-slate-400">&times;</button>
+        </div>
+
+        <form id="opMilkForm" class="hidden bg-green-50 border border-green-200 rounded-2xl p-3 space-y-2 text-xs">
+          <p class="font-bold text-green-800">Add Milk Received (Admin Approved)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="opMkDate" type="date" required class="px-2.5 py-2 border rounded-xl bg-white" />
+            <input id="opMkQty" type="number" step="0.01" required placeholder="Qty (Ltr)" class="px-2.5 py-2 border rounded-xl bg-white font-bold" />
+          </div>
+          <input id="opMkDc" required placeholder="DC Number" class="w-full px-2.5 py-2 border rounded-xl bg-white" />
+          <button type="submit" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded-xl">Save Milk Entry</button>
+        </form>
+
+        <div class="overflow-x-auto border rounded-xl">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-[#062454]">
+              <tr>
+                <th class="p-2 text-left">Sl</th>
+                <th class="p-2 text-left">Date</th>
+                <th class="p-2 text-left">DC No</th>
+                <th class="p-2 text-right">Ltr</th>
+              </tr>
+            </thead>
+            <tbody id="opMilkBody" class="divide-y"></tbody>
+            <tfoot id="opMilkFoot" class="bg-slate-50 font-black border-t-2"></tfoot>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -379,7 +420,59 @@
       }
     };
 
-    // 3. DC Receipt
+    // 3. Milk Consumption (View Only; Add if Admin Allows)
+    window.openMilkModal = async () => {
+      openModal("milkModal");
+      const empSnap = await getDoc(doc(db, "employees", currentEmp.username.toLowerCase()));
+      const canAdd = empSnap.exists() && empSnap.data().canAddMilk === true;
+      const form = document.getElementById("opMilkForm");
+      if (canAdd) {
+        form.classList.remove("hidden");
+        const dInp = document.getElementById("opMkDate");
+        if (!dInp.value) dInp.value = new Date().toISOString().slice(0, 10);
+      } else {
+        form.classList.add("hidden");
+      }
+
+      const snap = await getDocs(collection(db, "milkReceipts"));
+      const rows = [];
+      snap.forEach(d => {
+        const x = d.data();
+        if ((x.company || "").trim().toLowerCase() === (currentEmp.company || "").trim().toLowerCase()) rows.push(x);
+      });
+      rows.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      let total = 0;
+      document.getElementById("opMilkBody").innerHTML = rows.map((r, i) => {
+        const q = parseFloat(r.qty) || 0;
+        total += q;
+        return `<tr>
+          <td class="p-2 font-bold">${i + 1}</td>
+          <td class="p-2">${r.date || "-"}</td>
+          <td class="p-2 font-mono">${r.dcNumber || "-"}</td>
+          <td class="p-2 text-right font-bold text-green-700">${q}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No milk records yet.</td></tr>`;
+
+      document.getElementById("opMilkFoot").innerHTML = `<tr><td colspan="3" class="p-2 text-right">Total:</td><td class="p-2 text-right text-[#062454]">${total.toFixed(2)} Ltr</td></tr>`;
+    };
+
+    document.getElementById("opMilkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "milkReceipts"), {
+        company: currentEmp.company,
+        date: document.getElementById("opMkDate").value,
+        dcNumber: document.getElementById("opMkDc").value.trim(),
+        qty: parseFloat(document.getElementById("opMkQty").value) || 0,
+        addedBy: currentEmp.fullName || currentEmp.username,
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      showStatus("Milk received entry added!");
+      openMilkModal();
+    });
+
+    // 4. DC Receipt
     window.openDCModal = async () => {
       openModal("dcModal");
       const box = document.getElementById("dcContent"); box.innerHTML = "Loading...";
@@ -391,7 +484,7 @@
       if (!box.innerHTML) box.innerHTML = `<p class="text-slate-400 text-center py-4">No DC receipts for your site yet.</p>`;
     };
 
-    // 4. Machine Reading
+    // 5. Machine Reading
     window.openReadingModal = async () => {
       openModal("readingModal");
       const sel = document.getElementById("machineSelect");
@@ -438,7 +531,7 @@
       closeModal("readingModal"); showStatus(`Saved ${m.machineNumber} readings!`);
     };
 
-    // 5. Consumption Entry (5 columns + DC Rec.)
+    // 6. Consumption Entry (5 columns + DC Rec.)
     window.openConsumptionModal = async () => {
       openModal("consumptionModal");
       document.getElementById("ceDateHeader").textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -498,7 +591,7 @@
       closeModal("consumptionModal"); showStatus(`Saved ${summaryParts.length} consumption entries!`);
     };
 
-    // 6. Medical Report & OTP
+    // 7. Medical Report & OTP
     window.openMedicalModal = () => { document.getElementById("medTestShow").textContent = currentEmp.medTestDate || "Not Set"; document.getElementById("medExpShow").textContent = currentEmp.medExpiryDate || "Not Set"; openModal("medicalModal"); };
     window.requestAdminOTP = async () => {
       const user = (document.getElementById("rpUser").value || currentEmp?.username || "").trim().toLowerCase();
