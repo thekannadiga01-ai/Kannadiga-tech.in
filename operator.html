@@ -167,7 +167,7 @@
       </div>
     </div>
 
-    <!-- MILK CONSUMPTION MODAL (VIEW ONLY; ADD IF ADMIN APPROVES) -->
+    <!-- MILK CONSUMPTION MODAL -->
     <div id="milkModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
         <div class="flex justify-between items-center border-b pb-2">
@@ -511,24 +511,57 @@
       btn.classList.remove("hidden");
       bevs.forEach((bev, i) => {
         const openVal = prevReadings[bev] || 0;
-        list.innerHTML += `<div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50"><div class="flex justify-between items-center mb-1.5"><span class="text-xs font-extrabold text-[#062454]">${i + 1}. ${bev}</span><span id="cons-${i}" class="text-[11px] font-bold text-green-700">Cons: 0</span></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-slate-500">Opening / Prev</label><input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold" /></div><div><label class="block text-[10px] text-slate-500">Closing Reading</label><input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" /></div></div></div>`;
+        list.innerHTML += `<div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50"><div class="flex justify-between items-center mb-1.5"><span class="text-xs font-extrabold text-[#062454]">${i + 1}. ${bev}</span><span id="cons-${i}" class="text-[11px] font-bold text-green-700">Cups: 0</span></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-slate-500">Opening / Prev</label><input id="open-${i}" value="${openVal}" readonly class="w-full px-2.5 py-1.5 bg-slate-200/70 border rounded-lg text-xs font-bold" /></div><div><label class="block text-[10px] text-slate-500">Closing Reading</label><input id="close-${i}" type="number" oninput="calcBevCons(${i})" placeholder="Enter closing" class="w-full px-2.5 py-1.5 bg-white border rounded-lg text-xs font-bold" /></div></div></div>`;
       });
     };
+
     window.calcBevCons = (i) => {
       const o = parseFloat(document.getElementById("open-" + i).value) || 0, c = parseFloat(document.getElementById("close-" + i).value) || 0;
-      document.getElementById("cons-" + i).textContent = c >= o ? `Cons: ${c - o}` : "Cons: Invalid";
+      document.getElementById("cons-" + i).textContent = c >= o ? `Cups: ${c - o}` : "Invalid";
     };
+
     window.saveMachineReading = async () => {
-      const key = document.getElementById("machineSelect").value, m = machinesMap[key]; if (!m) return;
-      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS, newReadings = { ...(m.readings || {}) }, parts = [];
+      const key = document.getElementById("machineSelect").value;
+      const m = machinesMap[key];
+      if (!m) return;
+      const bevs = m.machineType === "FLTR" ? FLTR_BEVS : INDP_BEVS;
+      const newReadings = { ...(m.readings || {}) };
+      const parts = [];
+      const beverageReadings = [];
+
       for (let i = 0; i < bevs.length; i++) {
-        const bev = bevs[i], o = parseFloat(document.getElementById("open-" + i).value) || 0, cStr = document.getElementById("close-" + i).value;
-        if (cStr !== "") { const c = parseFloat(cStr); if (c < o) { showStatus(`${bev}: Closing must be >= Opening`, true); return; } newReadings[bev] = c; parts.push(`${bev}: ${o}->${c} (${c - o})`); }
+        const bev = bevs[i];
+        const o = parseFloat(document.getElementById("open-" + i).value) || 0;
+        const cStr = document.getElementById("close-" + i).value;
+        if (cStr !== "") {
+          const c = parseFloat(cStr);
+          if (c < o) { showStatus(`${bev}: Closing must be >= Opening`, true); return; }
+          const cups = c - o;
+          newReadings[bev] = c;
+          parts.push(`${bev}: ${o}->${c} (${cups})`);
+          beverageReadings.push({ name: bev, open: o, close: c, cups });
+        }
       }
       if (!parts.length) { showStatus("Enter at least one closing reading.", true); return; }
+
       await updateDoc(doc(db, "machines", key), { readings: newReadings, updatedAt: serverTimestamp() });
-      await addDoc(collection(db, "operatorLogs"), { type: "Machine Reading", username: currentEmp.username, empName: currentEmp.fullName, company: currentEmp.company, machine: `${m.machineNumber} (${m.machineType})`, summary: parts.join(", "), status: "Pending", dateStr: new Date().toLocaleString(), createdAt: serverTimestamp() });
-      closeModal("readingModal"); showStatus(`Saved ${m.machineNumber} readings!`);
+      await addDoc(collection(db, "operatorLogs"), {
+        type: "Machine Reading",
+        username: currentEmp.username,
+        empName: currentEmp.fullName,
+        company: currentEmp.company,
+        machine: `${m.machineNumber} (${m.machineType})`,
+        machineNumber: m.machineNumber,
+        machineType: m.machineType,
+        beverageReadings,
+        summary: parts.join(", "),
+        status: "OK",
+        dateStr: new Date().toLocaleDateString("en-GB"),
+        createdAt: serverTimestamp()
+      });
+
+      closeModal("readingModal");
+      showStatus(`Saved ${m.machineNumber} readings!`);
     };
 
     // 6. Consumption Entry (5 columns + DC Rec.)
