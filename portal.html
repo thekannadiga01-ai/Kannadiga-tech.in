@@ -9,7 +9,6 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- MAIN COMPANY PORTAL -->
   <div id="portalApp" class="min-h-screen flex flex-col">
     <header class="bg-[#062454] text-white px-5 h-14 flex items-center justify-between sticky top-0 z-30 shadow">
       <div class="flex items-center gap-3">
@@ -31,7 +30,6 @@
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
-      <!-- Welcome + Pill Nav -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-[#062454]">Welcome, <span id="welcomeName">Admin</span></h2>
@@ -39,7 +37,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="switchPortalTab('pAttTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap" data-tab="pAttTab">
-            <i class="fa-regular fa-calendar-check mr-1"></i> Attendance Sheet
+            <i class="fa-regular fa-calendar-check mr-1"></i> Attendance &amp; OT
           </button>
           <button onclick="switchPortalTab('pDcTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pDcTab">
             <i class="fa-regular fa-file-lines mr-1"></i> DC Receipts
@@ -50,12 +48,15 @@
         </div>
       </div>
 
-      <!-- ATTENDANCE SHEET TAB -->
+      <!-- ATTENDANCE & OT HOURS TAB -->
       <section id="pAttTab" class="space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h3 class="text-base font-extrabold text-[#062454]">Monthly Attendance Sheet</h3>
-            <p class="text-[11px] text-slate-500">P = Present &bull; L = Leave &bull; A = Absent &bull; WO = Week Off &bull; H = Holiday</p>
+            <h3 class="text-base font-extrabold text-[#062454]">Monthly Attendance &amp; OT Hours Sheet</h3>
+            <p class="text-[11px] text-slate-500">
+              P = Present &bull; L = Leave &bull; A = Absent &bull; WO = Week Off &bull; H = Holiday
+              <span class="block font-bold text-[#062454] mt-0.5">Formula: Working Days = (Present + WO + Holiday) − Absent</span>
+            </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <input id="pAttMonth" type="month" class="px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-slate-50" />
@@ -64,18 +65,26 @@
         </div>
 
         <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Total Attendance</p>
-            <p id="kpiTotalAtt" class="text-2xl font-black text-[#062454] mt-1">0</p>
+            <p class="text-[11px] font-semibold text-slate-500">Working Days</p>
+            <p id="kpiWorkingDays" class="text-2xl font-black text-[#062454] mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Total OT Hours</p>
+            <p id="kpiTotalOT" class="text-2xl font-black text-orange-600 mt-1">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500">Present (P)</p>
             <p id="kpiPresentAtt" class="text-2xl font-black text-green-600 mt-1">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Leave (L)</p>
-            <p id="kpiLeaveAtt" class="text-2xl font-black text-amber-600 mt-1">0</p>
+            <p class="text-[11px] font-semibold text-slate-500">Week Off (WO)</p>
+            <p id="kpiWoAtt" class="text-2xl font-black text-blue-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Holiday (H)</p>
+            <p id="kpiHolidayAtt" class="text-2xl font-black text-purple-600 mt-1">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500">Absent (A)</p>
@@ -137,19 +146,12 @@
     let activeCompany = "";
     let allSiteDCs = [];
 
-    // Strict Access Guard: verify user exists in Admin -> Company Admins
     (async function verifyPortalAuth() {
       const portalUser = localStorage.getItem("kbfs_portal_user");
-      if (!portalUser) {
-        window.location.href = "login.html";
-        return;
-      }
+      if (!portalUser) { window.location.href = "login.html"; return; }
       try {
         const snap = await getDoc(doc(db, "companyAdmins", portalUser));
-        if (!snap.exists()) {
-          logoutPortal();
-          return;
-        }
+        if (!snap.exists()) { logoutPortal(); return; }
         const admin = snap.data();
         activeCompany = (admin.company || "").trim();
         document.getElementById("headerAdminName").textContent = admin.fullName || portalUser;
@@ -160,10 +162,7 @@
         const now = new Date();
         document.getElementById("pAttMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
         loadPortalAttendance();
-      } catch (err) {
-        console.error(err);
-        logoutPortal();
-      }
+      } catch (err) { logoutPortal(); }
     })();
 
     window.logoutPortal = () => {
@@ -185,41 +184,61 @@
       if (tabId === "pReadTab") loadPortalReadings();
     };
 
-    // ---- MONTHLY DAY-WISE ATTENDANCE SHEET ----
+    // ---- MONTHLY ATTENDANCE + OT HOURS ----
     window.loadPortalAttendance = async () => {
       const monthStr = document.getElementById("pAttMonth").value;
       const [year, month] = monthStr.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
-      let head = `<tr><th class="p-2 text-left sticky left-0 bg-slate-100 z-10 min-w-[140px]">Operator</th>`;
-      for (let d = 1; d <= daysInMonth; d++) head += `<th class="p-1 text-center min-w-[28px]">${d}</th>`;
+      let head = `<tr><th class="p-2 text-left sticky left-0 bg-slate-100 z-10 min-w-[165px]">Employee Details</th>`;
+      for (let d = 1; d <= daysInMonth; d++) head += `<th class="p-1 text-center min-w-[30px]">${d}</th>`;
       head += `
-        <th class="p-2 text-center bg-slate-200 text-[#062454]">Total</th>
         <th class="p-2 text-center bg-green-50 text-green-700">P</th>
+        <th class="p-2 text-center bg-blue-50 text-blue-700">WO</th>
+        <th class="p-2 text-center bg-purple-50 text-purple-700">H</th>
         <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
         <th class="p-2 text-center bg-red-50 text-red-700">A</th>
-        <th class="p-2 text-center bg-blue-50 text-blue-700">WO</th>
+        <th class="p-2 text-center bg-[#062454] text-white min-w-[85px]">Work Days<br><span class="text-[9px] font-normal">(P+WO+H-A)</span></th>
+        <th class="p-2 text-center bg-orange-100 text-orange-800 min-w-[75px]">Total OT<br><span class="text-[9px] font-normal">(Hrs)</span></th>
       </tr>`;
       document.getElementById("portalAttHead").innerHTML = head;
 
-      const snap = await getDocs(collection(db, "attendance"));
+      const [attSnap, empSnap] = await Promise.all([
+        getDocs(collection(db, "attendance")),
+        getDocs(collection(db, "employees"))
+      ]);
+      const empMap = {};
+      empSnap.forEach(d => {
+        const e = d.data();
+        empMap[(e.username || d.id).trim().toLowerCase()] = e;
+      });
+
       const tbody = document.getElementById("portalAttBody");
       tbody.innerHTML = "";
-      let count = 0, sumTotal = 0, sumP = 0, sumL = 0, sumA = 0;
+      let count = 0, sumWorking = 0, sumOT = 0, sumP = 0, sumWO = 0, sumH = 0, sumA = 0;
 
-      snap.forEach(d => {
+      attSnap.forEach(d => {
         const a = d.data();
         if (a.month !== monthStr) return;
         if (activeCompany && (a.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
 
         count++;
+        const u = (a.username || "").trim().toLowerCase();
+        const emp = empMap[u] || {};
+        const empId = emp.empId || u.toUpperCase();
+        const phone = emp.phone || "-";
+        const fullName = a.empName || emp.fullName || a.username;
         const days = a.days || {};
-        let p = 0, l = 0, ab = 0, wo = 0, h = 0;
+        const otDays = a.otDays || {};
+        let p = 0, l = 0, ab = 0, wo = 0, h = 0, rowOT = 0;
 
-        let row = `<tr>
-          <td class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r">
-            ${a.empName || a.username}
-            <span class="block text-[10px] font-normal text-slate-400">${a.company || ""}</span>
+        // ROW 1: ATTENDANCE
+        let row = `<tr class="border-t-2 border-slate-200">
+          <td rowspan="2" class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r align-middle">
+            ${fullName}
+            <span class="block text-[10px] font-semibold text-blue-700">${empId}</span>
+            <span class="block text-[10px] font-normal text-slate-500">${phone} • ${a.company || ""}</span>
+            <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] font-bold bg-orange-50 text-orange-700 rounded">Line 2: OT Hrs</span>
           </td>`;
 
         for (let day = 1; day <= daysInMonth; day++) {
@@ -236,34 +255,50 @@
             v === "A"  ? "bg-red-50 text-red-700" :
             v === "WO" ? "bg-blue-50 text-blue-700" :
             v === "H"  ? "bg-purple-50 text-purple-700" : "text-slate-400";
-
           row += `<td class="p-1 text-center font-bold text-[11px] ${cls}">${v}</td>`;
         }
 
-        const rowTotal = p + l + ab + wo + h;
-        sumTotal += rowTotal; sumP += p; sumL += l; sumA += ab;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ov = parseFloat(otDays[day]) || 0;
+          rowOT += ov;
+        }
+
+        const workingDays = (p + wo + h) - ab;
+        sumWorking += workingDays; sumOT += rowOT; sumP += p; sumWO += wo; sumH += h; sumA += ab;
 
         row += `
-          <td class="p-2 text-center font-black text-[#062454] bg-slate-50">${rowTotal}</td>
-          <td class="p-2 text-center font-bold text-green-700 bg-green-50/40">${p}</td>
-          <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/40">${l}</td>
-          <td class="p-2 text-center font-bold text-red-700 bg-red-50/40">${ab}</td>
-          <td class="p-2 text-center font-bold text-blue-700 bg-blue-50/40">${wo}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-green-700 bg-green-50/40 align-middle">${p}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-blue-700 bg-blue-50/40 align-middle">${wo}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-purple-700 bg-purple-50/40 align-middle">${h}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-amber-700 bg-amber-50/40 align-middle">${l}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-red-700 bg-red-50/40 align-middle">${ab}</td>
+          <td rowspan="2" class="p-2 text-center font-black text-base text-[#062454] bg-slate-100 align-middle">${workingDays}</td>
+          <td rowspan="2" class="p-2 text-center font-black text-base text-orange-700 bg-orange-50 align-middle">${rowOT.toFixed(1)}</td>
         </tr>`;
+
+        // ROW 2: OT HOURS
+        row += `<tr class="bg-orange-50/40">`;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ov = otDays[day];
+          row += `<td class="p-0.5 text-center text-[10px] font-bold ${ov ? "text-orange-700" : "text-slate-300"}">${ov ? ov + "h" : "-"}</td>`;
+        }
+        row += `</tr>`;
+
         tbody.innerHTML += row;
       });
 
-      document.getElementById("kpiTotalAtt").textContent = sumTotal;
+      document.getElementById("kpiWorkingDays").textContent = sumWorking;
+      document.getElementById("kpiTotalOT").textContent = sumOT.toFixed(1);
       document.getElementById("kpiPresentAtt").textContent = sumP;
-      document.getElementById("kpiLeaveAtt").textContent = sumL;
+      document.getElementById("kpiWoAtt").textContent = sumWO;
+      document.getElementById("kpiHolidayAtt").textContent = sumH;
       document.getElementById("kpiAbsentAtt").textContent = sumA;
 
       if (!count) {
-        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-6 text-center text-slate-400">No attendance published for ${monthStr}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 8}" class="p-6 text-center text-slate-400">No attendance published for ${monthStr}.</td></tr>`;
       }
     };
 
-    // ---- DC RECEIPTS ----
     async function loadPortalDC() {
       const snap = await getDocs(collection(db, "dcReceipts"));
       allSiteDCs = [];
@@ -290,7 +325,6 @@
       });
     };
 
-    // ---- MACHINE READINGS ----
     async function loadPortalReadings() {
       const snap = await getDocs(collection(db, "operatorLogs"));
       const tbody = document.getElementById("pReadBody");
