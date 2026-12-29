@@ -39,6 +39,9 @@
           <button onclick="switchPortalTab('pAttTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap" data-tab="pAttTab">
             <i class="fa-regular fa-calendar-check mr-1"></i> Attendance &amp; OT
           </button>
+          <button onclick="switchPortalTab('pMilkTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pMilkTab">
+            <i class="fa-solid fa-bottle-droplet mr-1"></i> Milk Consumption
+          </button>
           <button onclick="switchPortalTab('pDcTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pDcTab">
             <i class="fa-regular fa-file-lines mr-1"></i> DC Receipts
           </button>
@@ -64,7 +67,6 @@
           </div>
         </div>
 
-        <!-- KPI Summary Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500">Working Days</p>
@@ -99,6 +101,30 @@
               <tbody id="portalAttBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- MILK CONSUMPTION TAB (VIEW ONLY) -->
+      <section id="pMilkTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-base font-extrabold text-[#062454]">Daily-wise Milk Received (View Only)</h3>
+          <span class="text-xs font-bold bg-blue-50 text-[#062454] px-3 py-1 rounded-full">
+            Total Received: <b id="pMilkTotal">0</b> Ltr
+          </span>
+        </div>
+        <div class="overflow-x-auto border rounded-xl">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-100 text-[#062454]">
+              <tr>
+                <th class="p-2 text-left">Sl No</th>
+                <th class="p-2 text-left">Date</th>
+                <th class="p-2 text-left">DC Number</th>
+                <th class="p-2 text-right">Received (Ltr)</th>
+              </tr>
+            </thead>
+            <tbody id="pMilkBody" class="divide-y"></tbody>
+            <tfoot id="pMilkFoot" class="bg-slate-50 font-black border-t-2"></tfoot>
+          </table>
         </div>
       </section>
 
@@ -173,18 +199,18 @@
     };
 
     window.switchPortalTab = (tabId) => {
-      ["pAttTab", "pDcTab", "pReadTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["pAttTab", "pMilkTab", "pDcTab", "pReadTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
       document.querySelectorAll(".ptab-btn").forEach(btn => {
         btn.className = btn.dataset.tab === tabId
           ? "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap"
           : "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap";
       });
+      if (tabId === "pMilkTab") loadPortalMilk();
       if (tabId === "pDcTab") loadPortalDC();
       if (tabId === "pReadTab") loadPortalReadings();
     };
 
-    // ---- MONTHLY ATTENDANCE + OT HOURS ----
     window.loadPortalAttendance = async () => {
       const monthStr = document.getElementById("pAttMonth").value;
       const [year, month] = monthStr.split("-").map(Number);
@@ -232,7 +258,6 @@
         const otDays = a.otDays || {};
         let p = 0, l = 0, ab = 0, wo = 0, h = 0, rowOT = 0;
 
-        // ROW 1: ATTENDANCE
         let row = `<tr class="border-t-2 border-slate-200">
           <td rowspan="2" class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r align-middle">
             ${fullName}
@@ -259,8 +284,7 @@
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
-          const ov = parseFloat(otDays[day]) || 0;
-          rowOT += ov;
+          rowOT += parseFloat(otDays[day]) || 0;
         }
 
         const workingDays = (p + wo + h) - ab;
@@ -276,7 +300,6 @@
           <td rowspan="2" class="p-2 text-center font-black text-base text-orange-700 bg-orange-50 align-middle">${rowOT.toFixed(1)}</td>
         </tr>`;
 
-        // ROW 2: OT HOURS
         row += `<tr class="bg-orange-50/40">`;
         for (let day = 1; day <= daysInMonth; day++) {
           const ov = otDays[day];
@@ -298,6 +321,31 @@
         tbody.innerHTML = `<tr><td colspan="${daysInMonth + 8}" class="p-6 text-center text-slate-400">No attendance published for ${monthStr}.</td></tr>`;
       }
     };
+
+    async function loadPortalMilk() {
+      const snap = await getDocs(collection(db, "milkReceipts"));
+      const rows = [];
+      snap.forEach(d => {
+        const x = d.data();
+        if (!activeCompany || (x.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) rows.push(x);
+      });
+      rows.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      let total = 0;
+      document.getElementById("pMilkBody").innerHTML = rows.map((r, i) => {
+        const q = parseFloat(r.qty) || 0;
+        total += q;
+        return `<tr>
+          <td class="p-2 font-bold">${i + 1}</td>
+          <td class="p-2">${r.date || "-"}</td>
+          <td class="p-2 font-mono font-semibold text-[#062454]">${r.dcNumber || "-"}</td>
+          <td class="p-2 text-right font-bold text-green-700">${q}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No milk records yet.</td></tr>`;
+
+      document.getElementById("pMilkTotal").textContent = total.toFixed(2);
+      document.getElementById("pMilkFoot").innerHTML = `<tr><td colspan="3" class="p-2 text-right">Total Received:</td><td class="p-2 text-right text-[#062454]">${total.toFixed(2)} Ltr</td></tr>`;
+    }
 
     async function loadPortalDC() {
       const snap = await getDocs(collection(db, "dcReceipts"));
