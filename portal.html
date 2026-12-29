@@ -7,696 +7,326 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="bg-[#f4f7fb] text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="bg-[#062454] text-white px-4 sm:px-6 h-14 flex items-center justify-between sticky top-0 z-30 shadow-md">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-white text-[#062454] flex items-center justify-center font-black text-sm">
-        K<span class="text-orange-500">.</span>
+  <!-- COMPANY LOGIN -->
+  <div id="portalLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#062454]">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#062454] text-yellow-400 flex items-center justify-center font-black text-xl mb-2">K.</div>
+        <h1 class="text-xl font-extrabold text-[#062454]">Company Portal</h1>
+        <p class="text-xs text-slate-500">Kannadiga-Tech Client Workspace</p>
       </div>
-      <div class="leading-tight">
-        <h1 class="text-sm font-extrabold tracking-tight">Kannadiga-Tech</h1>
-        <p class="text-[10px] text-sky-200">Company Portal Workspace</p>
-      </div>
+      <form id="portalLoginForm" class="space-y-3 text-sm">
+        <input id="pCompany" required placeholder="Company / Site Name (or 'all')" class="w-full px-3.5 py-2.5 border rounded-xl" />
+        <input id="pPass" type="password" placeholder="Password (optional)" class="w-full px-3.5 py-2.5 border rounded-xl" />
+        <button type="submit" class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-2.5 rounded-xl">Enter Portal</button>
+      </form>
     </div>
+  </div>
 
-    <div class="flex items-center gap-3">
-      <div class="hidden sm:block text-right leading-tight">
-        <p id="headerUser" class="text-xs font-bold">Loading...</p>
-        <p id="headerSite" class="text-[10px] text-yellow-300 font-semibold uppercase">-</p>
-      </div>
-      <button onclick="logoutPortal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-      </button>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
-
-    <!-- Welcome & Tabs -->
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-      <div>
-        <h2 class="text-lg font-extrabold text-[#062454]">Welcome, <span id="welcomeName">Partner</span></h2>
-        <p class="text-xs text-slate-500">Site / Company: <b id="welcomeSite" class="text-[#062454]">All Sites</b></p>
-      </div>
-      <div class="flex flex-wrap gap-2 text-xs font-bold">
-        <button onclick="switchTab('dashboard')" class="tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition" id="tab-dashboard">
-          <i class="fa-solid fa-chart-pie mr-1"></i> Dashboard
-        </button>
-        <button onclick="switchTab('stocks')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-stocks">
-          <i class="fa-solid fa-boxes-stacked mr-1"></i> Stock Inventory
-        </button>
-        <button onclick="switchTab('dc')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-dc">
-          <i class="fa-solid fa-file-invoice mr-1"></i> DC Receipts
-        </button>
-        <button onclick="switchTab('machines')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-machines">
-          <i class="fa-solid fa-mug-hot mr-1"></i> Machines
-        </button>
-        <button onclick="switchTab('readings')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-readings">
-          <i class="fa-solid fa-gauge-high mr-1"></i> Machine Readings
-        </button>
-        <button onclick="switchTab('details')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="tab-details">
-          <i class="fa-solid fa-users mr-1"></i> Emp Details
-        </button>
-      </div>
-    </div>
-
-    <!-- ADMIN SITE FILTER (Shown only when Super Admin logs into Company Portal) -->
-    <div id="adminSiteFilterWrap" class="hidden bg-white px-4 py-3 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-3 text-xs">
-      <label class="font-bold text-[#062454]"><i class="fa-solid fa-filter mr-1"></i> Filter Site:</label>
-      <select id="adminSiteFilter" onchange="applySiteFilter()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50">
-        <option value="">All Corporate Sites</option>
-      </select>
-    </div>
-
-    <!-- 0. DASHBOARD PANEL -->
-    <section id="panel-dashboard" class="space-y-4">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#062454] flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-mug-hot"></i>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-slate-500">Total Machines</p>
-            <p id="kpiMachines" class="text-xl font-extrabold text-[#062454]">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-green-50 text-green-700 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-user-check"></i>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-slate-500">Active Employees</p>
-            <p id="kpiEmployees" class="text-xl font-extrabold text-green-700">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-boxes-stacked"></i>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-slate-500">Stock Items</p>
-            <p id="kpiStocks" class="text-xl font-extrabold text-[#062454]">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-file-invoice"></i>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-slate-500">DC Receipts</p>
-            <p id="kpiDC" class="text-xl font-extrabold text-[#062454]">0</p>
-          </div>
+  <!-- MAIN COMPANY PORTAL -->
+  <div id="portalApp" class="hidden min-h-screen flex flex-col">
+    <header class="bg-[#062454] text-white px-5 h-14 flex items-center justify-between sticky top-0 z-30 shadow">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white text-[#062454] flex items-center justify-center font-black text-base">K.</div>
+        <div class="leading-tight">
+          <h1 class="font-extrabold text-sm">Kannadiga-Tech</h1>
+          <p class="text-[10px] text-sky-200">Company Portal Workspace</p>
         </div>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Quick Stock Summary -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-[#062454]">Current Stock Summary</h3>
-            <button onclick="switchTab('stocks')" class="text-[11px] font-bold text-[#0078d4] hover:underline">View All</button>
-          </div>
-          <table class="w-full text-xs text-left">
-            <thead>
-              <tr class="border-b bg-slate-50 text-slate-600">
-                <th class="py-2 px-2">Item</th>
-                <th class="py-2 px-2 text-right">Opening</th>
-                <th class="py-2 px-2 text-right">Closing</th>
-              </tr>
-            </thead>
-            <tbody id="dashStockBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+      <div class="flex items-center gap-3">
+        <div class="text-right leading-tight hidden sm:block">
+          <p class="text-xs font-bold">Admin</p>
+          <p id="portalSiteLabel" class="text-[10px] text-yellow-300 font-semibold uppercase">ALL SITES</p>
         </div>
-
-        <!-- Recent Machine Readings -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-[#062454]">Recent Machine Readings</h3>
-            <button onclick="switchTab('readings')" class="text-[11px] font-bold text-[#0078d4] hover:underline">View All</button>
-          </div>
-          <table class="w-full text-xs text-left">
-            <thead>
-              <tr class="border-b bg-slate-50 text-slate-600">
-                <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">Operator</th>
-                <th class="py-2 px-2">Readings</th>
-              </tr>
-            </thead>
-            <tbody id="dashReadingsBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <button onclick="logoutPortal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
       </div>
-    </section>
+    </header>
 
-    <!-- 1. STOCK INVENTORY PANEL -->
-    <section id="panel-stocks" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h3 class="text-sm font-extrabold text-[#062454]">Stock Inventory (Date-wise Operator Consumption)</h3>
-        <span class="text-[11px] text-slate-500">Formula: <b>Closing = Opening + Received − Total Consumption</b></span>
-      </div>
-      <table class="w-full text-xs text-left border-collapse">
-        <thead id="stocksHead">
-          <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">Site</th>
-            <th class="py-2.5 px-3">Item</th>
-            <th class="py-2.5 px-3">Opening Stock</th>
-            <th class="py-2.5 px-3">Received Stock</th>
-            <th class="py-2.5 px-3">Closing Stock</th>
-          </tr>
-        </thead>
-        <tbody id="stocksBody" class="divide-y divide-slate-100">
-          <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading stock inventory...</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 2. DC RECEIPTS PANEL (With DC Number Dropdown Filter) -->
-    <section id="panel-dc" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
+      <!-- Welcome + Pill Nav -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-extrabold text-[#062454]">DC Receipts</h3>
-          <p class="text-[11px] text-slate-500">Select a DC Number to view consumables received in that DC</p>
+          <h2 class="text-lg font-extrabold text-[#062454]">Welcome, <span id="welcomeName">Admin</span></h2>
+          <p class="text-xs text-slate-500">Site / Company: <b id="welcomeSite" class="text-[#062454]">All Corporate Sites</b></p>
         </div>
-        <div class="flex items-center gap-2 text-xs">
-          <label class="font-bold text-[#062454]">Select DC No:</label>
-          <select id="dcNumberFilter" onchange="renderDC()"
-                  class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50 min-w-[180px]">
-            <option value="">-- All DC Numbers --</option>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchPortalTab('pAttTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap" data-tab="pAttTab">
+            <i class="fa-regular fa-calendar-check mr-1"></i> Attendance Sheet
+          </button>
+          <button onclick="switchPortalTab('pDcTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pDcTab">
+            <i class="fa-regular fa-file-lines mr-1"></i> DC Receipts
+          </button>
+          <button onclick="switchPortalTab('pReadTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pReadTab">
+            <i class="fa-solid fa-gauge-high mr-1"></i> Machine Readings
+          </button>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE SHEET TAB -->
+      <section id="pAttTab" class="space-y-4">
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-[#062454]">Monthly Attendance Sheet</h3>
+            <p class="text-[11px] text-slate-500">P = Present &bull; L = Leave &bull; A = Absent &bull; WO = Week Off &bull; H = Holiday</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="portalSiteFilter" onchange="loadPortalAttendance()" class="px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-slate-50">
+              <option value="">All Corporate Sites</option>
+            </select>
+            <input id="pAttMonth" type="month" class="px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-slate-50" />
+            <button onclick="loadPortalAttendance()" class="bg-[#062454] hover:bg-[#0a367d] text-white font-bold px-4 py-2 rounded-xl">View Sheet</button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Total Attendance</p>
+            <p id="kpiTotalAtt" class="text-2xl font-black text-[#062454] mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Present (P)</p>
+            <p id="kpiPresentAtt" class="text-2xl font-black text-green-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Leave (L)</p>
+            <p id="kpiLeaveAtt" class="text-2xl font-black text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Absent (A)</p>
+            <p id="kpiAbsentAtt" class="text-2xl font-black text-red-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Day-wise Attendance Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full text-xs border-collapse">
+              <thead id="portalAttHead" class="bg-slate-100 text-[#062454]"></thead>
+              <tbody id="portalAttBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DC RECEIPTS TAB -->
+      <section id="pDcTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-base font-extrabold text-[#062454]">DC Receipts</h3>
+          <select id="pDcFilter" onchange="renderPortalDC()" class="px-3 py-1.5 border rounded-xl text-xs font-semibold bg-slate-50">
+            <option value="">All DC Numbers</option>
           </select>
         </div>
-      </div>
-
-      <table class="w-full text-xs text-left">
-        <thead>
-          <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">DC No</th>
-            <th class="py-2.5 px-3">Site / Company</th>
-            <th class="py-2.5 px-3">Item</th>
-            <th class="py-2.5 px-3">Qty</th>
-            <th class="py-2.5 px-3">Received Date</th>
-          </tr>
-        </thead>
-        <tbody id="dcBody" class="divide-y divide-slate-100">
-          <tr><td colspan="5" class="py-6 text-center text-slate-400">Loading DC receipts...</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 3. MACHINES PANEL -->
-    <section id="panel-machines" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Site Vending Machines</h3>
-      <table class="w-full text-xs text-left">
-        <thead>
-          <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">Machine Number</th>
-            <th class="py-2.5 px-3">Type</th>
-            <th class="py-2.5 px-3">Site / Company</th>
-          </tr>
-        </thead>
-        <tbody id="machinesBody" class="divide-y divide-slate-100">
-          <tr><td colspan="3" class="py-6 text-center text-slate-400">Loading machines...</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 3B. MONTHLY READING CONSUMPTION PANEL (Excel Sheet Format) -->
-    <section id="panel-readings" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h3 class="text-sm font-extrabold text-[#062454]">Monthly Reading Consumption (Excel Sheet View)</h3>
-            <p class="text-[11px] text-slate-500">Machine-wise &amp; beverage-wise consumption for the selected month</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs">
-            <label class="font-bold text-[#062454]">Month:</label>
-            <input id="readingMonthFilter" type="month" onchange="renderMachineReadings()"
-                   class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-[#062454] bg-slate-50" />
-          </div>
+        <div class="overflow-x-auto border rounded-xl">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-100 text-[#062454]">
+              <tr><th class="p-2 text-left">DC No</th><th class="p-2 text-left">Company</th><th class="p-2 text-left">Item</th><th class="p-2 text-center">Qty</th><th class="p-2 text-left">Date</th></tr>
+            </thead>
+            <tbody id="pDcBody" class="divide-y"></tbody>
+          </table>
         </div>
-        <table class="w-full text-xs text-left border border-slate-300 border-collapse">
-          <thead id="machineMonthlyHead"></thead>
-          <tbody id="machineMonthlyBody">
-            <tr><td class="py-6 text-center text-slate-400">Loading monthly consumption...</td></tr>
-          </tbody>
-          <tfoot id="machineMonthlyFoot"></tfoot>
-        </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. EMP DETAILS PANEL -->
-    <section id="panel-details" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto">
-      <h3 class="text-sm font-extrabold text-[#062454] mb-3">Emp Details</h3>
-      <table class="w-full text-xs text-left">
-        <thead>
-          <tr class="border-b bg-slate-50 text-slate-600">
-            <th class="py-2.5 px-3">Employee Name</th>
-            <th class="py-2.5 px-3">Emp ID</th>
-            <th class="py-2.5 px-3">Mobile Number</th>
-            <th class="py-2.5 px-3">Site / Company</th>
-            <th class="py-2.5 px-3">Last Login / Check-In Time</th>
-            <th class="py-2.5 px-3">Status</th>
-          </tr>
-        </thead>
-        <tbody id="empDetailsBody" class="divide-y divide-slate-100">
-          <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading employee details...</td></tr>
-        </tbody>
-      </table>
-    </section>
+      <!-- MACHINE READINGS TAB -->
+      <section id="pReadTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h3 class="text-base font-extrabold text-[#062454]">Machine Reading Logs</h3>
+        <div class="overflow-x-auto border rounded-xl">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-100 text-[#062454]">
+              <tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Operator</th><th class="p-2 text-left">Machine</th><th class="p-2 text-left">Summary</th></tr>
+            </thead>
+            <tbody id="pReadBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
 
-  </main>
-
-  <footer class="text-center py-4 text-[11px] text-slate-400">
-    © 2026 Kannadiga-Tech • Kannadiga Beverages &amp; Facility Services
-  </footer>
+    <footer class="py-4 text-center text-[11px] text-slate-400">
+      &copy; 2026 Kannadiga-Tech &bull; Kannadiga Beverages &amp; Facility Services
+    </footer>
+  </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const portalUser = localStorage.getItem("kbfs_portal_user");
-    if (!portalUser) {
-      window.location.href = "login.html";
-    }
+    let activeCompany = "";
+    let allSiteDCs = [];
 
-    let userCompany = "";
-    let selectedFilterSite = "";
-    let cache = { stocks: [], dc: [], machines: [], logs: [], employees: [] };
+    document.getElementById("portalLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      activeCompany = document.getElementById("pCompany").value.trim();
+      localStorage.setItem("kbfs_portal_company", activeCompany || "all");
+      initPortal();
+    });
 
-    window.logoutPortal = () => {
-      localStorage.removeItem("kbfs_portal_user");
-      localStorage.removeItem("kbfs_portal_role");
-      window.location.href = "login.html";
-    };
+    window.logoutPortal = () => { localStorage.removeItem("kbfs_portal_company"); location.reload(); };
 
-    window.switchTab = (tab) => {
-      ["dashboard", "stocks", "dc", "machines", "readings", "details"].forEach(t => {
-        document.getElementById("panel-" + t).classList.add("hidden");
-        const btn = document.getElementById("tab-" + t);
-        btn.className = "tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+    window.switchPortalTab = (tabId) => {
+      ["pAttTab", "pDcTab", "pReadTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".ptab-btn").forEach(btn => {
+        btn.className = btn.dataset.tab === tabId
+          ? "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap"
+          : "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap";
       });
-      document.getElementById("panel-" + tab).classList.remove("hidden");
-      document.getElementById("tab-" + tab).className = "tab-btn px-3.5 py-2 rounded-xl bg-[#062454] text-white transition";
+      if (tabId === "pDcTab") loadPortalDC();
+      if (tabId === "pReadTab") loadPortalReadings();
     };
-
-    window.applySiteFilter = () => {
-      selectedFilterSite = document.getElementById("adminSiteFilter").value;
-      renderAll();
-    };
-
-    function matchesSite(site) {
-      const target = userCompany || selectedFilterSite;
-      if (!target) return true;
-      return (site || "").toLowerCase() === target.toLowerCase();
-    }
-
-    function parseSummaryConsumption(summary) {
-      const out = {};
-      if (!summary) return out;
-      summary.split(",").forEach(part => {
-        const m = part.match(/^\s*([^:]+):\s*([0-9.]+)/);
-        if (m) {
-          out[m[1].trim().toLowerCase()] = parseFloat(m[2]) || 0;
-        }
-      });
-      return out;
-    }
-
-    function extractDateKey(dateStr) {
-      if (!dateStr) return "";
-      return String(dateStr).split(",")[0].trim();
-    }
-
-    function extractMonthKey(dateStr) {
-      if (!dateStr) return "";
-      const datePart = String(dateStr).split(",")[0].trim();
-      const m = datePart.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (m) return `${m[3]}-${m[2].padStart(2, "0")}`;
-      return "";
-    }
 
     async function initPortal() {
-      if (!portalUser) return;
+      document.getElementById("portalLoginScreen").classList.add("hidden");
+      document.getElementById("portalApp").classList.remove("hidden");
 
-      if (portalUser === "admin") {
-        document.getElementById("headerUser").textContent = "Admin";
-        document.getElementById("headerSite").textContent = "ALL SITES";
-        document.getElementById("welcomeName").textContent = "Admin";
-        document.getElementById("welcomeSite").textContent = "All Corporate Sites";
-        document.getElementById("adminSiteFilterWrap").classList.remove("hidden");
-      } else {
-        const role = localStorage.getItem("kbfs_portal_role");
-        const coll = role === "companyAdmin" ? "companyAdmins" : "employees";
-        const snap = await getDoc(doc(db, coll, portalUser));
-        if (!snap.exists()) {
-          logoutPortal();
-          return;
-        }
-        const userData = snap.data();
-        userCompany = (userData.company || "").trim();
-        document.getElementById("headerUser").textContent = userData.fullName || portalUser;
-        document.getElementById("headerSite").textContent = userCompany || "-";
-        document.getElementById("welcomeName").textContent = userData.fullName || portalUser;
-        document.getElementById("welcomeSite").textContent = userCompany || "All Sites";
-      }
+      const isAll = !activeCompany || activeCompany.toLowerCase() === "all";
+      document.getElementById("portalSiteLabel").textContent = isAll ? "ALL SITES" : activeCompany.toUpperCase();
+      document.getElementById("welcomeSite").textContent = isAll ? "All Corporate Sites" : activeCompany;
 
-      const [sSnap, dSnap, mSnap, lSnap, eSnap] = await Promise.all([
-        getDocs(collection(db, "stocks")),
-        getDocs(collection(db, "dcReceipts")),
-        getDocs(collection(db, "machines")),
-        getDocs(collection(db, "operatorLogs")),
-        getDocs(collection(db, "employees"))
-      ]);
+      const now = new Date();
+      document.getElementById("pAttMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-      cache.stocks = sSnap.docs.map(d => d.data());
-      cache.dc = dSnap.docs.map(d => d.data());
-      cache.machines = mSnap.docs.map(d => d.data());
-      cache.logs = lSnap.docs.map(d => d.data());
-      cache.employees = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-      if (portalUser === "admin") {
-        const siteSet = new Set();
-        [...cache.stocks, ...cache.dc, ...cache.machines, ...cache.employees].forEach(x => {
-          if (x.company) siteSet.add(x.company.trim());
-        });
-        const sel = document.getElementById("adminSiteFilter");
-        Array.from(siteSet).sort().forEach(st => {
-          sel.innerHTML += `<option value="${st}">${st}</option>`;
-        });
-      }
-
-      renderAll();
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderStocks();
-      renderDC();
-      renderMachines();
-      renderMachineReadings();
-      renderEmpDetails();
-    }
-
-    function renderDashboard() {
-      const siteMachines = cache.machines.filter(m => matchesSite(m.company));
-      const siteDC = cache.dc.filter(d => matchesSite(d.company));
-      const siteStocks = cache.stocks.filter(s => matchesSite(s.company));
-      const siteEmps = cache.employees.filter(e => matchesSite(e.company));
-      const activeEmps = siteEmps.filter(e => e.isActive !== false);
-
-      document.getElementById("kpiMachines").textContent = siteMachines.length;
-      document.getElementById("kpiEmployees").textContent = `${activeEmps.length} / ${siteEmps.length}`;
-      document.getElementById("kpiStocks").textContent = siteStocks.length;
-      document.getElementById("kpiDC").textContent = siteDC.length;
-
-      const dsBody = document.getElementById("dashStockBody");
-      dsBody.innerHTML = siteStocks.slice(0, 6).map(s => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2 font-semibold text-[#062454]">${s.item || "-"}</td>
-          <td class="py-2 px-2 text-right">${s.openingStock ?? 0}</td>
-          <td class="py-2 px-2 text-right font-bold text-green-700">${s.closingStock ?? s.openingStock ?? 0}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="3" class="py-4 text-center text-slate-400">No stock records yet.</td></tr>`;
-
-      const readingLogs = cache.logs
-        .filter(l => matchesSite(l.company) && /reading|machine/i.test(l.type || ""))
-        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-      const drBody = document.getElementById("dashReadingsBody");
-      drBody.innerHTML = readingLogs.slice(0, 5).map(l => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2 text-[11px] text-slate-500 whitespace-nowrap">${l.dateStr || "-"}</td>
-          <td class="py-2 px-2 font-semibold">${l.empName || l.username || "-"}</td>
-          <td class="py-2 px-2 max-w-[180px] truncate text-[#062454]">${l.summary || "-"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="3" class="py-4 text-center text-slate-400">No machine readings logged yet.</td></tr>`;
-    }
-
-    function renderStocks() {
-      const receivedMap = {};
-      cache.dc.forEach(d => {
-        if (!matchesSite(d.company)) return;
-        const k = `${(d.company || "").toLowerCase()}__${(d.item || "").toLowerCase()}`;
-        receivedMap[k] = (receivedMap[k] || 0) + (parseFloat(d.qty) || 0);
+      // Populate Site Filter dropdown
+      const empSnap = await getDocs(collection(db, "employees"));
+      const sites = new Set();
+      empSnap.forEach(d => { if (d.data().company) sites.add(d.data().company); });
+      const sel = document.getElementById("portalSiteFilter");
+      sel.innerHTML = `<option value="">All Corporate Sites</option>`;
+      sites.forEach(s => {
+        const selected = (!isAll && s.toLowerCase() === activeCompany.toLowerCase()) ? "selected" : "";
+        sel.innerHTML += `<option value="${s}" ${selected}>${s}</option>`;
       });
 
-      const dateSet = new Set();
-      const consMap = {};
-      cache.logs.forEach(l => {
-        if (l.type !== "Consumption Entry" || !matchesSite(l.company)) return;
-        const dk = extractDateKey(l.dateStr);
-        if (!dk) return;
-        dateSet.add(dk);
-        const parsed = parseSummaryConsumption(l.summary);
-        Object.keys(parsed).forEach(itemLow => {
-          const k = `${(l.company || "").toLowerCase()}__${itemLow}`;
-          if (!consMap[k]) consMap[k] = {};
-          consMap[k][dk] = (consMap[k][dk] || 0) + parsed[itemLow];
-        });
-      });
-      const dates = Array.from(dateSet).sort();
+      loadPortalAttendance();
+    }
 
-      const head = document.getElementById("stocksHead");
-      head.innerHTML = `<tr class="border-b bg-slate-50 text-slate-600 whitespace-nowrap">
-        <th class="py-2.5 px-3">Site</th>
-        <th class="py-2.5 px-3">Item</th>
-        <th class="py-2.5 px-3 text-right">Opening Stock</th>
-        <th class="py-2.5 px-3 text-right">Received Stock</th>
-        ${dates.map(dt => `<th class="py-2.5 px-3 text-right text-[#062454] bg-blue-50/70">${dt}<br><span class="text-[9px] font-normal text-slate-500">Cons. Total</span></th>`).join("")}
-        <th class="py-2.5 px-3 text-right">Closing Stock</th>
+    // ---- MONTHLY DAY-WISE ATTENDANCE SHEET ----
+    window.loadPortalAttendance = async () => {
+      const monthStr = document.getElementById("pAttMonth").value;
+      const siteFilter = document.getElementById("portalSiteFilter").value.trim().toLowerCase();
+      const [year, month] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let head = `<tr><th class="p-2 text-left sticky left-0 bg-slate-100 z-10 min-w-[140px]">Operator</th>`;
+      for (let d = 1; d <= daysInMonth; d++) head += `<th class="p-1 text-center min-w-[28px]">${d}</th>`;
+      head += `
+        <th class="p-2 text-center bg-slate-200 text-[#062454]">Total</th>
+        <th class="p-2 text-center bg-green-50 text-green-700">P</th>
+        <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
+        <th class="p-2 text-center bg-red-50 text-red-700">A</th>
+        <th class="p-2 text-center bg-blue-50 text-blue-700">WO</th>
       </tr>`;
+      document.getElementById("portalAttHead").innerHTML = head;
 
-      const body = document.getElementById("stocksBody");
-      body.innerHTML = "";
-      cache.stocks.forEach(s => {
-        if (!matchesSite(s.company)) return;
-        const k = `${(s.company || "").toLowerCase()}__${(s.item || "").toLowerCase()}`;
-        const open = parseFloat(s.openingStock) || 0;
-        const rec = receivedMap[k] || 0;
-        let totalCons = 0;
-        const dateCells = dates.map(dt => {
-          const v = (consMap[k] && consMap[k][dt]) ? consMap[k][dt] : 0;
-          totalCons += v;
-          return `<td class="py-2.5 px-3 text-right font-semibold bg-blue-50/30">${v ? (Number.isInteger(v) ? v : v.toFixed(1)) : "-"}</td>`;
-        }).join("");
-        const closing = open + rec - totalCons;
+      const snap = await getDocs(collection(db, "attendance"));
+      const tbody = document.getElementById("portalAttBody");
+      tbody.innerHTML = "";
+      let count = 0, sumTotal = 0, sumP = 0, sumL = 0, sumA = 0;
 
-        body.innerHTML += `<tr class="hover:bg-slate-50 whitespace-nowrap">
-          <td class="py-2.5 px-3 font-semibold">${s.company || "-"}</td>
-          <td class="py-2.5 px-3 font-bold text-[#062454]">${s.item || "-"}</td>
-          <td class="py-2.5 px-3 text-right font-semibold">${open}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-blue-700">${rec}</td>
-          ${dateCells}
-          <td class="py-2.5 px-3 text-right font-extrabold text-green-700">${Number.isInteger(closing) ? closing : closing.toFixed(1)}</td>
+      snap.forEach(d => {
+        const a = d.data();
+        if (a.month !== monthStr) return;
+        if (siteFilter && (a.company || "").trim().toLowerCase() !== siteFilter) return;
+
+        count++;
+        const days = a.days || {};
+        let p = 0, l = 0, ab = 0, wo = 0, h = 0;
+
+        let row = `<tr>
+          <td class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r">
+            ${a.empName || a.username}
+            <span class="block text-[10px] font-normal text-slate-400">${a.company || ""}</span>
+          </td>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const v = days[day] || "-";
+          if (v === "P") p++;
+          else if (v === "L") l++;
+          else if (v === "A") ab++;
+          else if (v === "WO") wo++;
+          else if (v === "H") h++;
+
+          const cls =
+            v === "P"  ? "bg-green-50 text-green-700" :
+            v === "L"  ? "bg-amber-50 text-amber-700" :
+            v === "A"  ? "bg-red-50 text-red-700" :
+            v === "WO" ? "bg-blue-50 text-blue-700" :
+            v === "H"  ? "bg-purple-50 text-purple-700" : "text-slate-400";
+
+          row += `<td class="p-1 text-center font-bold text-[11px] ${cls}">${v}</td>`;
+        }
+
+        const rowTotal = p + l + ab + wo + h;
+        sumTotal += rowTotal; sumP += p; sumL += l; sumA += ab;
+
+        row += `
+          <td class="p-2 text-center font-black text-[#062454] bg-slate-50">${rowTotal}</td>
+          <td class="p-2 text-center font-bold text-green-700 bg-green-50/40">${p}</td>
+          <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/40">${l}</td>
+          <td class="p-2 text-center font-bold text-red-700 bg-red-50/40">${ab}</td>
+          <td class="p-2 text-center font-bold text-blue-700 bg-blue-50/40">${wo}</td>
         </tr>`;
+        tbody.innerHTML += row;
       });
 
-      if (!body.innerHTML) {
-        body.innerHTML = `<tr><td colspan="${5 + dates.length}" class="py-6 text-center text-slate-400">No stock inventory records found.</td></tr>`;
+      document.getElementById("kpiTotalAtt").textContent = sumTotal;
+      document.getElementById("kpiPresentAtt").textContent = sumP;
+      document.getElementById("kpiLeaveAtt").textContent = sumL;
+      document.getElementById("kpiAbsentAtt").textContent = sumA;
+
+      if (!count) {
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-6 text-center text-slate-400">No attendance published for ${monthStr}.</td></tr>`;
       }
-    }
-
-    window.renderDC = () => {
-      const sel = document.getElementById("dcNumberFilter");
-      const currentVal = sel ? sel.value : "";
-      const siteDC = cache.dc.filter(x => matchesSite(x.company));
-
-      if (sel) {
-        const dcSet = new Set();
-        siteDC.forEach(x => {
-          const num = (x.dcNumber !== undefined && x.dcNumber !== null) ? String(x.dcNumber).trim() : "";
-          if (num) dcSet.add(num);
-        });
-        const sortedDC = Array.from(dcSet).sort();
-        sel.innerHTML = `<option value="">-- All DC Numbers --</option>` +
-          sortedDC.map(n => `<option value="${n}">${n}</option>`).join("");
-        sel.value = sortedDC.includes(currentVal) ? currentVal : "";
-      }
-
-      const selectedDC = sel ? sel.value : "";
-      const filteredDC = selectedDC
-        ? siteDC.filter(x => String(x.dcNumber || "").trim() === selectedDC)
-        : siteDC;
-
-      const body = document.getElementById("dcBody");
-      body.innerHTML = filteredDC.map(x => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-bold text-[#062454]">${x.dcNumber || "-"}</td>
-          <td class="py-2.5 px-3">${x.company || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${x.item || "-"}</td>
-          <td class="py-2.5 px-3 font-bold text-green-700">${x.qty ?? 0} ${x.unit || ""}</td>
-          <td class="py-2.5 px-3 text-slate-500">${x.receivedDate || "-"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-slate-400">No DC receipts found.</td></tr>`;
     };
 
-    function renderMachines() {
-      const body = document.getElementById("machinesBody");
-      body.innerHTML = "";
-      cache.machines.forEach(m => {
-        if (!matchesSite(m.company)) return;
-        body.innerHTML += `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-bold text-[#062454]">${m.machineNumber || "-"}</td>
-          <td class="py-2.5 px-3">${m.machineType || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${m.company || "-"}</td>
-        </tr>`;
+    // ---- DC RECEIPTS ----
+    async function loadPortalDC() {
+      const snap = await getDocs(collection(db, "dcReceipts"));
+      allSiteDCs = [];
+      const dcNums = new Set();
+      const siteFilter = document.getElementById("portalSiteFilter").value.trim().toLowerCase();
+      snap.forEach(d => {
+        const x = d.data();
+        if (!siteFilter || (x.company || "").trim().toLowerCase() === siteFilter) {
+          allSiteDCs.push(x);
+          if (x.dcNumber) dcNums.add(x.dcNumber);
+        }
       });
-      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">No machines assigned for this site.</td></tr>`;
+      const sel = document.getElementById("pDcFilter");
+      sel.innerHTML = `<option value="">All DC Numbers</option>`;
+      dcNums.forEach(n => sel.innerHTML += `<option value="${n}">${n}</option>`);
+      renderPortalDC();
     }
 
-    window.renderMachineReadings = () => {
-      const monthInput = document.getElementById("readingMonthFilter");
-      if (!monthInput.value) {
-        const now = new Date();
-        monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      }
-      const selectedMonth = monthInput.value;
-      const head = document.getElementById("machineMonthlyHead");
-      const body = document.getElementById("machineMonthlyBody");
-      const foot = document.getElementById("machineMonthlyFoot");
-
-      const readingLogs = cache.logs.filter(l => {
-        if (!matchesSite(l.company)) return false;
-        if (!/reading|machine/i.test(l.type || "")) return false;
-        return extractMonthKey(l.dateStr) === selectedMonth;
+    window.renderPortalDC = () => {
+      const filter = document.getElementById("pDcFilter").value;
+      const tbody = document.getElementById("pDcBody");
+      tbody.innerHTML = "";
+      allSiteDCs.filter(x => !filter || x.dcNumber === filter).forEach(x => {
+        tbody.innerHTML += `<tr><td class="p-2 font-bold">${x.dcNumber}</td><td class="p-2">${x.company || "-"}</td><td class="p-2">${x.item}</td><td class="p-2 text-center font-bold">${x.qty} ${x.unit || ""}</td><td class="p-2">${x.receivedDate || "-"}</td></tr>`;
       });
-
-      const siteMachines = cache.machines.filter(m => matchesSite(m.company));
-
-      const defaultBevs = [
-        "Light Coffee",
-        "Strong Coffee",
-        "Black Coffee",
-        "Light Tea",
-        "Strong Tea",
-        "Black Tea",
-        "Milk",
-        "Hot Water"
-      ];
-      const bevSet = new Set(defaultBevs);
-      const bevCanonical = {};
-      defaultBevs.forEach(b => { bevCanonical[b.toLowerCase()] = b; });
-
-      const machineTotals = {};
-      siteMachines.forEach(m => {
-        const num = (m.machineNumber || "").trim();
-        if (!num) return;
-        machineTotals[num] = { total: 0, items: {} };
-      });
-
-      const addValue = (targetNum, rawName, val) => {
-        const clean = rawName.trim();
-        if (!clean) return;
-        const low = clean.toLowerCase();
-        const name = bevCanonical[low] || clean;
-        if (!bevCanonical[low]) {
-          bevCanonical[low] = name;
-          bevSet.add(name);
-        }
-        if (!machineTotals[targetNum]) {
-          machineTotals[targetNum] = { total: 0, items: {} };
-        }
-        machineTotals[targetNum].items[name] = (machineTotals[targetNum].items[name] || 0) + val;
-        machineTotals[targetNum].total += val;
-      };
-
-      if (readingLogs.length > 0) {
-        readingLogs.forEach(l => {
-          const summary = l.summary || "";
-          const machMatch = siteMachines.find(m =>
-            summary.toLowerCase().includes((m.machineNumber || "").toLowerCase())
-          );
-          const targetNum = machMatch ? machMatch.machineNumber : (siteMachines[0]?.machineNumber || "All Machines");
-          summary.split(",").forEach(part => {
-            const m = part.match(/^\s*([^:]+):\s*([0-9.]+)/);
-            if (m) addValue(targetNum, m[1], parseFloat(m[2]) || 0);
-          });
-        });
-      }
-
-      const beverages = Array.from(bevSet);
-
-      head.innerHTML = `<tr class="bg-[#062454] text-white whitespace-nowrap">
-        <th class="py-2.5 px-3 border border-slate-300 sticky left-0 bg-[#062454] z-10">Machine No</th>
-        ${beverages.map(b => `<th class="py-2.5 px-3 border border-slate-300 text-right">${b}</th>`).join("")}
-        <th class="py-2.5 px-3 border border-slate-300 text-right bg-[#0a367d]">Total</th>
-      </tr>`;
-
-      const keys = Object.keys(machineTotals);
-      if (!keys.length) {
-        body.innerHTML = `<tr><td colspan="${beverages.length + 2}" class="py-6 text-center text-slate-400">No machines or consumption found for ${selectedMonth}.</td></tr>`;
-        foot.innerHTML = "";
-        return;
-      }
-
-      const colTotals = {};
-      beverages.forEach(b => { colTotals[b] = 0; });
-      let grandTotal = 0;
-
-      body.innerHTML = keys.map(num => {
-        const entry = machineTotals[num];
-        grandTotal += entry.total;
-        const cells = beverages.map(b => {
-          const v = entry.items[b] || 0;
-          colTotals[b] += v;
-          return `<td class="py-2 px-3 border border-slate-200 text-right font-semibold ${v > 0 ? 'text-slate-800 bg-blue-50/30' : 'text-slate-400'}">${v}</td>`;
-        }).join("");
-
-        return `<tr class="hover:bg-slate-50 whitespace-nowrap">
-          <td class="py-2 px-3 border border-slate-200 font-bold text-[#062454] sticky left-0 bg-white">${num}</td>
-          ${cells}
-          <td class="py-2 px-3 border border-slate-200 text-right font-extrabold text-green-700 bg-green-50/40">${entry.total}</td>
-        </tr>`;
-      }).join("");
-
-      foot.innerHTML = `<tr class="bg-slate-100 font-extrabold text-[#062454] whitespace-nowrap">
-        <td class="py-2.5 px-3 border border-slate-300 sticky left-0 bg-slate-100">Total</td>
-        ${beverages.map(b => `<td class="py-2.5 px-3 border border-slate-300 text-right">${colTotals[b]}</td>`).join("")}
-        <td class="py-2.5 px-3 border border-slate-300 text-right text-green-800 bg-green-100">${grandTotal}</td>
-      </tr>`;
     };
 
-    function renderEmpDetails() {
-      const latestMap = {};
-      cache.logs.forEach(l => {
-        if (l.type !== "Check In" && l.type !== "Check Out") return;
-        const u = (l.username || "").toLowerCase();
-        if (!u) return;
-        const ts = l.createdAt?.seconds || 0;
-        if (!latestMap[u] || ts >= latestMap[u].ts) {
-          latestMap[u] = { type: l.type, dateStr: l.dateStr || "-", ts };
-        }
+    // ---- MACHINE READINGS ----
+    async function loadPortalReadings() {
+      const snap = await getDocs(collection(db, "operatorLogs"));
+      const tbody = document.getElementById("pReadBody");
+      const siteFilter = document.getElementById("portalSiteFilter").value.trim().toLowerCase();
+      tbody.innerHTML = "";
+      snap.forEach(d => {
+        const l = d.data();
+        if (l.type !== "Machine Reading") return;
+        if (siteFilter && (l.company || "").trim().toLowerCase() !== siteFilter) return;
+        tbody.innerHTML += `<tr><td class="p-2">${l.dateStr || "-"}</td><td class="p-2">${l.empName || l.username}</td><td class="p-2 font-bold">${l.machine || "-"}</td><td class="p-2 text-[11px]">${l.summary || "-"}</td></tr>`;
       });
-
-      const body = document.getElementById("empDetailsBody");
-      body.innerHTML = "";
-      cache.employees.forEach(emp => {
-        if (!matchesSite(emp.company)) return;
-        const u = (emp.username || emp.id || "").toLowerCase();
-        const last = latestMap[u];
-        const isActive = emp.isActive !== undefined ? emp.isActive : (last && last.type === "Check In");
-        body.innerHTML += `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-bold text-[#062454]">${emp.fullName || "-"}</td>
-          <td class="py-2.5 px-3 font-mono font-semibold text-blue-700">${emp.empId || "-"}</td>
-          <td class="py-2.5 px-3">${emp.phone || "-"}</td>
-          <td class="py-2.5 px-3 font-semibold">${emp.company || "-"}</td>
-          <td class="py-2.5 px-3 text-[11px] text-slate-600">${last ? last.dateStr : "No login yet"}</td>
-          <td class="py-2.5 px-3">
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isActive ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}">
-              ${isActive ? 'Active' : 'Inactive'}
-            </span>
-          </td>
-        </tr>`;
-      });
-      if (!body.innerHTML) body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No employees found for this site.</td></tr>`;
     }
 
-    initPortal();
+    const saved = localStorage.getItem("kbfs_portal_company");
+    if (saved) { activeCompany = saved; initPortal(); }
   </script>
 </body>
 </html>
