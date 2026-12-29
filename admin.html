@@ -130,6 +130,7 @@
             <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="showSection('readingsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Readings</button>
+            <button onclick="showSection('attendanceSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
@@ -527,6 +528,34 @@
             </div>
           </section>
 
+          <!-- 4C. MONTHLY DAY-WISE ATTENDANCE SECTION -->
+          <section id="attendanceSection" class="hidden d365-card p-5 space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#edebe9] pb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Day-wise Attendance</h2>
+                <p class="text-[11px] text-[#605e5c]">Mark P (Present), L (Leave), A (Absent), WO (Week Off), H (Holiday) and click Save.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="attCompanyFilter" class="d365-input px-3 py-1.5 font-semibold">
+                  <option value="">All Sites / Companies</option>
+                </select>
+                <input id="attMonthInput" type="month" class="d365-input px-3 py-1.5 font-semibold" />
+                <button type="button" onclick="loadMonthlyAttendance()" class="d365-btn-primary font-semibold px-4 py-1.5">
+                  Load Sheet
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-[#e1dfdd]">
+              <table class="min-w-full text-xs border-collapse">
+                <thead id="attTableHead" class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]"></thead>
+                <tbody id="attTableBody" class="divide-y divide-[#edebe9]">
+                  <tr><td class="p-6 text-center text-[#605e5c]">Select Month and click Load Sheet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 5. OTP PASSWORD RESETS -->
           <section id="otpSection" class="hidden space-y-4">
             <div class="d365-card p-5 overflow-x-auto">
@@ -679,6 +708,7 @@
       stockSection: "Opening Stock Management",
       dcSection: "DC Receipts",
       readingsSection: "Machine Readings",
+      attendanceSection: "Monthly Attendance",
       otpSection: "OTP Reset Requests",
       bgEditorSection: "Background Photo Editor"
     };
@@ -719,6 +749,7 @@
       if (id === "stockSection") loadOpeningStockSection();
       if (id === "dcSection") loadDC();
       if (id === "readingsSection") loadReadings();
+      if (id === "attendanceSection") loadMonthlyAttendance();
       if (id === "otpSection") loadOTPs();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
@@ -1260,7 +1291,6 @@
       const r = readingsRecordsMap[id];
       await deleteDoc(doc(db, "operatorLogs", id));
 
-      // Also clear the matching machine's stored readings so Operator App & Company Portal clear immediately
       if (r && r.summary) {
         const mSnap = await getDocs(collection(db, "machines"));
         for (const md of mSnap.docs) {
@@ -1342,6 +1372,127 @@
         </tr>
       `).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
+
+    // 4C. MONTHLY DAY-WISE ATTENDANCE (P / L / A / WO / H)
+    window.initAttendanceFilters = async () => {
+      const mInp = document.getElementById("attMonthInput");
+      if (mInp && !mInp.value) {
+        const now = new Date();
+        mInp.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      }
+      const sel = document.getElementById("attCompanyFilter");
+      if (sel && sel.options.length <= 1) {
+        const empSnap = await getDocs(collection(db, "employees"));
+        const sites = new Set();
+        empSnap.forEach(d => { if (d.data().company) sites.add(d.data().company); });
+        sites.forEach(s => { sel.innerHTML += `<option value="${s}">${s}</option>`; });
+      }
+    };
+
+    window.loadMonthlyAttendance = async () => {
+      await initAttendanceFilters();
+      const company = document.getElementById("attCompanyFilter").value.trim().toLowerCase();
+      const monthStr = document.getElementById("attMonthInput").value;
+      if (!monthStr) return;
+
+      const [year, month] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let headHtml = `<tr><th class="p-2 text-left sticky left-0 bg-[#faf9f8] z-10 min-w-[140px]">Operator</th>`;
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[44px]">${d}</th>`;
+      headHtml += `
+        <th class="p-2 text-center bg-[#edebe9] text-[#201f1e]">Total</th>
+        <th class="p-2 text-center bg-[#dff6dd] text-[#107c10]">P</th>
+        <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
+        <th class="p-2 text-center bg-[#fde7e9] text-[#a4262c]">A</th>
+        <th class="p-2 text-center">Save</th>
+      </tr>`;
+      document.getElementById("attTableHead").innerHTML = headHtml;
+
+      const empSnap = await getDocs(collection(db, "employees"));
+      const emps = [];
+      empSnap.forEach(d => {
+        const e = d.data();
+        const u = (e.username || d.id).toLowerCase();
+        if (!company || (e.company || "").trim().toLowerCase() === company) emps.push({ ...e, username: u });
+      });
+
+      const tbody = document.getElementById("attTableBody");
+      if (!emps.length) {
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-6 text-center text-[#605e5c]">No operators found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      for (const emp of emps) {
+        const attSnap = await getDoc(doc(db, "attendance", `${emp.username}_${monthStr}`));
+        const data = attSnap.exists() ? attSnap.data() : { days: {}, totalAttendance: 0, present: 0, leave: 0, absent: 0 };
+        const days = data.days || {};
+        const total = data.totalAttendance ?? ((data.present || 0) + (data.leave || 0) + (data.absent || 0) + (data.wo || 0) + (data.holiday || 0));
+
+        let rowHtml = `<tr class="hover:bg-[#f3f2f1]">
+          <td class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9]">
+            ${emp.fullName || emp.username}
+            <span class="block text-[10px] font-normal text-[#605e5c]">${emp.company || "-"}</span>
+          </td>`;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const val = days[d] || "";
+          const bg =
+            val === "P"  ? "bg-[#dff6dd] text-[#107c10]" :
+            val === "L"  ? "bg-amber-100 text-amber-800" :
+            val === "A"  ? "bg-[#fde7e9] text-[#a4262c]" :
+            val === "WO" ? "bg-[#eff6fc] text-[#0078d4]" :
+            val === "H"  ? "bg-purple-100 text-purple-800" : "bg-white";
+          rowHtml += `<td class="p-0.5 text-center">
+            <select id="att_${emp.username}_${d}" class="text-[11px] font-semibold border border-[#c8c6c4] rounded-[2px] px-0.5 py-1 ${bg}">
+              <option value="" ${val === "" ? "selected" : ""}>-</option>
+              <option value="P" ${val === "P" ? "selected" : ""}>P</option>
+              <option value="L" ${val === "L" ? "selected" : ""}>L</option>
+              <option value="A" ${val === "A" ? "selected" : ""}>A</option>
+              <option value="WO" ${val === "WO" ? "selected" : ""}>WO</option>
+              <option value="H" ${val === "H" ? "selected" : ""}>H</option>
+            </select>
+          </td>`;
+        }
+
+        rowHtml += `
+          <td class="p-2 text-center font-bold text-[#201f1e] bg-[#faf9f8]">${total}</td>
+          <td class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40">${data.present || 0}</td>
+          <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/40">${data.leave || 0}</td>
+          <td class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40">${data.absent || 0}</td>
+          <td class="p-2 text-center">
+            <button type="button" onclick="saveEmpAttendance('${emp.username}','${(emp.fullName || emp.username).replace(/'/g, "")}','${(emp.company || "").replace(/'/g, "")}','${monthStr}',${daysInMonth})"
+                    class="d365-btn-primary text-[11px] font-semibold px-2.5 py-1">Save</button>
+          </td>
+        </tr>`;
+        tbody.innerHTML += rowHtml;
+      }
+    };
+
+    window.saveEmpAttendance = async (username, empName, company, monthStr, daysInMonth) => {
+      const days = {};
+      let present = 0, leave = 0, absent = 0, wo = 0, holiday = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const val = document.getElementById(`att_${username}_${d}`).value;
+        if (val) {
+          days[d] = val;
+          if (val === "P") present++;
+          else if (val === "L") leave++;
+          else if (val === "A") absent++;
+          else if (val === "WO") wo++;
+          else if (val === "H") holiday++;
+        }
+      }
+      const totalAttendance = present + leave + absent + wo + holiday;
+      await setDoc(doc(db, "attendance", `${username}_${monthStr}`), {
+        username, empName, company, month: monthStr, days,
+        totalAttendance, present, leave, absent, wo, holiday,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast(`Attendance saved for ${empName} (${monthStr})!`);
+      loadMonthlyAttendance();
+    };
 
     // 5. OTP RESETS
     async function loadOTPs() {
