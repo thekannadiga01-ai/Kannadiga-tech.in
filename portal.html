@@ -3,174 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Portal - Kannadiga-Tech</title>
+  <title>Dynamics 365 Company Portal - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    }
+    .d365-card {
+      background: #ffffff;
+      border: 1px solid #e1dfdd;
+      box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.05), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.04);
+      border-radius: 2px;
+    }
+    .d365-input {
+      border: 1px solid #8a8886;
+      border-radius: 2px;
+      background: #ffffff;
+      color: #323130;
+    }
+    .d365-input:focus {
+      outline: none;
+      border-color: #0078d4;
+      box-shadow: inset 0 0 0 1px #0078d4;
+    }
+    .d365-btn-primary {
+      background: #0078d4;
+      color: #ffffff;
+      border-radius: 2px;
+    }
+    .d365-btn-primary:hover {
+      background: #106ebe;
+    }
+    .d365-nav-item {
+      border-left: 3px solid transparent;
+      color: #323130;
+    }
+    .d365-nav-item:hover {
+      background: #edebe9;
+    }
+    .d365-nav-active {
+      background: #edebe9;
+      border-left: 3px solid #0078d4;
+      font-weight: 600;
+      color: #201f1e;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-[#faf9f8] text-[#323130] min-h-screen">
 
   <div id="portalApp" class="min-h-screen flex flex-col">
-    <header class="bg-[#062454] text-white px-5 h-14 flex items-center justify-between sticky top-0 z-30 shadow">
+
+    <!-- DYNAMICS 365 TOP SUITE BAR -->
+    <header class="h-12 bg-[#002050] text-white px-3 sm:px-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-white text-[#062454] flex items-center justify-center font-black text-base">K.</div>
-        <div class="leading-tight">
-          <h1 class="font-extrabold text-sm">Kannadiga-Tech</h1>
-          <p class="text-[10px] text-sky-200">Company Portal Workspace</p>
+        <button onclick="toggleSidebar()" class="lg:hidden w-8 h-8 hover:bg-white/10 flex items-center justify-center rounded-[2px]">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-grip text-sm opacity-90"></i>
+          <span class="text-sm font-semibold tracking-tight">Dynamics 365</span>
+          <span class="hidden sm:inline text-white/40">|</span>
+          <span class="hidden sm:inline text-xs font-normal text-sky-200">Kannadiga-Tech Company Portal</span>
         </div>
       </div>
+
       <div class="flex items-center gap-3">
-        <div class="text-right leading-tight hidden sm:block">
-          <p id="headerAdminName" class="text-xs font-bold">Company Admin</p>
-          <p id="portalSiteLabel" class="text-[10px] text-yellow-300 font-semibold uppercase">-</p>
+        <div class="hidden sm:flex flex-col text-right leading-tight">
+          <span id="headerAdminName" class="text-xs font-semibold text-white">Company Admin</span>
+          <span id="portalSiteLabel" class="text-[10px] text-yellow-300 font-semibold uppercase">-</span>
         </div>
-        <button onclick="logoutPortal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        <button onclick="logoutPortal()" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
         </button>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-[#062454]">Welcome, <span id="welcomeName">Admin</span></h2>
-          <p class="text-xs text-slate-500">Assigned Site / Company: <b id="welcomeSite" class="text-[#062454]">-</b></p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchPortalTab('pAttTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap" data-tab="pAttTab">
-            <i class="fa-regular fa-calendar-check mr-1"></i> Attendance &amp; OT
-          </button>
-          <button onclick="switchPortalTab('pMilkTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pMilkTab">
-            <i class="fa-solid fa-bottle-droplet mr-1"></i> Milk Consumption
-          </button>
-          <button onclick="switchPortalTab('pDcTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pDcTab">
-            <i class="fa-regular fa-file-lines mr-1"></i> DC Receipts
-          </button>
-          <button onclick="switchPortalTab('pReadTab')" class="ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap" data-tab="pReadTab">
-            <i class="fa-solid fa-gauge-high mr-1"></i> Machine Readings
-          </button>
-        </div>
-      </div>
+    <div class="flex flex-1 min-h-0 relative">
 
-      <!-- ATTENDANCE & OT HOURS TAB -->
-      <section id="pAttTab" class="space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-3">
+      <!-- Mobile Overlay -->
+      <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/30 z-30 lg:hidden"></div>
+
+      <!-- DYNAMICS 365 LEFT SITEMAP NAVIGATION -->
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-150 flex flex-col justify-between">
+        <div class="py-3">
+          <div class="px-4 pb-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#605e5c]">
+            Navigation
+          </div>
+          <nav class="space-y-0.5 text-[13px]">
+            <button onclick="switchPortalTab('pAttTab')" class="ptab-btn d365-nav-item d365-nav-active w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pAttTab">
+              <i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance &amp; OT
+            </button>
+            <button onclick="switchPortalTab('pMilkTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pMilkTab">
+              <i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption
+            </button>
+            <button onclick="switchPortalTab('pDcTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pDcTab">
+              <i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts
+            </button>
+            <button onclick="switchPortalTab('pReadTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pReadTab">
+              <i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Machine Readings
+            </button>
+          </nav>
+        </div>
+
+        <div class="p-3 border-t border-[#e1dfdd] space-y-2 text-xs bg-[#faf9f8]">
+          <div class="px-2 py-1.5 bg-white border border-[#e1dfdd] rounded-[2px]">
+            <span class="block text-[10px] text-[#605e5c]">Assigned Site</span>
+            <span id="sidebarSiteName" class="font-semibold text-[#0078d4] uppercase">-</span>
+          </div>
+          <button onclick="logoutPortal()" class="w-full bg-[#d13438] hover:bg-[#a4262c] text-white py-1.5 rounded-[2px] font-semibold">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- DYNAMICS 365 COMMAND / TITLE BAR -->
+        <div class="bg-white border-b border-[#e1dfdd] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-extrabold text-[#062454]">Monthly Attendance &amp; OT Hours Sheet</h3>
-            <p class="text-[11px] text-slate-500">
-              P = Present &bull; L = Leave &bull; A = Absent &bull; WO = Week Off &bull; H = Holiday
-              <span class="block font-bold text-[#062454] mt-0.5">Formula: Working Days = (Present + WO + Holiday) − Absent</span>
-            </p>
+            <p class="text-[11px] text-[#605e5c]">Kannadiga Beverages &amp; Facility Services / <span id="welcomeSite">-</span></p>
+            <h1 id="pageTitle" class="text-lg font-semibold text-[#201f1e]">Attendance &amp; OT</h1>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <input id="pAttMonth" type="month" class="px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-slate-50" />
-            <button onclick="loadPortalAttendance()" class="bg-[#062454] hover:bg-[#0a367d] text-white font-bold px-4 py-2 rounded-xl">View Sheet</button>
-          </div>
+          <p class="text-xs text-[#605e5c]">Welcome, <b id="welcomeName" class="text-[#201f1e]">Admin</b></p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Working Days</p>
-            <p id="kpiWorkingDays" class="text-2xl font-black text-[#062454] mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Total OT Hours</p>
-            <p id="kpiTotalOT" class="text-2xl font-black text-orange-600 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Present (P)</p>
-            <p id="kpiPresentAtt" class="text-2xl font-black text-green-600 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Week Off (WO)</p>
-            <p id="kpiWoAtt" class="text-2xl font-black text-blue-600 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Holiday (H)</p>
-            <p id="kpiHolidayAtt" class="text-2xl font-black text-purple-600 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500">Absent (A)</p>
-            <p id="kpiAbsentAtt" class="text-2xl font-black text-red-600 mt-1">0</p>
-          </div>
-        </div>
+        <main class="p-4 sm:p-5 space-y-4 max-w-6xl w-full">
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="min-w-full text-xs border-collapse">
-              <thead id="portalAttHead" class="bg-slate-100 text-[#062454]"></thead>
-              <tbody id="portalAttBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+          <!-- 1. ATTENDANCE & OT HOURS TAB -->
+          <section id="pAttTab" class="space-y-4">
+            <div class="d365-card p-4 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Attendance &amp; OT Hours Sheet</h2>
+                <p class="text-[11px] text-[#605e5c]">
+                  P = Present &bull; L = Leave &bull; A = Absent &bull; WO = Week Off &bull; H = Holiday
+                  <span class="block font-semibold text-[#0078d4] mt-0.5">Formula: Working Days = (Present + WO + Holiday) − Absent</span>
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="pAttMonth" type="month" class="d365-input px-3 py-1.5 font-semibold" />
+                <button onclick="loadPortalAttendance()" class="d365-btn-primary font-semibold px-4 py-1.5">View Sheet</button>
+              </div>
+            </div>
 
-      <!-- MILK CONSUMPTION TAB (VIEW ONLY) -->
-      <section id="pMilkTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <h3 class="text-base font-extrabold text-[#062454]">Daily-wise Milk Received (View Only)</h3>
-          <span class="text-xs font-bold bg-blue-50 text-[#062454] px-3 py-1 rounded-full">
-            Total Received: <b id="pMilkTotal">0</b> Ltr
-          </span>
-        </div>
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="min-w-full text-xs">
-            <thead class="bg-slate-100 text-[#062454]">
-              <tr>
-                <th class="p-2 text-left">Sl No</th>
-                <th class="p-2 text-left">Date</th>
-                <th class="p-2 text-left">DC Number</th>
-                <th class="p-2 text-right">Received (Ltr)</th>
-              </tr>
-            </thead>
-            <tbody id="pMilkBody" class="divide-y"></tbody>
-            <tfoot id="pMilkFoot" class="bg-slate-50 font-black border-t-2"></tfoot>
-          </table>
-        </div>
-      </section>
+            <!-- Dynamics 365 KPI Summary Tiles -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div class="d365-card p-3.5 border-t-2 border-t-[#002050]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Working Days</p>
+                <p id="kpiWorkingDays" class="text-2xl font-semibold text-[#002050] mt-1">0</p>
+              </div>
+              <div class="d365-card p-3.5 border-t-2 border-t-[#d83b01]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Total OT Hours</p>
+                <p id="kpiTotalOT" class="text-2xl font-semibold text-[#d83b01] mt-1">0</p>
+              </div>
+              <div class="d365-card p-3.5 border-t-2 border-t-[#107c10]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Present (P)</p>
+                <p id="kpiPresentAtt" class="text-2xl font-semibold text-[#107c10] mt-1">0</p>
+              </div>
+              <div class="d365-card p-3.5 border-t-2 border-t-[#0078d4]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Week Off (WO)</p>
+                <p id="kpiWoAtt" class="text-2xl font-semibold text-[#0078d4] mt-1">0</p>
+              </div>
+              <div class="d365-card p-3.5 border-t-2 border-t-[#5c2d91]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Holiday (H)</p>
+                <p id="kpiHolidayAtt" class="text-2xl font-semibold text-[#5c2d91] mt-1">0</p>
+              </div>
+              <div class="d365-card p-3.5 border-t-2 border-t-[#a4262c]">
+                <p class="text-[11px] font-semibold text-[#605e5c]">Absent (A)</p>
+                <p id="kpiAbsentAtt" class="text-2xl font-semibold text-[#a4262c] mt-1">0</p>
+              </div>
+            </div>
 
-      <!-- DC RECEIPTS TAB -->
-      <section id="pDcTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <h3 class="text-base font-extrabold text-[#062454]">DC Receipts</h3>
-          <select id="pDcFilter" onchange="renderPortalDC()" class="px-3 py-1.5 border rounded-xl text-xs font-semibold bg-slate-50">
-            <option value="">All DC Numbers</option>
-          </select>
-        </div>
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="min-w-full text-xs">
-            <thead class="bg-slate-100 text-[#062454]">
-              <tr><th class="p-2 text-left">DC No</th><th class="p-2 text-left">Company</th><th class="p-2 text-left">Item</th><th class="p-2 text-center">Qty</th><th class="p-2 text-left">Date</th></tr>
-            </thead>
-            <tbody id="pDcBody" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
+            <div class="d365-card p-4 overflow-x-auto">
+              <div class="border border-[#e1dfdd]">
+                <table class="min-w-full text-xs border-collapse">
+                  <thead id="portalAttHead" class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]"></thead>
+                  <tbody id="portalAttBody" class="divide-y divide-[#edebe9]"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
 
-      <!-- MACHINE READINGS TAB -->
-      <section id="pReadTab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <h3 class="text-base font-extrabold text-[#062454]">Machine Reading Logs</h3>
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="min-w-full text-xs">
-            <thead class="bg-slate-100 text-[#062454]">
-              <tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Operator</th><th class="p-2 text-left">Machine</th><th class="p-2 text-left">Summary</th></tr>
-            </thead>
-            <tbody id="pReadBody" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+          <!-- 2. MILK CONSUMPTION TAB (VIEW ONLY) -->
+          <section id="pMilkTab" class="hidden d365-card p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-[#201f1e]">Daily-wise Milk Received (View Only)</h2>
+                <p class="text-[11px] text-[#605e5c]">Sl No, Date, DC Number &amp; Quantity (Ltr)</p>
+              </div>
+              <div class="text-xs font-semibold bg-[#eff6fc] text-[#0078d4] px-3 py-1.5 border border-[#0078d4]/30 rounded-[2px]">
+                Total Received: <b id="pMilkTotal">0</b> Ltr
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-[#e1dfdd]">
+              <table class="min-w-full text-xs text-left border-collapse">
+                <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
+                  <tr>
+                    <th class="py-2 px-3">Sl No</th>
+                    <th class="py-2 px-3">Date</th>
+                    <th class="py-2 px-3">DC Number</th>
+                    <th class="py-2 px-3 text-right">Received (Ltr)</th>
+                  </tr>
+                </thead>
+                <tbody id="pMilkBody" class="divide-y divide-[#edebe9]"></tbody>
+                <tfoot id="pMilkFoot" class="bg-[#faf9f8] font-semibold border-t-2 border-[#e1dfdd]"></tfoot>
+              </table>
+            </div>
+          </section>
 
-    <footer class="py-4 text-center text-[11px] text-slate-400">
-      &copy; 2026 Kannadiga-Tech &bull; Kannadiga Beverages &amp; Facility Services
-    </footer>
+          <!-- 3. DC RECEIPTS TAB -->
+          <section id="pDcTab" class="hidden d365-card p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-3">
+              <h2 class="text-sm font-semibold text-[#201f1e]">DC Receipts</h2>
+              <select id="pDcFilter" onchange="renderPortalDC()" class="d365-input px-3 py-1 text-xs font-semibold">
+                <option value="">All DC Numbers</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto border border-[#e1dfdd]">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
+                  <tr>
+                    <th class="py-2 px-3">DC No</th>
+                    <th class="py-2 px-3">Company</th>
+                    <th class="py-2 px-3">Item</th>
+                    <th class="py-2 px-3 text-center">Qty</th>
+                    <th class="py-2 px-3">Date</th>
+                  </tr>
+                </thead>
+                <tbody id="pDcBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4. MACHINE READINGS TAB -->
+          <section id="pReadTab" class="hidden d365-card p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-3">Machine Reading Logs</h2>
+            <div class="overflow-x-auto border border-[#e1dfdd]">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
+                  <tr>
+                    <th class="py-2 px-3">Date</th>
+                    <th class="py-2 px-3">Operator</th>
+                    <th class="py-2 px-3">Machine</th>
+                    <th class="py-2 px-3">Summary</th>
+                  </tr>
+                </thead>
+                <tbody id="pReadBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+        </main>
+
+        <footer class="mt-auto py-4 text-center text-[11px] text-[#605e5c] border-t border-[#e1dfdd] bg-white">
+          &copy; 2026 Kannadiga-Tech &bull; Kannadiga Beverages &amp; Facility Services
+        </footer>
+      </div>
+    </div>
   </div>
 
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    const titles = {
+      pAttTab: "Attendance & OT",
+      pMilkTab: "Milk Consumption",
+      pDcTab: "DC Receipts",
+      pReadTab: "Machine Readings"
+    };
+
     let activeCompany = "";
     let allSiteDCs = [];
+
+    window.toggleSidebar = () => {
+      document.getElementById("sidebar").classList.toggle("-translate-x-full");
+      document.getElementById("sidebarOverlay").classList.toggle("hidden");
+    };
 
     (async function verifyPortalAuth() {
       const portalUser = localStorage.getItem("kbfs_portal_user");
@@ -183,6 +293,7 @@
         document.getElementById("headerAdminName").textContent = admin.fullName || portalUser;
         document.getElementById("welcomeName").textContent = admin.fullName || portalUser;
         document.getElementById("portalSiteLabel").textContent = activeCompany || "SITE";
+        document.getElementById("sidebarSiteName").textContent = activeCompany || "SITE";
         document.getElementById("welcomeSite").textContent = activeCompany || "-";
 
         const now = new Date();
@@ -199,13 +310,18 @@
     };
 
     window.switchPortalTab = (tabId) => {
-      ["pAttTab", "pMilkTab", "pDcTab", "pReadTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      Object.keys(titles).forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
+      document.getElementById("pageTitle").textContent = titles[tabId] || "Company Portal";
+
       document.querySelectorAll(".ptab-btn").forEach(btn => {
-        btn.className = btn.dataset.tab === tabId
-          ? "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#062454] text-white whitespace-nowrap"
-          : "ptab-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap";
+        btn.classList.remove("d365-nav-active");
+        if (btn.dataset.tab === tabId) btn.classList.add("d365-nav-active");
       });
+
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarOverlay").classList.add("hidden");
+
       if (tabId === "pMilkTab") loadPortalMilk();
       if (tabId === "pDcTab") loadPortalDC();
       if (tabId === "pReadTab") loadPortalReadings();
@@ -216,16 +332,16 @@
       const [year, month] = monthStr.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
-      let head = `<tr><th class="p-2 text-left sticky left-0 bg-slate-100 z-10 min-w-[165px]">Employee Details</th>`;
+      let head = `<tr><th class="p-2 text-left sticky left-0 bg-[#faf9f8] z-10 min-w-[165px]">Employee Details</th>`;
       for (let d = 1; d <= daysInMonth; d++) head += `<th class="p-1 text-center min-w-[30px]">${d}</th>`;
       head += `
-        <th class="p-2 text-center bg-green-50 text-green-700">P</th>
-        <th class="p-2 text-center bg-blue-50 text-blue-700">WO</th>
-        <th class="p-2 text-center bg-purple-50 text-purple-700">H</th>
+        <th class="p-2 text-center bg-[#dff6dd] text-[#107c10]">P</th>
+        <th class="p-2 text-center bg-[#eff6fc] text-[#0078d4]">WO</th>
+        <th class="p-2 text-center bg-purple-50 text-[#5c2d91]">H</th>
         <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
-        <th class="p-2 text-center bg-red-50 text-red-700">A</th>
-        <th class="p-2 text-center bg-[#062454] text-white min-w-[85px]">Work Days<br><span class="text-[9px] font-normal">(P+WO+H-A)</span></th>
-        <th class="p-2 text-center bg-orange-100 text-orange-800 min-w-[75px]">Total OT<br><span class="text-[9px] font-normal">(Hrs)</span></th>
+        <th class="p-2 text-center bg-[#fde7e9] text-[#a4262c]">A</th>
+        <th class="p-2 text-center bg-[#002050] text-white min-w-[85px]">Work Days<br><span class="text-[9px] font-normal">(P+WO+H-A)</span></th>
+        <th class="p-2 text-center bg-orange-100 text-[#d83b01] min-w-[75px]">Total OT<br><span class="text-[9px] font-normal">(Hrs)</span></th>
       </tr>`;
       document.getElementById("portalAttHead").innerHTML = head;
 
@@ -258,12 +374,12 @@
         const otDays = a.otDays || {};
         let p = 0, l = 0, ab = 0, wo = 0, h = 0, rowOT = 0;
 
-        let row = `<tr class="border-t-2 border-slate-200">
-          <td rowspan="2" class="p-2 font-bold text-[#062454] sticky left-0 bg-white z-10 border-r align-middle">
+        let row = `<tr class="border-t-2 border-[#e1dfdd]">
+          <td rowspan="2" class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9] align-middle">
             ${fullName}
-            <span class="block text-[10px] font-semibold text-blue-700">${empId}</span>
-            <span class="block text-[10px] font-normal text-slate-500">${phone} • ${a.company || ""}</span>
-            <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] font-bold bg-orange-50 text-orange-700 rounded">Line 2: OT Hrs</span>
+            <span class="block text-[10px] font-semibold text-[#201f1e]">${empId}</span>
+            <span class="block text-[10px] font-normal text-[#605e5c]">${phone} • ${a.company || ""}</span>
+            <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] font-semibold bg-orange-50 text-[#d83b01]">Line 2: OT Hrs</span>
           </td>`;
 
         for (let day = 1; day <= daysInMonth; day++) {
@@ -275,12 +391,12 @@
           else if (v === "H") h++;
 
           const cls =
-            v === "P"  ? "bg-green-50 text-green-700" :
+            v === "P"  ? "bg-[#dff6dd] text-[#107c10]" :
             v === "L"  ? "bg-amber-50 text-amber-700" :
-            v === "A"  ? "bg-red-50 text-red-700" :
-            v === "WO" ? "bg-blue-50 text-blue-700" :
-            v === "H"  ? "bg-purple-50 text-purple-700" : "text-slate-400";
-          row += `<td class="p-1 text-center font-bold text-[11px] ${cls}">${v}</td>`;
+            v === "A"  ? "bg-[#fde7e9] text-[#a4262c]" :
+            v === "WO" ? "bg-[#eff6fc] text-[#0078d4]" :
+            v === "H"  ? "bg-purple-50 text-[#5c2d91]" : "text-[#a19f9d]";
+          row += `<td class="p-1 text-center font-semibold text-[11px] ${cls}">${v}</td>`;
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
@@ -291,19 +407,19 @@
         sumWorking += workingDays; sumOT += rowOT; sumP += p; sumWO += wo; sumH += h; sumA += ab;
 
         row += `
-          <td rowspan="2" class="p-2 text-center font-bold text-green-700 bg-green-50/40 align-middle">${p}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-blue-700 bg-blue-50/40 align-middle">${wo}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-purple-700 bg-purple-50/40 align-middle">${h}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40 align-middle">${p}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#0078d4] bg-[#eff6fc]/40 align-middle">${wo}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#5c2d91] bg-purple-50/40 align-middle">${h}</td>
           <td rowspan="2" class="p-2 text-center font-bold text-amber-700 bg-amber-50/40 align-middle">${l}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-red-700 bg-red-50/40 align-middle">${ab}</td>
-          <td rowspan="2" class="p-2 text-center font-black text-base text-[#062454] bg-slate-100 align-middle">${workingDays}</td>
-          <td rowspan="2" class="p-2 text-center font-black text-base text-orange-700 bg-orange-50 align-middle">${rowOT.toFixed(1)}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40 align-middle">${ab}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-sm text-[#002050] bg-[#faf9f8] align-middle">${workingDays}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-sm text-[#d83b01] bg-orange-50 align-middle">${rowOT.toFixed(1)}</td>
         </tr>`;
 
         row += `<tr class="bg-orange-50/40">`;
         for (let day = 1; day <= daysInMonth; day++) {
           const ov = otDays[day];
-          row += `<td class="p-0.5 text-center text-[10px] font-bold ${ov ? "text-orange-700" : "text-slate-300"}">${ov ? ov + "h" : "-"}</td>`;
+          row += `<td class="p-0.5 text-center text-[10px] font-semibold ${ov ? "text-[#d83b01]" : "text-[#c8c6c4]"}">${ov ? ov + "h" : "-"}</td>`;
         }
         row += `</tr>`;
 
@@ -318,7 +434,7 @@
       document.getElementById("kpiAbsentAtt").textContent = sumA;
 
       if (!count) {
-        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 8}" class="p-6 text-center text-slate-400">No attendance published for ${monthStr}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 8}" class="p-6 text-center text-[#605e5c]">No attendance published for ${monthStr}.</td></tr>`;
       }
     };
 
@@ -335,16 +451,16 @@
       document.getElementById("pMilkBody").innerHTML = rows.map((r, i) => {
         const q = parseFloat(r.qty) || 0;
         total += q;
-        return `<tr>
-          <td class="p-2 font-bold">${i + 1}</td>
-          <td class="p-2">${r.date || "-"}</td>
-          <td class="p-2 font-mono font-semibold text-[#062454]">${r.dcNumber || "-"}</td>
-          <td class="p-2 text-right font-bold text-green-700">${q}</td>
+        return `<tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-3 font-semibold">${i + 1}</td>
+          <td class="py-2 px-3">${r.date || "-"}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-[#0078d4]">${r.dcNumber || "-"}</td>
+          <td class="py-2 px-3 text-right font-bold text-[#107c10]">${q}</td>
         </tr>`;
-      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No milk records yet.</td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No milk records yet.</td></tr>`;
 
       document.getElementById("pMilkTotal").textContent = total.toFixed(2);
-      document.getElementById("pMilkFoot").innerHTML = `<tr><td colspan="3" class="p-2 text-right">Total Received:</td><td class="p-2 text-right text-[#062454]">${total.toFixed(2)} Ltr</td></tr>`;
+      document.getElementById("pMilkFoot").innerHTML = `<tr><td colspan="3" class="py-2 px-3 text-right text-[#201f1e]">Total Received:</td><td class="py-2 px-3 text-right text-[#0078d4]">${total.toFixed(2)} Ltr</td></tr>`;
     }
 
     async function loadPortalDC() {
@@ -369,7 +485,7 @@
       const tbody = document.getElementById("pDcBody");
       tbody.innerHTML = "";
       allSiteDCs.filter(x => !filter || x.dcNumber === filter).forEach(x => {
-        tbody.innerHTML += `<tr><td class="p-2 font-bold">${x.dcNumber}</td><td class="p-2">${x.company || "-"}</td><td class="p-2">${x.item}</td><td class="p-2 text-center font-bold">${x.qty} ${x.unit || ""}</td><td class="p-2">${x.receivedDate || "-"}</td></tr>`;
+        tbody.innerHTML += `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3 font-semibold text-[#0078d4]">${x.dcNumber}</td><td class="py-2 px-3">${x.company || "-"}</td><td class="py-2 px-3">${x.item}</td><td class="py-2 px-3 text-center font-semibold">${x.qty} ${x.unit || ""}</td><td class="py-2 px-3">${x.receivedDate || "-"}</td></tr>`;
       });
     };
 
@@ -381,7 +497,7 @@
         const l = d.data();
         if (l.type !== "Machine Reading") return;
         if (activeCompany && (l.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
-        tbody.innerHTML += `<tr><td class="p-2">${l.dateStr || "-"}</td><td class="p-2">${l.empName || l.username}</td><td class="p-2 font-bold">${l.machine || "-"}</td><td class="p-2 text-[11px]">${l.summary || "-"}</td></tr>`;
+        tbody.innerHTML += `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3">${l.dateStr || "-"}</td><td class="py-2 px-3">${l.empName || l.username}</td><td class="py-2 px-3 font-semibold text-[#0078d4]">${l.machine || "-"}</td><td class="py-2 px-3 text-[11px] font-mono">${l.summary || "-"}</td></tr>`;
       });
     }
   </script>
