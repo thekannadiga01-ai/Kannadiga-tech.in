@@ -130,7 +130,7 @@
             <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
             <button onclick="showSection('dcSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="showSection('readingsSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Readings</button>
-            <button onclick="showSection('attendanceSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance</button>
+            <button onclick="showSection('attendanceSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance &amp; OT</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
@@ -412,7 +412,7 @@
             </div>
           </section>
 
-          <!-- 4. DC RECEIPTS SECTION (With Edit & Delete) -->
+          <!-- 4. DC RECEIPTS SECTION -->
           <section id="dcSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Add / Edit DC Receipt</h2>
@@ -461,7 +461,7 @@
             </div>
           </section>
 
-          <!-- 4B. MACHINE READINGS SECTION (Edit, Error Flag & Full Sync Delete) -->
+          <!-- 4B. MACHINE READINGS SECTION -->
           <section id="readingsSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading / Flag Error</h2>
@@ -528,12 +528,12 @@
             </div>
           </section>
 
-          <!-- 4C. MONTHLY DAY-WISE ATTENDANCE SECTION -->
+          <!-- 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS SECTION -->
           <section id="attendanceSection" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#edebe9] pb-3">
               <div>
-                <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Day-wise Attendance</h2>
-                <p class="text-[11px] text-[#605e5c]">Mark P (Present), L (Leave), A (Absent), WO (Week Off), H (Holiday) and click Save.</p>
+                <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Day-wise Attendance &amp; OT Hours</h2>
+                <p class="text-[11px] text-[#605e5c]">Line 1: Mark P / L / A / WO / H &bull; Line 2: Enter OT Hours &bull; Click Save.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <select id="attCompanyFilter" class="d365-input px-3 py-1.5 font-semibold">
@@ -708,7 +708,7 @@
       stockSection: "Opening Stock Management",
       dcSection: "DC Receipts",
       readingsSection: "Machine Readings",
-      attendanceSection: "Monthly Attendance",
+      attendanceSection: "Monthly Attendance & OT Hours",
       otpSection: "OTP Reset Requests",
       bgEditorSection: "Background Photo Editor"
     };
@@ -1119,7 +1119,7 @@
       loadOpeningStockSection();
     };
 
-    // 4. DC RECEIPTS (With Edit & Delete)
+    // 4. DC RECEIPTS
     let dcItemUnitMap = {};
     let dcRecordsMap = {};
     let editingDcId = null;
@@ -1254,7 +1254,7 @@
       });
     }
 
-    // 4B. MACHINE READINGS (Edit, Error Flag & Full Sync Delete)
+    // 4B. MACHINE READINGS
     let readingsRecordsMap = {};
 
     window.resetReadingForm = () => {
@@ -1373,7 +1373,7 @@
       `).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
 
-    // 4C. MONTHLY DAY-WISE ATTENDANCE (P / L / A / WO / H)
+    // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS (P / L / A / WO / H + OT Hours)
     window.initAttendanceFilters = async () => {
       const mInp = document.getElementById("attMonthInput");
       if (mInp && !mInp.value) {
@@ -1398,13 +1398,14 @@
       const [year, month] = monthStr.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
-      let headHtml = `<tr><th class="p-2 text-left sticky left-0 bg-[#faf9f8] z-10 min-w-[140px]">Operator</th>`;
-      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[44px]">${d}</th>`;
+      let headHtml = `<tr><th class="p-2 text-left sticky left-0 bg-[#faf9f8] z-10 min-w-[155px]">Operator / Row</th>`;
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[46px]">${d}</th>`;
       headHtml += `
-        <th class="p-2 text-center bg-[#edebe9] text-[#201f1e]">Total</th>
+        <th class="p-2 text-center bg-[#edebe9] text-[#201f1e]">Work Days<br><span class="text-[9px] font-normal">(P+WO+H-A)</span></th>
         <th class="p-2 text-center bg-[#dff6dd] text-[#107c10]">P</th>
         <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
         <th class="p-2 text-center bg-[#fde7e9] text-[#a4262c]">A</th>
+        <th class="p-2 text-center bg-orange-100 text-orange-800">Total OT<br><span class="text-[9px] font-normal">(Hrs)</span></th>
         <th class="p-2 text-center">Save</th>
       </tr>`;
       document.getElementById("attTableHead").innerHTML = headHtml;
@@ -1419,21 +1420,26 @@
 
       const tbody = document.getElementById("attTableBody");
       if (!emps.length) {
-        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-6 text-center text-[#605e5c]">No operators found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 7}" class="p-6 text-center text-[#605e5c]">No operators found.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = "";
       for (const emp of emps) {
         const attSnap = await getDoc(doc(db, "attendance", `${emp.username}_${monthStr}`));
-        const data = attSnap.exists() ? attSnap.data() : { days: {}, totalAttendance: 0, present: 0, leave: 0, absent: 0 };
+        const data = attSnap.exists() ? attSnap.data() : { days: {}, otDays: {}, present: 0, leave: 0, absent: 0, wo: 0, holiday: 0, totalOT: 0 };
         const days = data.days || {};
-        const total = data.totalAttendance ?? ((data.present || 0) + (data.leave || 0) + (data.absent || 0) + (data.wo || 0) + (data.holiday || 0));
+        const otDays = data.otDays || {};
+        const workingDays = ((data.present || 0) + (data.wo || 0) + (data.holiday || 0)) - (data.absent || 0);
+        const totalOT = data.totalOT || 0;
 
-        let rowHtml = `<tr class="hover:bg-[#f3f2f1]">
-          <td class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9]">
+        // ROW 1: ATTENDANCE STATUS (P / L / A / WO / H)
+        let rowHtml = `<tr class="hover:bg-[#f3f2f1] border-t-2 border-[#e1dfdd]">
+          <td rowspan="2" class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9] align-middle">
             ${emp.fullName || emp.username}
+            <span class="block text-[10px] font-semibold text-[#201f1e]">${emp.empId || emp.username.toUpperCase()}</span>
             <span class="block text-[10px] font-normal text-[#605e5c]">${emp.company || "-"}</span>
+            <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] font-bold bg-[#eff6fc] text-[#0078d4] rounded">Top: Att | Bottom: OT</span>
           </td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
@@ -1445,7 +1451,7 @@
             val === "WO" ? "bg-[#eff6fc] text-[#0078d4]" :
             val === "H"  ? "bg-purple-100 text-purple-800" : "bg-white";
           rowHtml += `<td class="p-0.5 text-center">
-            <select id="att_${emp.username}_${d}" class="text-[11px] font-semibold border border-[#c8c6c4] rounded-[2px] px-0.5 py-1 ${bg}">
+            <select id="att_${emp.username}_${d}" class="w-full text-[11px] font-semibold border border-[#c8c6c4] rounded-[2px] px-0.5 py-1 ${bg}">
               <option value="" ${val === "" ? "selected" : ""}>-</option>
               <option value="P" ${val === "P" ? "selected" : ""}>P</option>
               <option value="L" ${val === "L" ? "selected" : ""}>L</option>
@@ -1457,22 +1463,37 @@
         }
 
         rowHtml += `
-          <td class="p-2 text-center font-bold text-[#201f1e] bg-[#faf9f8]">${total}</td>
-          <td class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40">${data.present || 0}</td>
-          <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/40">${data.leave || 0}</td>
-          <td class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40">${data.absent || 0}</td>
-          <td class="p-2 text-center">
+          <td rowspan="2" class="p-2 text-center font-black text-sm text-[#201f1e] bg-[#faf9f8] align-middle">${workingDays}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40 align-middle">${data.present || 0}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-amber-700 bg-amber-50/40 align-middle">${data.leave || 0}</td>
+          <td rowspan="2" class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40 align-middle">${data.absent || 0}</td>
+          <td rowspan="2" class="p-2 text-center font-black text-sm text-orange-800 bg-orange-50 align-middle">${Number(totalOT).toFixed(1)}</td>
+          <td rowspan="2" class="p-2 text-center align-middle">
             <button type="button" onclick="saveEmpAttendance('${emp.username}','${(emp.fullName || emp.username).replace(/'/g, "")}','${(emp.company || "").replace(/'/g, "")}','${monthStr}',${daysInMonth})"
-                    class="d365-btn-primary text-[11px] font-semibold px-2.5 py-1">Save</button>
+                    class="d365-btn-primary text-[11px] font-semibold px-2.5 py-1.5">Save</button>
           </td>
         </tr>`;
+
+        // ROW 2: OT HOURS LINE
+        rowHtml += `<tr class="bg-orange-50/40">`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const otVal = otDays[d] ?? "";
+          rowHtml += `<td class="p-0.5 text-center">
+            <input id="ot_${emp.username}_${d}" type="number" step="0.5" min="0" value="${otVal}" placeholder="OT"
+                   class="w-full text-[10px] font-bold text-center text-orange-800 bg-white border border-orange-200 rounded-[2px] px-0.5 py-0.5" />
+          </td>`;
+        }
+        rowHtml += `</tr>`;
+
         tbody.innerHTML += rowHtml;
       }
     };
 
     window.saveEmpAttendance = async (username, empName, company, monthStr, daysInMonth) => {
       const days = {};
-      let present = 0, leave = 0, absent = 0, wo = 0, holiday = 0;
+      const otDays = {};
+      let present = 0, leave = 0, absent = 0, wo = 0, holiday = 0, totalOT = 0;
+
       for (let d = 1; d <= daysInMonth; d++) {
         const val = document.getElementById(`att_${username}_${d}`).value;
         if (val) {
@@ -1483,14 +1504,25 @@
           else if (val === "WO") wo++;
           else if (val === "H") holiday++;
         }
+
+        const otEl = document.getElementById(`ot_${username}_${d}`);
+        const otVal = parseFloat(otEl ? otEl.value : "");
+        if (!isNaN(otVal) && otVal > 0) {
+          otDays[d] = otVal;
+          totalOT += otVal;
+        }
       }
-      const totalAttendance = present + leave + absent + wo + holiday;
+
+      const workingDays = (present + wo + holiday) - absent;
       await setDoc(doc(db, "attendance", `${username}_${monthStr}`), {
-        username, empName, company, month: monthStr, days,
-        totalAttendance, present, leave, absent, wo, holiday,
+        username, empName, company, month: monthStr,
+        days, otDays, totalOT: Number(totalOT.toFixed(2)),
+        workingDays, totalAttendance: present + leave + absent + wo + holiday,
+        present, leave, absent, wo, holiday,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      toast(`Attendance saved for ${empName} (${monthStr})!`);
+
+      toast(`Saved ${empName} (${monthStr}) — Working Days: ${workingDays}, Total OT: ${totalOT.toFixed(1)} hrs!`);
       loadMonthlyAttendance();
     };
 
