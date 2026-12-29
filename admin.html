@@ -462,16 +462,20 @@
             </div>
           </section>
 
-          <!-- 4B. MACHINE READINGS SECTION -->
+          <!-- 4B. MACHINE READINGS SECTION (Box Column Style + Admin Edit) -->
           <section id="readingsSection" class="hidden space-y-4">
             <div class="d365-card p-5">
-              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading / Flag Error</h2>
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading</h2>
               <form id="readingEditForm" class="space-y-3 text-xs">
                 <input type="hidden" id="rEditId" />
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
-                    <label class="block font-semibold text-[#323130] mb-1">Date &amp; Time</label>
-                    <input id="rDate" class="d365-input w-full px-3 py-1.5" placeholder="e.g., 28/12/2026, 10:30 AM" />
+                    <label class="block font-semibold text-[#323130] mb-1">Date</label>
+                    <input id="rDate" class="d365-input w-full px-3 py-1.5" placeholder="e.g., 29/12/2026" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#323130] mb-1">Machine Number</label>
+                    <input id="rMachine" class="d365-input w-full px-3 py-1.5 font-semibold" placeholder="e.g., FLTR-01942" />
                   </div>
                   <div>
                     <label class="block font-semibold text-[#323130] mb-1">Site / Company</label>
@@ -481,21 +485,16 @@
                     <label class="block font-semibold text-[#323130] mb-1">Operator</label>
                     <input id="rOperator" class="d365-input w-full px-3 py-1.5" placeholder="Operator Name" />
                   </div>
-                  <div>
-                    <label class="block font-semibold text-[#323130] mb-1">Status / Error</label>
-                    <select id="rStatus" class="d365-input w-full px-3 py-1.5 font-semibold">
-                      <option value="OK">OK (Valid)</option>
-                      <option value="Error">Reading Error</option>
-                    </select>
-                  </div>
                 </div>
-                <div>
-                  <label class="block font-semibold text-[#323130] mb-1">Reading Details (Summary)</label>
-                  <input id="rSummary" class="d365-input w-full px-3 py-1.5 font-mono" placeholder="e.g., FLTR-01942 — Light Tea: 56, Milk: 868" />
+
+                <div id="rBevEditBox" class="hidden bg-[#faf9f8] border border-[#e1dfdd] p-3 space-y-2">
+                  <p class="font-semibold text-[#0078d4]">Beverage Readings (Opening | Closing | No. of Cups)</p>
+                  <div id="rBevEditRows" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
                 </div>
+
                 <div class="flex gap-2">
                   <button type="submit" id="rSaveBtn" class="d365-btn-primary font-semibold py-1.5 px-4">
-                    <i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Reading
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Update Reading
                   </button>
                   <button type="button" onclick="resetReadingForm()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold py-1.5 px-4 rounded-[2px]">
                     Cancel
@@ -507,24 +506,18 @@
             <div class="d365-card p-5 overflow-x-auto">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 class="text-sm font-semibold text-[#201f1e]">All Machine Reading Logs</h2>
-                <select id="rFilterStatus" onchange="loadReadings()" class="d365-input px-2.5 py-1 text-xs font-semibold">
-                  <option value="">All Readings</option>
-                  <option value="Error">Errors Only</option>
-                  <option value="OK">Valid Only</option>
-                </select>
+                <button type="button" onclick="loadReadings()" class="d365-btn-primary text-xs font-semibold px-3 py-1">Refresh</button>
               </div>
-              <table class="w-full text-xs text-left">
+              <table class="w-full text-xs text-left border-collapse border border-[#e1dfdd]">
                 <thead>
-                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
-                    <th class="py-2 px-2">Date &amp; Time</th>
-                    <th class="py-2 px-2">Site</th>
-                    <th class="py-2 px-2">Operator</th>
-                    <th class="py-2 px-2">Reading Details</th>
-                    <th class="py-2 px-2">Status</th>
-                    <th class="py-2 px-2 text-right">Action</th>
+                  <tr class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]">
+                    <th class="py-2.5 px-3 border-r border-[#e1dfdd] w-28">Date</th>
+                    <th class="py-2.5 px-3 border-r border-[#e1dfdd] w-40">Machine Number</th>
+                    <th class="py-2.5 px-3 border-r border-[#e1dfdd]">Reading (Beverages: Opening | Closing | No. of Cups)</th>
+                    <th class="py-2.5 px-3 text-right w-28">Action</th>
                   </tr>
                 </thead>
-                <tbody id="readingsTableBody" class="divide-y divide-[#edebe9]"></tbody>
+                <tbody id="readingsTableBody" class="divide-y divide-[#e1dfdd]"></tbody>
               </table>
             </div>
           </section>
@@ -1329,13 +1322,27 @@
       });
     }
 
-    // 4B. MACHINE READINGS
+    // 4B. MACHINE READINGS (Box Column Style + Admin Edit)
+    function parseBevReadings(r) {
+      if (Array.isArray(r.beverageReadings) && r.beverageReadings.length) return r.beverageReadings;
+      const out = [];
+      const sum = (r.summary || "").replace(/^.*?—\s*/, "");
+      sum.split(",").forEach(part => {
+        const m = part.trim().match(/^([^:]+):\s*([\d.]+)\s*->\s*([\d.]+)\s*\(([\d.]+)\)/);
+        if (m) out.push({ name: m[1].trim(), open: parseFloat(m[2]) || 0, close: parseFloat(m[3]) || 0, cups: parseFloat(m[4]) || 0 });
+      });
+      return out;
+    }
+
     let readingsRecordsMap = {};
+    let editingBevRows = [];
 
     window.resetReadingForm = () => {
       document.getElementById("readingEditForm").reset();
       document.getElementById("rEditId").value = "";
-      document.getElementById("rSaveBtn").innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Reading';
+      document.getElementById("rBevEditBox").classList.add("hidden");
+      document.getElementById("rBevEditRows").innerHTML = "";
+      editingBevRows = [];
     };
 
     window.editReading = (id) => {
@@ -1343,76 +1350,74 @@
       if (!r) return;
       document.getElementById("rEditId").value = id;
       document.getElementById("rDate").value = r.dateStr || "";
+      document.getElementById("rMachine").value = r.machineNumber || r.machine || "";
       document.getElementById("rCompany").value = r.company || "";
       document.getElementById("rOperator").value = r.empName || r.username || "";
-      document.getElementById("rStatus").value = r.status === "Error" ? "Error" : "OK";
-      document.getElementById("rSummary").value = r.summary || "";
-      document.getElementById("rSaveBtn").innerHTML = '<i class="fa-solid fa-check mr-1"></i> Update Reading';
-      document.getElementById("rSummary").focus();
+
+      editingBevRows = parseBevReadings(r);
+      const box = document.getElementById("rBevEditBox");
+      const wrap = document.getElementById("rBevEditRows");
+      if (editingBevRows.length) {
+        box.classList.remove("hidden");
+        wrap.innerHTML = editingBevRows.map((b, i) => `
+          <div class="bg-white border border-[#e1dfdd] p-2 space-y-1">
+            <div class="font-semibold text-[#0078d4]">${b.name}</div>
+            <div class="grid grid-cols-3 gap-1 text-[10px]">
+              <div><label class="block text-[#605e5c]">Open</label><input id="eb-o-${i}" type="number" value="${b.open}" oninput="calcEditCups(${i})" class="d365-input w-full px-1 py-0.5" /></div>
+              <div><label class="block text-[#605e5c]">Close</label><input id="eb-c-${i}" type="number" value="${b.close}" oninput="calcEditCups(${i})" class="d365-input w-full px-1 py-0.5" /></div>
+              <div><label class="block text-[#605e5c]">Cups</label><input id="eb-n-${i}" type="number" value="${b.cups}" readonly class="d365-input w-full px-1 py-0.5 bg-[#f3f2f1] font-bold" /></div>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        box.classList.add("hidden");
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.toggleReadingError = async (id, makeError) => {
-      await updateDoc(doc(db, "operatorLogs", id), {
-        status: makeError ? "Error" : "OK",
-        updatedAt: serverTimestamp()
-      });
-      toast(makeError ? "Marked as Reading Error" : "Marked as Valid (OK)");
-      loadReadings();
+    window.calcEditCups = (i) => {
+      const o = parseFloat(document.getElementById("eb-o-" + i).value) || 0;
+      const c = parseFloat(document.getElementById("eb-c-" + i).value) || 0;
+      document.getElementById("eb-n-" + i).value = c >= o ? (c - o) : 0;
     };
 
     window.delReading = async (id) => {
-      if (!confirm("Delete this machine reading log and reset machine readings?")) return;
-      const r = readingsRecordsMap[id];
+      if (!confirm("Delete this machine reading?")) return;
       await deleteDoc(doc(db, "operatorLogs", id));
-
-      if (r && r.summary) {
-        const mSnap = await getDocs(collection(db, "machines"));
-        for (const md of mSnap.docs) {
-          const mData = md.data();
-          const mNum = (mData.machineNumber || "").trim();
-          if (mNum && r.summary.toLowerCase().includes(mNum.toLowerCase())) {
-            await updateDoc(doc(db, "machines", md.id), { readings: {} });
-          }
-        }
-      }
-
-      toast("Reading deleted from Admin, Operator App & Company Portal!");
+      toast("Reading deleted!");
       loadReadings();
     };
 
     document.getElementById("readingEditForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("rEditId").value;
-      const payload = {
-        type: "Machine Reading",
-        dateStr: document.getElementById("rDate").value.trim() || new Date().toLocaleString("en-GB"),
+      if (!id) { toast("Click Edit on a row first!", true); return; }
+
+      const updatedBevs = editingBevRows.map((b, i) => {
+        const o = parseFloat(document.getElementById("eb-o-" + i).value) || 0;
+        const c = parseFloat(document.getElementById("eb-c-" + i).value) || 0;
+        return { name: b.name, open: o, close: c, cups: c >= o ? (c - o) : 0 };
+      });
+
+      const summary = updatedBevs.map(b => `${b.name}: ${b.open}->${b.close} (${b.cups})`).join(", ");
+      await updateDoc(doc(db, "operatorLogs", id), {
+        dateStr: document.getElementById("rDate").value.trim(),
+        machineNumber: document.getElementById("rMachine").value.trim(),
         company: document.getElementById("rCompany").value.trim(),
         empName: document.getElementById("rOperator").value.trim(),
-        summary: document.getElementById("rSummary").value.trim(),
-        status: document.getElementById("rStatus").value,
+        beverageReadings: updatedBevs,
+        summary,
         updatedAt: serverTimestamp()
-      };
+      });
 
-      if (id) {
-        await updateDoc(doc(db, "operatorLogs", id), payload);
-        toast("Machine reading updated!");
-      } else {
-        await addDoc(collection(db, "operatorLogs"), {
-          ...payload,
-          createdAt: serverTimestamp()
-        });
-        toast("Machine reading added!");
-      }
+      toast("Machine reading updated!");
       resetReadingForm();
       loadReadings();
     });
 
     async function loadReadings() {
       const tb = document.getElementById("readingsTableBody");
-      const filter = document.getElementById("rFilterStatus").value;
-      tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
-
+      tb.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
       const snap = await getDocs(collection(db, "operatorLogs"));
       readingsRecordsMap = {};
       const rows = [];
@@ -1420,32 +1425,42 @@
       snap.forEach(d => {
         const x = d.data();
         if (!/reading|machine/i.test(x.type || "")) return;
-        const st = x.status === "Error" ? "Error" : "OK";
-        if (filter && st !== filter) return;
         readingsRecordsMap[d.id] = x;
-        rows.push({ id: d.id, st, ...x });
+        rows.push({ id: d.id, ...x });
       });
 
       rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
-      tb.innerHTML = rows.map(r => `
-        <tr class="hover:bg-[#f3f2f1] ${r.st === 'Error' ? 'bg-[#fde7e9]/40' : ''}">
-          <td class="py-2 px-2 whitespace-nowrap text-[11px]">${r.dateStr || "-"}</td>
-          <td class="py-2 px-2 font-semibold">${r.company || "-"}</td>
-          <td class="py-2 px-2">${r.empName || r.username || "-"}</td>
-          <td class="py-2 px-2 max-w-xs truncate font-mono text-[11px]">${r.summary || "-"}</td>
-          <td class="py-2 px-2">
-            <button onclick="toggleReadingError('${r.id}', ${r.st !== 'Error'})"
-                    class="px-2 py-0.5 text-[10px] font-semibold border ${r.st === 'Error' ? 'bg-[#fde7e9] text-[#a4262c] border-[#a4262c]/30' : 'bg-[#dff6dd] text-[#107c10] border-[#107c10]/30'}">
-              ${r.st === 'Error' ? 'Error' : 'OK'}
-            </button>
+      tb.innerHTML = rows.map(r => {
+        const bevs = parseBevReadings(r);
+        const bevBoxes = bevs.length
+          ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">` +
+            bevs.map(b => `
+              <div class="border border-[#e1dfdd] bg-[#faf9f8] p-2 rounded-[2px]">
+                <div class="font-semibold text-[#0078d4] border-b border-[#edebe9] pb-1 mb-1">${b.name}</div>
+                <div class="grid grid-cols-3 text-center text-[10px] gap-1">
+                  <div><span class="block text-[#605e5c]">Open</span><b>${b.open}</b></div>
+                  <div><span class="block text-[#605e5c]">Close</span><b>${b.close}</b></div>
+                  <div class="bg-[#dff6dd] text-[#107c10] rounded-[2px]"><span class="block">Cups</span><b>${b.cups}</b></div>
+                </div>
+              </div>
+            `).join("") + `</div>`
+          : `<span class="font-mono text-[11px]">${r.summary || "-"}</span>`;
+
+        return `<tr class="align-top hover:bg-[#f3f2f1]">
+          <td class="py-2.5 px-3 border-r border-[#e1dfdd] font-semibold whitespace-nowrap">${r.dateStr || "-"}</td>
+          <td class="py-2.5 px-3 border-r border-[#e1dfdd]">
+            <div class="font-bold text-[#0078d4]">${r.machineNumber || r.machine || "-"}</div>
+            <div class="text-[10px] text-[#605e5c] mt-0.5">${r.company || ""}</div>
+            <div class="text-[10px] text-[#605e5c]">${r.empName || r.username || ""}</div>
           </td>
-          <td class="py-2 px-2 text-right whitespace-nowrap space-x-2">
+          <td class="py-2.5 px-3 border-r border-[#e1dfdd]">${bevBoxes}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
             <button onclick="editReading('${r.id}')" class="text-[#0078d4] font-semibold hover:underline">Edit</button>
             <button onclick="delReading('${r.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button>
           </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
+        </tr>`;
+      }).join("") || `<tr><td colspan="4" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
 
     // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS
