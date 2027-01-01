@@ -360,7 +360,7 @@
             </div>
           </section>
 
-          <!-- 3B. OPENING STOCK SECTION -->
+          <!-- 3B. OPENING STOCK SECTION (With DC Receipts Auto-Added) -->
           <section id="stockSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Set / Update Opening Stock</h2>
@@ -404,6 +404,7 @@
                     <th class="py-2 px-2">Site / Company</th>
                     <th class="py-2 px-2">Item</th>
                     <th class="py-2 px-2">Opening Stock</th>
+                    <th class="py-2 px-2 text-[#0078d4]">DC Rec.</th>
                     <th class="py-2 px-2">Closing / Current</th>
                     <th class="py-2 px-2 text-right">Action</th>
                   </tr>
@@ -1115,13 +1116,20 @@
     window.toggleConsVis = async (id, state) => { await updateDoc(doc(db, "consumables", id), { visibleToEmployees: state }); loadConsumables(); };
     window.delCons = async (id) => { await deleteDoc(doc(db, "consumables", id)); toast("Deleted"); loadConsumables(); };
 
-    // 3B. OPENING STOCK
+    // 3B. OPENING STOCK (With DC Receipts Auto-Added)
     async function loadOpeningStockSection() {
       const itemSel = document.getElementById("sItem");
       const compSel = document.getElementById("sCompany");
       const tb = document.getElementById("stockTableBody");
 
-      const cSnap = await getDocs(collection(db, "consumables"));
+      const [cSnap, eSnap, mSnap, sSnap, dcSnap] = await Promise.all([
+        getDocs(collection(db, "consumables")),
+        getDocs(collection(db, "employees")),
+        getDocs(collection(db, "machines")),
+        getDocs(collection(db, "stocks")),
+        getDocs(collection(db, "dcReceipts"))
+      ]);
+
       itemSel.innerHTML = `<option value="">-- Select Item --</option>`;
       cSnap.forEach(d => {
         const c = d.data();
@@ -1129,7 +1137,6 @@
       });
 
       const existing = new Set(Array.from(compSel.options).map(o => o.value.toLowerCase()));
-      const [eSnap, mSnap] = await Promise.all([getDocs(collection(db, "employees")), getDocs(collection(db, "machines"))]);
       [eSnap, mSnap].forEach(sn => sn.forEach(d => {
         const comp = (d.data().company || "").trim();
         if (comp && !existing.has(comp.toLowerCase())) {
@@ -1141,21 +1148,34 @@
         }
       }));
 
-      tb.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-[#605e5c]">Loading...</td></tr>`;
-      const sSnap = await getDocs(collection(db, "stocks"));
+      // Sum all DC Receipts by Site + Item
+      const dcMap = {};
+      dcSnap.forEach(d => {
+        const x = d.data();
+        const key = ((x.company || "").trim() + "_" + (x.item || "").trim()).toLowerCase();
+        dcMap[key] = (dcMap[key] || 0) + (parseFloat(x.qty) || 0);
+      });
+
       tb.innerHTML = "";
       sSnap.forEach(d => {
         const s = d.data();
+        const openQty = parseFloat(s.openingStock) || 0;
+        const dcKey = ((s.company || "").trim() + "_" + (s.item || "").trim()).toLowerCase();
+        const dcQty = dcMap[dcKey] || 0;
+        const totalCurrent = openQty + dcQty;
+
         tb.innerHTML += `<tr class="hover:bg-[#f3f2f1]">
           <td class="py-2 px-2 font-semibold">${s.company || "-"}</td>
           <td class="py-2 px-2 font-semibold text-[#0078d4]">${s.item || "-"}</td>
-          <td class="py-2 px-2 font-bold">${s.openingStock ?? 0}</td>
-          <td class="py-2 px-2 font-bold text-[#107c10]">${s.closingStock ?? s.openingStock ?? 0}</td>
+          <td class="py-2 px-2 font-bold">${openQty}</td>
+          <td class="py-2 px-2 font-bold text-[#0078d4]">+${dcQty}</td>
+          <td class="py-2 px-2 font-bold text-[#107c10]">${totalCurrent}</td>
           <td class="py-2 px-2 text-right"><button onclick="delStock('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
         </tr>`;
       });
+
       if (!tb.innerHTML) {
-        tb.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-[#605e5c]">No stocks added yet.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No stocks added yet.</td></tr>`;
       }
     }
 
