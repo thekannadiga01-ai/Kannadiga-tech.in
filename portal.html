@@ -70,7 +70,7 @@
         </div>
 
         <main class="p-4 sm:p-5 space-y-4 max-w-6xl w-full">
-          <!-- ATTENDANCE & OT -->
+          <!-- 1. ATTENDANCE & OT -->
           <section id="pAttTab" class="space-y-4">
             <div class="d365-card p-4 flex flex-wrap justify-between items-center gap-3">
               <div>
@@ -93,11 +93,18 @@
             <div class="d365-card p-4 overflow-x-auto"><div class="border border-[#e1dfdd]"><table class="min-w-full text-xs border-collapse"><thead id="portalAttHead" class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]"></thead><tbody id="portalAttBody" class="divide-y divide-[#edebe9]"></tbody></table></div></div>
           </section>
 
-          <!-- MILK CONSUMPTION -->
+          <!-- 2. MILK CONSUMPTION (MONTH-WISE FILTER) -->
           <section id="pMilkTab" class="hidden d365-card p-5 space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-3">
-              <div><h2 class="text-sm font-semibold text-[#201f1e]">Daily-wise Milk Received (View Only)</h2><p class="text-[11px] text-[#605e5c]">Sl No, Date, DC Number &amp; Quantity (Ltr)</p></div>
-              <div class="text-xs font-semibold bg-[#eff6fc] text-[#0078d4] px-3 py-1.5 border border-[#0078d4]/30 rounded-[2px]">Total Received: <b id="pMilkTotal">0</b> Ltr</div>
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-[#201f1e]">Daily-wise Milk Received (View Only)</h2>
+                <p class="text-[11px] text-[#605e5c]">Sl No, Date, DC Number &amp; Quantity (Ltr)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="pMilkMonth" type="month" onchange="loadPortalMilk()" class="d365-input px-3 py-1.5 font-semibold" />
+                <button onclick="document.getElementById('pMilkMonth').value=''; loadPortalMilk()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                <div class="font-semibold bg-[#eff6fc] text-[#0078d4] px-3 py-1.5 border border-[#0078d4]/30 rounded-[2px]">Total Received: <b id="pMilkTotal">0</b> Ltr</div>
+              </div>
             </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
               <table class="min-w-full text-xs text-left border-collapse">
@@ -108,11 +115,15 @@
             </div>
           </section>
 
-          <!-- DC RECEIPTS -->
+          <!-- 3. DC RECEIPTS (MONTH-WISE FILTER) -->
           <section id="pDcTab" class="hidden d365-card p-5 space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-3">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
               <h2 class="text-sm font-semibold text-[#201f1e]">DC Receipts</h2>
-              <select id="pDcFilter" onchange="renderPortalDC()" class="d365-input px-3 py-1 text-xs font-semibold"><option value="">All DC Numbers</option></select>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="pDcMonth" type="month" onchange="renderPortalDC()" class="d365-input px-3 py-1.5 font-semibold" />
+                <select id="pDcFilter" onchange="renderPortalDC()" class="d365-input px-3 py-1.5 font-semibold"><option value="">All DC Numbers</option></select>
+                <button onclick="document.getElementById('pDcMonth').value=''; document.getElementById('pDcFilter').value=''; renderPortalDC()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+              </div>
             </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
               <table class="min-w-full text-xs text-left">
@@ -122,9 +133,15 @@
             </div>
           </section>
 
-          <!-- MACHINE READINGS (VIEW ONLY) -->
+          <!-- 4. MACHINE READINGS (MONTH-WISE FILTER, VIEW ONLY) -->
           <section id="pReadTab" class="hidden d365-card p-5 space-y-4">
-            <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-3">Machine Readings (View Only)</h2>
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
+              <h2 class="text-sm font-semibold text-[#201f1e]">Machine Readings (View Only)</h2>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="pReadMonth" type="month" onchange="renderPortalReadings()" class="d365-input px-3 py-1.5 font-semibold" />
+                <button onclick="document.getElementById('pReadMonth').value=''; renderPortalReadings()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+              </div>
+            </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
               <table class="min-w-full text-xs text-left border-collapse">
                 <thead class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]">
@@ -149,7 +166,18 @@
     import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const titles = { pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings" };
-    let activeCompany = "", allSiteDCs = [];
+    let activeCompany = "", allSiteDCs = [], allSiteReadings = [];
+
+    // Helper: convert "DD/MM/YYYY..." or "YYYY-MM-DD" to "YYYY-MM"
+    function toYearMonth(dateStr) {
+      if (!dateStr) return "";
+      const s = String(dateStr).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}`;
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}`;
+      return "";
+    }
 
     window.toggleSidebar = () => { document.getElementById("sidebar").classList.toggle("-translate-x-full"); document.getElementById("sidebarOverlay").classList.toggle("hidden"); };
 
@@ -166,8 +194,13 @@
         document.getElementById("portalSiteLabel").textContent = activeCompany || "SITE";
         document.getElementById("sidebarSiteName").textContent = activeCompany || "SITE";
         document.getElementById("welcomeSite").textContent = activeCompany || "-";
+
         const now = new Date();
-        document.getElementById("pAttMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        document.getElementById("pAttMonth").value = curMonth;
+        document.getElementById("pMilkMonth").value = curMonth;
+        document.getElementById("pDcMonth").value = curMonth;
+        document.getElementById("pReadMonth").value = curMonth;
         loadPortalAttendance();
       } catch (err) { logoutPortal(); }
     })();
@@ -233,26 +266,46 @@
       if (!count) tbody.innerHTML = `<tr><td colspan="${daysInMonth + 8}" class="p-6 text-center text-[#605e5c]">No attendance published for ${monthStr}.</td></tr>`;
     };
 
-    async function loadPortalMilk() {
+    window.loadPortalMilk = async () => {
+      const monthFilter = document.getElementById("pMilkMonth").value;
       const snap = await getDocs(collection(db, "milkReceipts")); const rows = [];
-      snap.forEach(d => { const x = d.data(); if (!activeCompany || (x.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) rows.push(x); });
+      snap.forEach(d => {
+        const x = d.data();
+        if (activeCompany && (x.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
+        if (monthFilter && toYearMonth(x.date) !== monthFilter) return;
+        rows.push(x);
+      });
       rows.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       let total = 0;
-      document.getElementById("pMilkBody").innerHTML = rows.map((r, i) => { const q = parseFloat(r.qty) || 0; total += q; return `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3 font-semibold">${i + 1}</td><td class="py-2 px-3">${r.date || "-"}</td><td class="py-2 px-3 font-mono font-semibold text-[#0078d4]">${r.dcNumber || "-"}</td><td class="py-2 px-3 text-right font-bold text-[#107c10]">${q}</td></tr>`; }).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No milk records yet.</td></tr>`;
+      document.getElementById("pMilkBody").innerHTML = rows.map((r, i) => {
+        const q = parseFloat(r.qty) || 0; total += q;
+        return `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3 font-semibold">${i + 1}</td><td class="py-2 px-3">${r.date || "-"}</td><td class="py-2 px-3 font-mono font-semibold text-[#0078d4]">${r.dcNumber || "-"}</td><td class="py-2 px-3 text-right font-bold text-[#107c10]">${q}</td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No milk records for selected month.</td></tr>`;
       document.getElementById("pMilkTotal").textContent = total.toFixed(2);
       document.getElementById("pMilkFoot").innerHTML = `<tr><td colspan="3" class="py-2 px-3 text-right text-[#201f1e]">Total Received:</td><td class="py-2 px-3 text-right text-[#0078d4]">${total.toFixed(2)} Ltr</td></tr>`;
-    }
+    };
 
     async function loadPortalDC() {
       const snap = await getDocs(collection(db, "dcReceipts")); allSiteDCs = []; const dcNums = new Set();
-      snap.forEach(d => { const x = d.data(); if (!activeCompany || (x.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) { allSiteDCs.push(x); if (x.dcNumber) dcNums.add(x.dcNumber); } });
-      const sel = document.getElementById("pDcFilter"); sel.innerHTML = `<option value="">All DC Numbers</option>`; dcNums.forEach(n => sel.innerHTML += `<option value="${n}">${n}</option>`);
+      snap.forEach(d => {
+        const x = d.data();
+        if (!activeCompany || (x.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) {
+          allSiteDCs.push(x);
+          if (x.dcNumber) dcNums.add(x.dcNumber);
+        }
+      });
+      const sel = document.getElementById("pDcFilter"); sel.innerHTML = `<option value="">All DC Numbers</option>`;
+      dcNums.forEach(n => sel.innerHTML += `<option value="${n}">${n}</option>`);
       renderPortalDC();
     }
 
     window.renderPortalDC = () => {
-      const filter = document.getElementById("pDcFilter").value, tbody = document.getElementById("pDcBody"); tbody.innerHTML = "";
-      allSiteDCs.filter(x => !filter || x.dcNumber === filter).forEach(x => { tbody.innerHTML += `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3 font-semibold text-[#0078d4]">${x.dcNumber}</td><td class="py-2 px-3">${x.company || "-"}</td><td class="py-2 px-3">${x.item}</td><td class="py-2 px-3 text-center font-semibold">${x.qty} ${x.unit || ""}</td><td class="py-2 px-3">${x.receivedDate || "-"}</td></tr>`; });
+      const filter = document.getElementById("pDcFilter").value;
+      const monthFilter = document.getElementById("pDcMonth").value;
+      const tbody = document.getElementById("pDcBody");
+      const filtered = allSiteDCs.filter(x => (!filter || x.dcNumber === filter) && (!monthFilter || toYearMonth(x.receivedDate) === monthFilter));
+      tbody.innerHTML = filtered.map(x => `<tr class="hover:bg-[#f3f2f1]"><td class="py-2 px-3 font-semibold text-[#0078d4]">${x.dcNumber}</td><td class="py-2 px-3">${x.company || "-"}</td><td class="py-2 px-3">${x.item}</td><td class="py-2 px-3 text-center font-semibold">${x.qty} ${x.unit || ""}</td><td class="py-2 px-3">${x.receivedDate || "-"}</td></tr>`).join("")
+        || `<tr><td colspan="5" class="p-4 text-center text-[#605e5c]">No DC receipts for selected month.</td></tr>`;
     };
 
     function parseBevReadings(r) {
@@ -263,15 +316,27 @@
     }
 
     async function loadPortalReadings() {
-      const snap = await getDocs(collection(db, "operatorLogs")); const tbody = document.getElementById("pReadBody"); const rows = [];
-      snap.forEach(d => { const l = d.data(); if (l.type !== "Machine Reading") return; if (activeCompany && (l.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return; rows.push(l); });
-      rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const snap = await getDocs(collection(db, "operatorLogs")); allSiteReadings = [];
+      snap.forEach(d => {
+        const l = d.data();
+        if (l.type !== "Machine Reading") return;
+        if (activeCompany && (l.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
+        allSiteReadings.push(l);
+      });
+      allSiteReadings.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      renderPortalReadings();
+    }
+
+    window.renderPortalReadings = () => {
+      const monthFilter = document.getElementById("pReadMonth").value;
+      const tbody = document.getElementById("pReadBody");
+      const rows = allSiteReadings.filter(r => !monthFilter || toYearMonth(r.dateStr) === monthFilter);
       tbody.innerHTML = rows.map(r => {
         const bevs = parseBevReadings(r);
         const bevBoxes = bevs.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">` + bevs.map(b => `<div class="border border-[#e1dfdd] bg-[#faf9f8] p-2 rounded-[2px]"><div class="font-semibold text-[#0078d4] border-b border-[#edebe9] pb-1 mb-1">${b.name}</div><div class="grid grid-cols-3 text-center text-[10px] gap-1"><div><span class="block text-[#605e5c]">Open</span><b>${b.open}</b></div><div><span class="block text-[#605e5c]">Close</span><b>${b.close}</b></div><div class="bg-[#dff6dd] text-[#107c10] rounded-[2px]"><span class="block">Cups</span><b>${b.cups}</b></div></div></div>`).join("") + `</div>` : `<span class="font-mono text-[11px]">${r.summary || "-"}</span>`;
         return `<tr class="align-top hover:bg-[#f3f2f1]"><td class="py-2.5 px-3 border-r border-[#e1dfdd] font-semibold whitespace-nowrap">${r.dateStr || "-"}</td><td class="py-2.5 px-3 border-r border-[#e1dfdd]"><div class="font-bold text-[#0078d4]">${r.machineNumber || r.machine || "-"}</div><div class="text-[10px] text-[#605e5c]">${r.empName || r.username || ""}</div></td><td class="py-2.5 px-3">${bevBoxes}</td></tr>`;
-      }).join("") || `<tr><td colspan="3" class="py-4 text-center text-[#605e5c]">No machine readings logged yet.</td></tr>`;
-    }
+      }).join("") || `<tr><td colspan="3" class="py-4 text-center text-[#605e5c]">No machine readings for selected month.</td></tr>`;
+    };
   </script>
 </body>
 </html>
