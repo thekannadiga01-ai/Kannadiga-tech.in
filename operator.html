@@ -288,6 +288,25 @@
     </div>
   </div>
 
+  <!-- INSTANT BACKGROUND CACHE LOADER (Runs before Firebase module loads) -->
+  <script>
+    (function () {
+      try {
+        const cached = localStorage.getItem("kbfs_op_bg_cache");
+        if (!cached) return;
+        const cfg = JSON.parse(cached);
+        if (!cfg || !cfg.imageData) return;
+        const img = document.getElementById("loginBgImg");
+        if (!img) return;
+        const viewCfg = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
+        img.src = cfg.imageData;
+        img.style.objectFit = viewCfg.fit || "cover";
+        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+      } catch (e) {}
+    })();
+  </script>
+
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -305,18 +324,28 @@
       else { inp.type = "password"; icon.className = "fa-solid fa-eye text-base"; }
     };
 
+    function applyBgCfg(cfg) {
+      if (!cfg || !cfg.imageData) return;
+      const img = document.getElementById("loginBgImg");
+      const viewCfg = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
+      img.src = cfg.imageData;
+      img.style.objectFit = viewCfg.fit || "cover";
+      img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+      img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+    }
+
+    // Sync custom background from Firebase in background & update cache
     (async function loadCustomBackground() {
       try {
         const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
         if (!snap.exists()) return;
         const cfg = snap.data().operatorLogin;
-        if (!cfg || !cfg.imageData) return;
-        const img = document.getElementById("loginBgImg");
-        const viewCfg = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
-        img.src = cfg.imageData;
-        img.style.objectFit = viewCfg.fit || "cover";
-        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
-        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+        if (!cfg || !cfg.imageData) {
+          localStorage.removeItem("kbfs_op_bg_cache");
+          return;
+        }
+        applyBgCfg(cfg);
+        localStorage.setItem("kbfs_op_bg_cache", JSON.stringify(cfg));
       } catch (e) {}
     })();
 
