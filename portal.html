@@ -49,6 +49,7 @@
             <button onclick="switchPortalTab('pMilkTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pMilkTab"><i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption</button>
             <button onclick="switchPortalTab('pDcTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pDcTab"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="switchPortalTab('pReadTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pReadTab"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Machine Readings</button>
+            <button onclick="switchPortalTab('pStockTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition" data-tab="pStockTab"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Stock Consumption</button>
           </nav>
         </div>
         <div class="p-3 border-t border-[#e1dfdd] space-y-2 text-xs bg-[#faf9f8]">
@@ -155,6 +156,56 @@
               </table>
             </div>
           </section>
+
+          <!-- 5. STOCK CONSUMPTION (VIEW ONLY + MONTH FILTER) -->
+          <section id="pStockTab" class="hidden space-y-4">
+            <div class="d365-card p-5 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-[#201f1e]">Current Stock Balance (View Only)</h2>
+                  <p class="text-[11px] text-[#605e5c]">Item-wise Opening &amp; Current / Closing Stock</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto border border-[#e1dfdd]">
+                <table class="min-w-full text-xs text-left border-collapse">
+                  <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
+                    <tr>
+                      <th class="py-2 px-3">Sl No</th>
+                      <th class="py-2 px-3">Item</th>
+                      <th class="py-2 px-3 text-right">Opening Stock</th>
+                      <th class="py-2 px-3 text-right">Closing / Current Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pStockBalBody" class="divide-y divide-[#edebe9]"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="d365-card p-5 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-[#201f1e]">Daily Stock Consumption Logs</h2>
+                  <p class="text-[11px] text-[#605e5c]">Entries submitted from Operator App</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <input id="pStockMonth" type="month" onchange="renderPortalStockLogs()" class="d365-input px-3 py-1.5 font-semibold" />
+                  <button onclick="document.getElementById('pStockMonth').value=''; renderPortalStockLogs()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto border border-[#e1dfdd]">
+                <table class="min-w-full text-xs text-left border-collapse">
+                  <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
+                    <tr>
+                      <th class="py-2 px-3 w-32">Date &amp; Time</th>
+                      <th class="py-2 px-3 w-40">Operator</th>
+                      <th class="py-2 px-3">Consumption Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pStockLogBody" class="divide-y divide-[#edebe9]"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </main>
         <footer class="mt-auto py-4 text-center text-[11px] text-[#605e5c] border-t border-[#e1dfdd] bg-white">&copy; 2026 Kannadiga-Tech &bull; Kannadiga Beverages &amp; Facility Services</footer>
       </div>
@@ -165,10 +216,9 @@
     import { db } from "./firebase-config.js";
     import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const titles = { pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings" };
-    let activeCompany = "", allSiteDCs = [], allSiteReadings = [];
+    const titles = { pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings", pStockTab: "Stock Consumption" };
+    let activeCompany = "", allSiteDCs = [], allSiteReadings = [], allSiteStockLogs = [];
 
-    // Helper: convert "DD/MM/YYYY..." or "YYYY-MM-DD" to "YYYY-MM"
     function toYearMonth(dateStr) {
       if (!dateStr) return "";
       const s = String(dateStr).trim();
@@ -201,6 +251,7 @@
         document.getElementById("pMilkMonth").value = curMonth;
         document.getElementById("pDcMonth").value = curMonth;
         document.getElementById("pReadMonth").value = curMonth;
+        document.getElementById("pStockMonth").value = curMonth;
         loadPortalAttendance();
       } catch (err) { logoutPortal(); }
     })();
@@ -217,6 +268,7 @@
       if (tabId === "pMilkTab") loadPortalMilk();
       if (tabId === "pDcTab") loadPortalDC();
       if (tabId === "pReadTab") loadPortalReadings();
+      if (tabId === "pStockTab") loadPortalStock();
     };
 
     window.loadPortalAttendance = async () => {
@@ -336,6 +388,53 @@
         const bevBoxes = bevs.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">` + bevs.map(b => `<div class="border border-[#e1dfdd] bg-[#faf9f8] p-2 rounded-[2px]"><div class="font-semibold text-[#0078d4] border-b border-[#edebe9] pb-1 mb-1">${b.name}</div><div class="grid grid-cols-3 text-center text-[10px] gap-1"><div><span class="block text-[#605e5c]">Open</span><b>${b.open}</b></div><div><span class="block text-[#605e5c]">Close</span><b>${b.close}</b></div><div class="bg-[#dff6dd] text-[#107c10] rounded-[2px]"><span class="block">Cups</span><b>${b.cups}</b></div></div></div>`).join("") + `</div>` : `<span class="font-mono text-[11px]">${r.summary || "-"}</span>`;
         return `<tr class="align-top hover:bg-[#f3f2f1]"><td class="py-2.5 px-3 border-r border-[#e1dfdd] font-semibold whitespace-nowrap">${r.dateStr || "-"}</td><td class="py-2.5 px-3 border-r border-[#e1dfdd]"><div class="font-bold text-[#0078d4]">${r.machineNumber || r.machine || "-"}</div><div class="text-[10px] text-[#605e5c]">${r.empName || r.username || ""}</div></td><td class="py-2.5 px-3">${bevBoxes}</td></tr>`;
       }).join("") || `<tr><td colspan="3" class="py-4 text-center text-[#605e5c]">No machine readings for selected month.</td></tr>`;
+    };
+
+    async function loadPortalStock() {
+      const [sSnap, lSnap] = await Promise.all([
+        getDocs(collection(db, "stocks")),
+        getDocs(collection(db, "operatorLogs"))
+      ]);
+
+      const stockRows = [];
+      sSnap.forEach(d => {
+        const s = d.data();
+        if (!activeCompany || (s.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) {
+          stockRows.push(s);
+        }
+      });
+      stockRows.sort((a, b) => (a.item || "").localeCompare(b.item || ""));
+
+      document.getElementById("pStockBalBody").innerHTML = stockRows.map((s, i) => `
+        <tr class="hover:bg-[#f3f2f1]">
+          <td class="py-2 px-3 font-semibold">${i + 1}</td>
+          <td class="py-2 px-3 font-semibold text-[#0078d4]">${s.item || "-"}</td>
+          <td class="py-2 px-3 text-right">${s.openingStock ?? 0}</td>
+          <td class="py-2 px-3 text-right font-bold text-[#107c10]">${s.closingStock ?? s.openingStock ?? 0}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No stock records found.</td></tr>`;
+
+      allSiteStockLogs = [];
+      lSnap.forEach(d => {
+        const l = d.data();
+        if (l.type !== "Consumption Entry") return;
+        if (activeCompany && (l.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
+        allSiteStockLogs.push(l);
+      });
+      allSiteStockLogs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      renderPortalStockLogs();
+    }
+
+    window.renderPortalStockLogs = () => {
+      const monthFilter = document.getElementById("pStockMonth").value;
+      const rows = allSiteStockLogs.filter(r => !monthFilter || toYearMonth(r.dateStr) === monthFilter);
+      document.getElementById("pStockLogBody").innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#f3f2f1] align-top">
+          <td class="py-2 px-3 whitespace-nowrap text-[11px] font-semibold">${r.dateStr || "-"}</td>
+          <td class="py-2 px-3">${r.empName || r.username || "-"}</td>
+          <td class="py-2 px-3 text-[11px] font-mono">${r.summary || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" class="p-4 text-center text-[#605e5c]">No consumption entries for selected month.</td></tr>`;
     };
   </script>
 </body>
