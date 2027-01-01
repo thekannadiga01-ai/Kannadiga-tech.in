@@ -134,7 +134,7 @@
             </div>
           </section>
 
-          <!-- 4. MACHINE READINGS (MONTH-WISE FILTER, VIEW ONLY) -->
+          <!-- 4. MACHINE READINGS (SEPARATE COLUMNS — DYNAMICS 365 BUSINESS CENTRAL STYLE) -->
           <section id="pReadTab" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
               <h2 class="text-sm font-semibold text-[#201f1e]">Machine Readings (View Only)</h2>
@@ -147,9 +147,14 @@
               <table class="min-w-full text-xs text-left border-collapse">
                 <thead class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]">
                   <tr>
-                    <th class="py-2.5 px-3 border-r border-[#e1dfdd] w-28">Date</th>
-                    <th class="py-2.5 px-3 border-r border-[#e1dfdd] w-40">Machine Number</th>
-                    <th class="py-2.5 px-3">Reading (Beverages: Opening | Closing | No. of Cups)</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9]">Sl No</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9]">Date</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9]">Machine Number</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9]">Operator</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9]">Reading Type</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9] text-right">Previous Reading</th>
+                    <th class="py-2 px-3 border-r border-[#edebe9] text-right">Current Reading</th>
+                    <th class="py-2 px-3 text-right text-[#107c10]">No of Cups</th>
                   </tr>
                 </thead>
                 <tbody id="pReadBody" class="divide-y divide-[#e1dfdd]"></tbody>
@@ -385,11 +390,41 @@
       const monthFilter = document.getElementById("pReadMonth").value;
       const tbody = document.getElementById("pReadBody");
       const rows = allSiteReadings.filter(r => !monthFilter || toYearMonth(r.dateStr) === monthFilter);
-      tbody.innerHTML = rows.map(r => {
+
+      let sl = 0;
+      const htmlRows = [];
+
+      rows.forEach(r => {
         const bevs = parseBevReadings(r);
-        const bevBoxes = bevs.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">` + bevs.map(b => `<div class="border border-[#e1dfdd] bg-[#faf9f8] p-2 rounded-[2px]"><div class="font-semibold text-[#0078d4] border-b border-[#edebe9] pb-1 mb-1">${b.name}</div><div class="grid grid-cols-3 text-center text-[10px] gap-1"><div><span class="block text-[#605e5c]">Open</span><b>${b.open}</b></div><div><span class="block text-[#605e5c]">Close</span><b>${b.close}</b></div><div class="bg-[#dff6dd] text-[#107c10] rounded-[2px]"><span class="block">Cups</span><b>${b.cups}</b></div></div></div>`).join("") + `</div>` : `<span class="font-mono text-[11px]">${r.summary || "-"}</span>`;
-        return `<tr class="align-top hover:bg-[#f3f2f1]"><td class="py-2.5 px-3 border-r border-[#e1dfdd] font-semibold whitespace-nowrap">${r.dateStr || "-"}</td><td class="py-2.5 px-3 border-r border-[#e1dfdd]"><div class="font-bold text-[#0078d4]">${r.machineNumber || r.machine || "-"}</div><div class="text-[10px] text-[#605e5c]">${r.empName || r.username || ""}</div></td><td class="py-2.5 px-3">${bevBoxes}</td></tr>`;
-      }).join("") || `<tr><td colspan="3" class="py-4 text-center text-[#605e5c]">No machine readings for selected month.</td></tr>`;
+        if (bevs.length) {
+          bevs.forEach(b => {
+            sl++;
+            htmlRows.push(`
+              <tr class="hover:bg-[#f3f2f1] border-b border-[#edebe9]">
+                <td class="py-2 px-3 border-r border-[#edebe9] text-[#605e5c]">${sl}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] whitespace-nowrap font-semibold">${r.dateStr || "-"}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] font-semibold text-[#0078d4] whitespace-nowrap">${r.machineNumber || r.machine || "-"}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] whitespace-nowrap">${r.empName || r.username || "-"}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] font-semibold text-[#201f1e]">${b.name}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] text-right font-mono">${b.open}</td>
+                <td class="py-2 px-3 border-r border-[#edebe9] text-right font-mono">${b.close}</td>
+                <td class="py-2 px-3 text-right font-mono font-bold text-[#107c10] bg-[#dff6dd]/40">${b.cups}</td>
+              </tr>`);
+          });
+        } else {
+          sl++;
+          htmlRows.push(`
+            <tr class="hover:bg-[#f3f2f1] border-b border-[#edebe9]">
+              <td class="py-2 px-3 border-r border-[#edebe9] text-[#605e5c]">${sl}</td>
+              <td class="py-2 px-3 border-r border-[#edebe9] whitespace-nowrap font-semibold">${r.dateStr || "-"}</td>
+              <td class="py-2 px-3 border-r border-[#edebe9] font-semibold text-[#0078d4] whitespace-nowrap">${r.machineNumber || r.machine || "-"}</td>
+              <td class="py-2 px-3 border-r border-[#edebe9] whitespace-nowrap">${r.empName || r.username || "-"}</td>
+              <td colspan="4" class="py-2 px-3 font-mono text-[11px]">${r.summary || "-"}</td>
+            </tr>`);
+        }
+      });
+
+      tbody.innerHTML = htmlRows.join("") || `<tr><td colspan="8" class="py-4 text-center text-[#605e5c]">No machine readings for selected month.</td></tr>`;
     };
 
     async function loadPortalStock() {
