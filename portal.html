@@ -157,13 +157,13 @@
             </div>
           </section>
 
-          <!-- 5. STOCK CONSUMPTION (VIEW ONLY + MONTH FILTER) -->
+          <!-- 5. STOCK CONSUMPTION (VIEW ONLY + RECEIVED + CONSUMPTION + MONTH FILTER) -->
           <section id="pStockTab" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-2">
                 <div>
                   <h2 class="text-sm font-semibold text-[#201f1e]">Current Stock Balance (View Only)</h2>
-                  <p class="text-[11px] text-[#605e5c]">Item-wise Opening &amp; Current / Closing Stock</p>
+                  <p class="text-[11px] text-[#605e5c]">Item-wise Opening, Received, Consumption &amp; Closing / Current Stock</p>
                 </div>
               </div>
               <div class="overflow-x-auto border border-[#e1dfdd]">
@@ -173,7 +173,9 @@
                       <th class="py-2 px-3">Sl No</th>
                       <th class="py-2 px-3">Item</th>
                       <th class="py-2 px-3 text-right">Opening Stock</th>
-                      <th class="py-2 px-3 text-right">Closing / Current Stock</th>
+                      <th class="py-2 px-3 text-right text-[#0078d4]">Received Stock</th>
+                      <th class="py-2 px-3 text-right text-[#d83b01]">Consumption Stock</th>
+                      <th class="py-2 px-3 text-right text-[#107c10]">Closing / Current Stock</th>
                     </tr>
                   </thead>
                   <tbody id="pStockBalBody" class="divide-y divide-[#edebe9]"></tbody>
@@ -391,37 +393,69 @@
     };
 
     async function loadPortalStock() {
-      const [sSnap, lSnap] = await Promise.all([
+      const [sSnap, dcSnap, lSnap] = await Promise.all([
         getDocs(collection(db, "stocks")),
+        getDocs(collection(db, "dcReceipts")),
         getDocs(collection(db, "operatorLogs"))
       ]);
+
+      const siteLow = (activeCompany || "").trim().toLowerCase();
+
+      const recMap = {};
+      dcSnap.forEach(d => {
+        const x = d.data();
+        if (siteLow && (x.company || "").trim().toLowerCase() !== siteLow) return;
+        const k = (x.item || "").trim().toLowerCase();
+        recMap[k] = (recMap[k] || 0) + (parseFloat(x.qty) || 0);
+      });
+
+      const consMap = {};
+      allSiteStockLogs = [];
+      lSnap.forEach(d => {
+        const l = d.data();
+        if (l.type !== "Consumption Entry") return;
+        if (siteLow && (l.company || "").trim().toLowerCase() !== siteLow) return;
+        allSiteStockLogs.push(l);
+
+        (l.summary || "").split(",").forEach(part => {
+          const m = part.trim().match(/^([^:]+):\s*([\d.]+)/);
+          if (m) {
+            const k = m[1].trim().toLowerCase();
+            consMap[k] = (consMap[k] || 0) + (parseFloat(m[2]) || 0);
+          }
+        });
+      });
+      allSiteStockLogs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
       const stockRows = [];
       sSnap.forEach(d => {
         const s = d.data();
-        if (!activeCompany || (s.company || "").trim().toLowerCase() === activeCompany.toLowerCase()) {
+        if (!siteLow || (s.company || "").trim().toLowerCase() === siteLow) {
           stockRows.push(s);
         }
       });
       stockRows.sort((a, b) => (a.item || "").localeCompare(b.item || ""));
 
-      document.getElementById("pStockBalBody").innerHTML = stockRows.map((s, i) => `
-        <tr class="hover:bg-[#f3f2f1]">
-          <td class="py-2 px-3 font-semibold">${i + 1}</td>
-          <td class="py-2 px-3 font-semibold text-[#0078d4]">${s.item || "-"}</td>
-          <td class="py-2 px-3 text-right">${s.openingStock ?? 0}</td>
-          <td class="py-2 px-3 text-right font-bold text-[#107c10]">${s.closingStock ?? s.openingStock ?? 0}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No stock records found.</td></tr>`;
+      const fmt = (n) => (Number.isInteger(n) ? n : Number(n).toFixed(2));
 
-      allSiteStockLogs = [];
-      lSnap.forEach(d => {
-        const l = d.data();
-        if (l.type !== "Consumption Entry") return;
-        if (activeCompany && (l.company || "").trim().toLowerCase() !== activeCompany.toLowerCase()) return;
-        allSiteStockLogs.push(l);
-      });
-      allSiteStockLogs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      document.getElementById("pStockBalBody").innerHTML = stockRows.map((s, i) => {
+        const k = (s.item || "").trim().toLowerCase();
+        const openQty = parseFloat(s.openingStock) || 0;
+        const recQty = recMap[k] || 0;
+        const consQty = consMap[k] || 0;
+        const closingQty = s.closingStock !== undefined ? (parseFloat(s.closingStock) || 0) : (openQty + recQty - consQty);
+
+        return `
+          <tr class="hover:bg-[#f3f2f1]">
+            <td class="py-2 px-3 font-semibold">${i + 1}</td>
+            <td class="py-2 px-3 font-semibold text-[#0078d4]">${s.item || "-"}</td>
+            <td class="py-2 px-3 text-right">${fmt(openQty)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-[#0078d4]">${fmt(recQty)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-[#d83b01]">${fmt(consQty)}</td>
+            <td class="py-2 px-3 text-right font-bold text-[#107c10]">${fmt(closingQty)}</td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="6" class="p-4 text-center text-[#605e5c]">No stock records found.</td></tr>`;
+
       renderPortalStockLogs();
     }
 
