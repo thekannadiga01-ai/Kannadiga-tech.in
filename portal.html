@@ -6,6 +6,7 @@
   <title>Dynamics 365 Company Portal - Kannadiga-Tech</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif; }
     .d365-card { background: #ffffff; border: 1px solid #e1dfdd; box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.05), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.04); border-radius: 2px; }
@@ -13,6 +14,8 @@
     .d365-input:focus { outline: none; border-color: #0078d4; box-shadow: inset 0 0 0 1px #0078d4; }
     .d365-btn-primary { background: #0078d4; color: #ffffff; border-radius: 2px; }
     .d365-btn-primary:hover { background: #106ebe; }
+    .d365-btn-excel { background: #107c10; color: #ffffff; border-radius: 2px; }
+    .d365-btn-excel:hover { background: #0b5a0b; }
     .d365-nav-item { border-left: 3px solid transparent; color: #323130; }
     .d365-nav-item:hover { background: #edebe9; }
     .d365-nav-active { background: #edebe9; border-left: 3px solid #0078d4; font-weight: 600; color: #201f1e; }
@@ -30,12 +33,17 @@
           <span class="hidden sm:inline text-xs font-normal text-sky-200">Kannadiga-Tech Company Portal</span>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
         <div class="hidden sm:flex flex-col text-right leading-tight">
           <span id="headerAdminName" class="text-xs font-semibold text-white">Company Admin</span>
           <span id="portalSiteLabel" class="text-[10px] text-yellow-300 font-semibold uppercase">-</span>
         </div>
-        <button onclick="logoutPortal()" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition"><i class="fa-solid fa-right-from-bracket mr-1"></i> Logout</button>
+        <button onclick="openPwdModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1.5 rounded-[2px] transition" title="Change Password">
+          <i class="fa-solid fa-key sm:mr-1"></i><span class="hidden sm:inline">Password</span>
+        </button>
+        <button onclick="logoutPortal()" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
       </div>
     </header>
 
@@ -58,6 +66,9 @@
             <span class="block text-[10px] text-[#605e5c]">Assigned Site</span>
             <span id="sidebarSiteName" class="font-semibold text-[#0078d4] uppercase">-</span>
           </div>
+          <button onclick="openPwdModal()" class="w-full bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] py-1.5 rounded-[2px] font-semibold">
+            <i class="fa-solid fa-key mr-1 text-[#0078d4]"></i> Change Password
+          </button>
           <button onclick="logoutPortal()" class="w-full bg-[#d13438] hover:bg-[#a4262c] text-white py-1.5 rounded-[2px] font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Logout</button>
         </div>
       </aside>
@@ -82,6 +93,7 @@
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <input id="pAttMonth" type="month" class="d365-input px-3 py-1.5 font-semibold" />
                 <button onclick="loadPortalAttendance()" class="d365-btn-primary font-semibold px-4 py-1.5">View Sheet</button>
+                <button onclick="exportTableExcel('portalAttTable', 'Attendance_OT')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -92,10 +104,10 @@
               <div class="d365-card p-3.5 border-t-2 border-t-[#5c2d91]"><p class="text-[11px] font-semibold text-[#605e5c]">Holiday (H)</p><p id="kpiHolidayAtt" class="text-2xl font-semibold text-[#5c2d91] mt-1">0</p></div>
               <div class="d365-card p-3.5 border-t-2 border-t-[#a4262c]"><p class="text-[11px] font-semibold text-[#605e5c]">Absent (A)</p><p id="kpiAbsentAtt" class="text-2xl font-semibold text-[#a4262c] mt-1">0</p></div>
             </div>
-            <div class="d365-card p-4 overflow-x-auto"><div class="border border-[#e1dfdd]"><table class="min-w-full text-xs border-collapse"><thead id="portalAttHead" class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]"></thead><tbody id="portalAttBody" class="divide-y divide-[#edebe9]"></tbody></table></div></div>
+            <div class="d365-card p-4 overflow-x-auto"><div class="border border-[#e1dfdd]"><table id="portalAttTable" class="min-w-full text-xs border-collapse"><thead id="portalAttHead" class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]"></thead><tbody id="portalAttBody" class="divide-y divide-[#edebe9]"></tbody></table></div></div>
           </section>
 
-          <!-- 2. MILK CONSUMPTION (MONTH-WISE FILTER) -->
+          <!-- 2. MILK CONSUMPTION -->
           <section id="pMilkTab" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
               <div>
@@ -105,11 +117,12 @@
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <input id="pMilkMonth" type="month" onchange="loadPortalMilk()" class="d365-input px-3 py-1.5 font-semibold" />
                 <button onclick="document.getElementById('pMilkMonth').value=''; loadPortalMilk()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                <button onclick="exportTableExcel('pMilkTable', 'Milk_Received')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
                 <div class="font-semibold bg-[#eff6fc] text-[#0078d4] px-3 py-1.5 border border-[#0078d4]/30 rounded-[2px]">Total Received: <b id="pMilkTotal">0</b> Ltr</div>
               </div>
             </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
-              <table class="min-w-full text-xs text-left border-collapse">
+              <table id="pMilkTable" class="min-w-full text-xs text-left border-collapse">
                 <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]"><tr><th class="py-2 px-3">Sl No</th><th class="py-2 px-3">Date</th><th class="py-2 px-3">DC Number</th><th class="py-2 px-3 text-right">Received (Ltr)</th></tr></thead>
                 <tbody id="pMilkBody" class="divide-y divide-[#edebe9]"></tbody>
                 <tfoot id="pMilkFoot" class="bg-[#faf9f8] font-semibold border-t-2 border-[#e1dfdd]"></tfoot>
@@ -117,7 +130,7 @@
             </div>
           </section>
 
-          <!-- 3. DC RECEIPTS (MONTH-WISE FILTER) -->
+          <!-- 3. DC RECEIPTS -->
           <section id="pDcTab" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
               <h2 class="text-sm font-semibold text-[#201f1e]">DC Receipts</h2>
@@ -125,27 +138,29 @@
                 <input id="pDcMonth" type="month" onchange="renderPortalDC()" class="d365-input px-3 py-1.5 font-semibold" />
                 <select id="pDcFilter" onchange="renderPortalDC()" class="d365-input px-3 py-1.5 font-semibold"><option value="">All DC Numbers</option></select>
                 <button onclick="document.getElementById('pDcMonth').value=''; document.getElementById('pDcFilter').value=''; renderPortalDC()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                <button onclick="exportTableExcel('pDcTable', 'DC_Receipts')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
               </div>
             </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
-              <table class="min-w-full text-xs text-left">
+              <table id="pDcTable" class="min-w-full text-xs text-left">
                 <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]"><tr><th class="py-2 px-3">DC No</th><th class="py-2 px-3">Company</th><th class="py-2 px-3">Item</th><th class="py-2 px-3 text-center">Qty</th><th class="py-2 px-3">Date</th></tr></thead>
                 <tbody id="pDcBody" class="divide-y divide-[#edebe9]"></tbody>
               </table>
             </div>
           </section>
 
-          <!-- 4. MACHINE READINGS (SEPARATE COLUMNS — DYNAMICS 365 BUSINESS CENTRAL STYLE) -->
+          <!-- 4. MACHINE READINGS (BUSINESS CENTRAL STYLE) -->
           <section id="pReadTab" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#edebe9] pb-3">
               <h2 class="text-sm font-semibold text-[#201f1e]">Machine Readings (View Only)</h2>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <input id="pReadMonth" type="month" onchange="renderPortalReadings()" class="d365-input px-3 py-1.5 font-semibold" />
                 <button onclick="document.getElementById('pReadMonth').value=''; renderPortalReadings()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                <button onclick="exportTableExcel('pReadTable', 'Machine_Readings')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
               </div>
             </div>
             <div class="overflow-x-auto border border-[#e1dfdd]">
-              <table class="min-w-full text-xs text-left border-collapse">
+              <table id="pReadTable" class="min-w-full text-xs text-left border-collapse">
                 <thead class="bg-[#faf9f8] text-[#323130] border-b border-[#e1dfdd]">
                   <tr>
                     <th class="py-2 px-3 border-r border-[#edebe9]">Sl No</th>
@@ -163,17 +178,18 @@
             </div>
           </section>
 
-          <!-- 5. STOCK CONSUMPTION (VIEW ONLY + RECEIVED + CONSUMPTION + MONTH FILTER) -->
+          <!-- 5. STOCK CONSUMPTION (LOW STOCK ALERT + EXCEL EXPORT) -->
           <section id="pStockTab" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-2">
                 <div>
                   <h2 class="text-sm font-semibold text-[#201f1e]">Current Stock Balance (View Only)</h2>
-                  <p class="text-[11px] text-[#605e5c]">Item-wise Opening, Received, Consumption &amp; Closing / Current Stock</p>
+                  <p class="text-[11px] text-[#605e5c]">Items below <b>5</b> are automatically highlighted as <span class="text-[#a4262c] font-bold">Low Stock</span></p>
                 </div>
+                <button onclick="exportTableExcel('pStockBalTable', 'Stock_Balance')" class="d365-btn-excel text-xs font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
               </div>
               <div class="overflow-x-auto border border-[#e1dfdd]">
-                <table class="min-w-full text-xs text-left border-collapse">
+                <table id="pStockBalTable" class="min-w-full text-xs text-left border-collapse">
                   <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
                     <tr>
                       <th class="py-2 px-3">Sl No</th>
@@ -182,6 +198,7 @@
                       <th class="py-2 px-3 text-right text-[#0078d4]">Received Stock</th>
                       <th class="py-2 px-3 text-right text-[#d83b01]">Consumption Stock</th>
                       <th class="py-2 px-3 text-right text-[#107c10]">Closing / Current Stock</th>
+                      <th class="py-2 px-3 text-center">Status</th>
                     </tr>
                   </thead>
                   <tbody id="pStockBalBody" class="divide-y divide-[#edebe9]"></tbody>
@@ -198,10 +215,11 @@
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <input id="pStockMonth" type="month" onchange="renderPortalStockLogs()" class="d365-input px-3 py-1.5 font-semibold" />
                   <button onclick="document.getElementById('pStockMonth').value=''; renderPortalStockLogs()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">All</button>
+                  <button onclick="exportTableExcel('pStockLogTable', 'Stock_Consumption_Logs')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
                 </div>
               </div>
               <div class="overflow-x-auto border border-[#e1dfdd]">
-                <table class="min-w-full text-xs text-left border-collapse">
+                <table id="pStockLogTable" class="min-w-full text-xs text-left border-collapse">
                   <thead class="bg-[#faf9f8] text-[#605e5c] border-b border-[#e1dfdd]">
                     <tr>
                       <th class="py-2 px-3 w-32">Date &amp; Time</th>
@@ -280,12 +298,41 @@
     </div>
   </div>
 
+  <!-- CHANGE PASSWORD MODAL -->
+  <div id="pwdModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="d365-card w-full max-w-sm p-5 bg-white space-y-4">
+      <div class="flex items-center justify-between border-b border-[#edebe9] pb-2">
+        <h3 class="text-sm font-semibold text-[#201f1e]"><i class="fa-solid fa-key text-[#0078d4] mr-1.5"></i> Change Portal Password</h3>
+        <button onclick="closePwdModal()" class="text-[#605e5c] hover:text-[#201f1e]"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="pwdMsg" class="hidden p-2 text-xs font-semibold text-center rounded-[2px]"></div>
+      <form id="changePwdForm" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-[#323130] mb-1">Current Password</label>
+          <input id="oldPwd" type="password" required class="d365-input w-full px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-[#323130] mb-1">New Password</label>
+          <input id="newPwd" type="password" required minlength="4" class="d365-input w-full px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-[#323130] mb-1">Confirm New Password</label>
+          <input id="confirmPwd" type="password" required minlength="4" class="d365-input w-full px-3 py-1.5" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePwdModal()" class="bg-white border border-[#8a8886] hover:bg-[#edebe9] text-[#323130] font-semibold px-3 py-1.5 rounded-[2px]">Cancel</button>
+          <button type="submit" id="pwdSaveBtn" class="d365-btn-primary font-semibold px-4 py-1.5">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const titles = { pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings", pStockTab: "Stock Consumption", pTicketTab: "Support Tickets" };
-    let activeCompany = "", allSiteDCs = [], allSiteReadings = [], allSiteStockLogs = [];
+    let activeCompany = "", activeUser = "", allSiteDCs = [], allSiteReadings = [], allSiteStockLogs = [];
 
     function toYearMonth(dateStr) {
       if (!dateStr) return "";
@@ -297,11 +344,63 @@
       return "";
     }
 
+    window.exportTableExcel = (tableId, namePrefix) => {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const wb = XLSX.utils.table_to_book(table, { sheet: "Report" });
+      const site = (activeCompany || "Site").replace(/\s+/g, "_");
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `${site}_${namePrefix}_${today}.xlsx`);
+    };
+
+    window.openPwdModal = () => {
+      document.getElementById("changePwdForm").reset();
+      document.getElementById("pwdMsg").classList.add("hidden");
+      document.getElementById("pwdModal").classList.remove("hidden");
+    };
+    window.closePwdModal = () => document.getElementById("pwdModal").classList.add("hidden");
+
+    document.getElementById("changePwdForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const oldP = document.getElementById("oldPwd").value;
+      const newP = document.getElementById("newPwd").value;
+      const confP = document.getElementById("confirmPwd").value;
+      const msg = document.getElementById("pwdMsg");
+      const btn = document.getElementById("pwdSaveBtn");
+
+      const showErr = (t) => {
+        msg.textContent = t;
+        msg.className = "p-2 text-xs font-semibold text-center rounded-[2px] bg-[#fde7e9] text-[#a4262c] border border-[#a4262c]/30";
+        msg.classList.remove("hidden");
+      };
+
+      if (newP !== confP) { showErr("New passwords do not match!"); return; }
+      btn.disabled = true; btn.textContent = "Updating...";
+      try {
+        const ref = doc(db, "companyAdmins", activeUser);
+        const snap = await getDoc(ref);
+        if (!snap.exists() || snap.data().password !== oldP) {
+          showErr("Current password is incorrect!");
+          btn.disabled = false; btn.textContent = "Update Password";
+          return;
+        }
+        await updateDoc(ref, { password: newP, updatedAt: serverTimestamp() });
+        msg.textContent = "Password updated successfully!";
+        msg.className = "p-2 text-xs font-semibold text-center rounded-[2px] bg-[#dff6dd] text-[#107c10] border border-[#107c10]/30";
+        msg.classList.remove("hidden");
+        setTimeout(() => closePwdModal(), 1500);
+      } catch (err) {
+        showErr("Error updating password. Try again.");
+      }
+      btn.disabled = false; btn.textContent = "Update Password";
+    });
+
     window.toggleSidebar = () => { document.getElementById("sidebar").classList.toggle("-translate-x-full"); document.getElementById("sidebarOverlay").classList.toggle("hidden"); };
 
     (async function verifyPortalAuth() {
       const portalUser = localStorage.getItem("kbfs_portal_user");
       if (!portalUser) { window.location.href = "login.html"; return; }
+      activeUser = portalUser;
       try {
         const snap = await getDoc(doc(db, "companyAdmins", portalUser));
         if (!snap.exists()) { logoutPortal(); return; }
@@ -541,17 +640,23 @@
         const recQty = recMap[k] || 0;
         const consQty = consMap[k] || 0;
         const closingQty = s.closingStock !== undefined ? (parseFloat(s.closingStock) || 0) : (openQty + recQty - consQty);
+        const isLow = closingQty < 5;
 
         return `
-          <tr class="hover:bg-[#f3f2f1]">
+          <tr class="${isLow ? 'bg-[#fde7e9]/60 hover:bg-[#fde7e9]' : 'hover:bg-[#f3f2f1]'}">
             <td class="py-2 px-3 font-semibold">${i + 1}</td>
-            <td class="py-2 px-3 font-semibold text-[#0078d4]">${s.item || "-"}</td>
+            <td class="py-2 px-3 font-semibold ${isLow ? 'text-[#a4262c]' : 'text-[#0078d4]'}">${s.item || "-"}</td>
             <td class="py-2 px-3 text-right">${fmt(openQty)}</td>
             <td class="py-2 px-3 text-right font-semibold text-[#0078d4]">${fmt(recQty)}</td>
             <td class="py-2 px-3 text-right font-semibold text-[#d83b01]">${fmt(consQty)}</td>
-            <td class="py-2 px-3 text-right font-bold text-[#107c10]">${fmt(closingQty)}</td>
+            <td class="py-2 px-3 text-right font-bold ${isLow ? 'text-[#a4262c]' : 'text-[#107c10]'}">${fmt(closingQty)}</td>
+            <td class="py-2 px-3 text-center">
+              ${isLow
+                ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#a4262c] text-white rounded-[2px]">Low Stock</span>'
+                : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10] rounded-[2px]">OK</span>'}
+            </td>
           </tr>`;
-      }).join("") || `<tr><td colspan="6" class="p-4 text-center text-[#605e5c]">No stock records found.</td></tr>`;
+      }).join("") || `<tr><td colspan="7" class="p-4 text-center text-[#605e5c]">No stock records found.</td></tr>`;
 
       renderPortalStockLogs();
     }
