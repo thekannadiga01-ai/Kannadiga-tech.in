@@ -133,6 +133,7 @@
             <button onclick="showSection('attendanceSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-regular fa-calendar-check w-4 text-[#0078d4]"></i> Attendance &amp; OT</button>
             <button onclick="showSection('milkSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
+            <button onclick="showSection('ticketSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-headset w-4 text-[#0078d4]"></i> Support Tickets</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
         </div>
@@ -634,6 +635,29 @@
             </div>
           </section>
 
+          <!-- 5B. SUPPORT TICKETS -->
+          <section id="ticketSection" class="hidden space-y-4">
+            <div class="d365-card p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-[#201f1e]">Client Support Tickets / Complaints</h2>
+                <button onclick="loadAdminTickets()" class="d365-btn-primary text-xs font-semibold px-3 py-1">Refresh</button>
+              </div>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#e1dfdd] text-[#605e5c] bg-[#faf9f8]">
+                    <th class="py-2 px-2">Date</th>
+                    <th class="py-2 px-2">Site / Raised By</th>
+                    <th class="py-2 px-2">Category &amp; Priority</th>
+                    <th class="py-2 px-2">Subject &amp; Details</th>
+                    <th class="py-2 px-2">Status &amp; Remark</th>
+                    <th class="py-2 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTicketBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 6. BACKGROUND PHOTO EDITOR -->
           <section id="bgEditorSection" class="hidden space-y-4">
             <div class="d365-card p-4 sm:p-6 space-y-4">
@@ -776,6 +800,7 @@
       attendanceSection: "Monthly Attendance & OT Hours",
       milkSection: "Milk Consumption",
       otpSection: "OTP Reset Requests",
+      ticketSection: "Support Tickets",
       bgEditorSection: "Background Photo Editor"
     };
 
@@ -818,6 +843,7 @@
       if (id === "attendanceSection") loadMonthlyAttendance();
       if (id === "milkSection") loadMilkSection();
       if (id === "otpSection") loadOTPs();
+      if (id === "ticketSection") loadAdminTickets();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
 
@@ -1148,7 +1174,6 @@
         }
       }));
 
-      // Sum all DC Receipts by Site + Item
       const dcMap = {};
       dcSnap.forEach(d => {
         const x = d.data();
@@ -1783,6 +1808,52 @@
       });
     }
     window.delOTP = async (id) => { await deleteDoc(doc(db, "passwordResets", id)); loadOTPs(); };
+
+    // 5B. SUPPORT TICKETS (ADMIN)
+    async function loadAdminTickets() {
+      const tb = document.getElementById("adminTicketBody");
+      const snap = await getDocs(collection(db, "supportTickets"));
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      tb.innerHTML = rows.map(t => `
+        <tr class="hover:bg-[#f3f2f1] align-top">
+          <td class="py-2 px-2 whitespace-nowrap text-[11px]">${t.dateStr || "-"}</td>
+          <td class="py-2 px-2"><b>${t.company || "-"}</b><span class="block text-[10px] text-[#605e5c]">${t.raisedBy || ""}</span></td>
+          <td class="py-2 px-2">${t.category || "-"}<span class="block text-[10px] font-bold text-[#d83b01]">${t.priority || "Normal"}</span></td>
+          <td class="py-2 px-2"><div class="font-semibold text-[#0078d4]">${t.subject || "-"}</div><div class="text-[11px] text-[#605e5c]">${t.description || ""}</div></td>
+          <td class="py-2 px-2 space-y-1 min-w-[160px]">
+            <select id="tk_st_${t.id}" class="d365-input w-full px-1.5 py-1 text-[11px] font-semibold">
+              <option value="Open" ${t.status === "Open" ? "selected" : ""}>Open</option>
+              <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+              <option value="Resolved" ${t.status === "Resolved" ? "selected" : ""}>Resolved</option>
+            </select>
+            <input id="tk_rm_${t.id}" value="${(t.adminRemark || "").replace(/"/g, "&quot;")}" placeholder="Admin remark..." class="d365-input w-full px-1.5 py-1 text-[11px]" />
+          </td>
+          <td class="py-2 px-2 text-right whitespace-nowrap space-x-2">
+            <button onclick="saveTicketStatus('${t.id}')" class="text-[#0078d4] font-semibold hover:underline">Save</button>
+            <button onclick="delTicket('${t.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6" class="py-4 text-center text-[#605e5c]">No support tickets yet.</td></tr>`;
+    }
+
+    window.saveTicketStatus = async (id) => {
+      await updateDoc(doc(db, "supportTickets", id), {
+        status: document.getElementById("tk_st_" + id).value,
+        adminRemark: document.getElementById("tk_rm_" + id).value.trim(),
+        updatedAt: serverTimestamp()
+      });
+      toast("Ticket updated!");
+      loadAdminTickets();
+    };
+
+    window.delTicket = async (id) => {
+      if (!confirm("Delete this ticket?")) return;
+      await deleteDoc(doc(db, "supportTickets", id));
+      toast("Ticket deleted");
+      loadAdminTickets();
+    };
 
     // 6. BACKGROUND PHOTO EDITOR
     let currentBgDataUrl = "";
