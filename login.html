@@ -7,163 +7,201 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="min-h-screen flex flex-col bg-[#062454] relative overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-[#eef4fb] font-sans text-slate-800 relative overflow-x-hidden">
 
-  <!-- Background Image -->
-  <img id="loginPageBg" src="./login-bg.png" alt="Kannadiga.tech"
-       class="fixed inset-0 w-full h-full object-cover object-center opacity-90 pointer-events-none" />
-  <div class="fixed inset-0 bg-gradient-to-r from-white/85 via-white/45 to-[#062454]/30 pointer-events-none"></div>
+  <!-- Full-Screen Background Image (Synced from Admin Backgrounds) -->
+  <img id="portalBgImg" src="./login-bg.png" alt="Kannadiga.tech Background"
+       class="fixed inset-0 w-full h-full object-cover object-center -z-20" />
+  <div class="fixed inset-0 bg-white/10 -z-10 pointer-events-none"></div>
 
-  <!-- Main Content -->
-  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col lg:flex-row items-center justify-between gap-10">
+  <!-- MAIN CONTENT WRAPPER -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 flex items-center justify-center lg:justify-end">
 
-    <!-- Left Branding -->
-    <div class="max-w-lg text-center lg:text-left space-y-3">
-      <h1 class="text-4xl sm:text-5xl font-black text-[#062454] tracking-tight">
-        Kannadiga<span class="text-red-600">.tech</span>
-      </h1>
-      <div class="flex items-center justify-center lg:justify-start gap-2 text-xs font-bold text-[#062454]">
-        <span>Innovate</span>
-        <span class="text-amber-500">•</span>
-        <span>Build</span>
-        <span class="text-amber-500">•</span>
-        <span>Grow</span>
-      </div>
-      <p class="text-sm font-bold text-[#062454]">Kannadiga Beverages &amp; Facility Services (KBFS)</p>
-      <p class="text-2xl sm:text-3xl font-extrabold italic text-[#062454] leading-snug pt-2">
-        Together<br />for a Better Tomorrow
-      </p>
-    </div>
+    <!-- Right Column: Moved Text Block (Login Box na Mele) + Login Card -->
+    <div class="w-full max-w-md flex flex-col items-center gap-4">
 
-    <!-- Right Login Card -->
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-7 sm:p-8 relative overflow-hidden">
-      <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-[#062454] border-4 border-amber-400"></div>
-
-      <div class="relative z-10 text-center space-y-2 mb-6">
-        <div class="w-14 h-14 mx-auto rounded-full bg-[#062454] text-white flex items-center justify-center shadow-lg">
-          <i class="fa-solid fa-users text-xl"></i>
-        </div>
-        <h2 class="text-xl font-extrabold text-[#062454] pt-2">Login to Your Account</h2>
-        <p class="text-xs text-slate-500">Access your Company Portal securely</p>
+      <!-- Moved Text Block (Login Box na Mele) -->
+      <div class="text-center px-3 py-2 rounded-2xl bg-white/75 backdrop-blur-sm border border-white/60 shadow-sm w-full">
+        <h1 class="text-2xl sm:text-3xl font-black text-[#062454] tracking-tight leading-none">
+          Kannadiga<span class="text-red-600">.tech</span>
+        </h1>
+        <p class="text-[11px] font-bold text-slate-700 mt-1 flex items-center justify-center gap-1.5">
+          <span>Innovate</span>
+          <span class="text-yellow-500">•</span>
+          <span>Build</span>
+          <span class="text-yellow-500">•</span>
+          <span>Grow</span>
+        </p>
+        <p class="text-xs font-semibold text-[#062454] mt-1">
+          Kannadiga Beverages &amp; Facility Services (KBFS)
+        </p>
+        <p class="text-sm font-bold italic text-[#0a367d] mt-0.5">
+          Together for a Better Tomorrow
+        </p>
       </div>
 
-      <div id="portalLoginErr" class="hidden mb-4 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+      <!-- White Login Box -->
+      <div class="relative w-full bg-white rounded-3xl shadow-2xl border border-slate-100 px-6 sm:px-8 py-8 overflow-hidden">
+        <!-- Corner Accent -->
+        <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-[#062454] border-4 border-yellow-400"></div>
 
-      <form id="portalLoginForm" class="space-y-4">
-        <div class="relative">
-          <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="loginUser" required placeholder="Username / User ID"
-                 class="w-full pl-9 pr-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+        <!-- Top Icon -->
+        <div class="flex justify-center mb-4">
+          <div class="w-12 h-12 rounded-full bg-[#062454] text-white flex items-center justify-center shadow-md">
+            <i class="fa-solid fa-users text-lg"></i>
+          </div>
         </div>
 
-        <div class="relative">
-          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="loginPass" type="password" required placeholder="Password"
-                 class="w-full pl-9 pr-10 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#062454] focus:outline-none" />
-          <button type="button" onclick="togglePass()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-            <i id="eyeIcon" class="fa-solid fa-eye text-xs"></i>
+        <div class="text-center mb-5">
+          <h2 class="text-xl font-extrabold text-[#062454]">Login to Your Account</h2>
+          <p class="text-xs text-slate-500 mt-1">Access your Company Portal securely</p>
+        </div>
+
+        <div id="loginErr" class="hidden mb-4 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200 text-center"></div>
+
+        <form id="portalLoginForm" class="space-y-4">
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="pUser" required placeholder="Company User ID"
+                   class="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-300 bg-amber-50/40 text-sm text-slate-800 focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+          </div>
+
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="pPass" type="password" required placeholder="Password"
+                   class="w-full pl-9 pr-10 py-3 rounded-xl border border-slate-300 bg-amber-50/40 text-sm text-slate-800 focus:ring-2 focus:ring-[#062454] focus:outline-none" />
+            <button type="button" onclick="togglePass()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <i id="passEye" class="fa-solid fa-eye text-xs"></i>
+            </button>
+          </div>
+
+          <button type="submit" id="loginBtn"
+                  class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+            Login
           </button>
-        </div>
+        </form>
 
-        <button id="loginBtn" type="submit"
-                class="w-full bg-[#062454] hover:bg-[#0a367d] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
-          Login
-        </button>
-
-        <div class="text-center pt-1">
-          <a href="index.html" class="text-xs font-bold text-[#062454] hover:underline">
-            <i class="fa-solid fa-arrow-left mr-1"></i> Back to Home
+        <div class="text-center mt-5 space-y-2">
+          <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#062454] hover:underline">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Home
           </a>
+          <p class="text-[10px] text-slate-400">&copy; 2026 Kannadiga.tech. All Rights Reserved.</p>
         </div>
-        <p class="text-center text-[10px] text-slate-400 pt-1">&copy; 2026 Kannadiga.tech. All Rights Reserved.</p>
-      </form>
+      </div>
+
     </div>
   </main>
 
-  <!-- Bottom Strip -->
-  <footer class="relative z-10 bg-[#062454]/95 text-white border-t border-white/10">
-    <div class="max-w-6xl mx-auto px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-      <div><i class="fa-regular fa-lightbulb text-amber-300 block mb-1"></i><b>Innovative</b><br><span class="text-[10px] text-sky-200">Solutions</span></div>
-      <div><i class="fa-solid fa-gear text-amber-300 block mb-1"></i><b>Operational</b><br><span class="text-[10px] text-sky-200">Excellence</span></div>
-      <div><i class="fa-solid fa-users text-amber-300 block mb-1"></i><b>People</b><br><span class="text-[10px] text-sky-200">First</span></div>
-      <div><i class="fa-solid fa-chart-line text-amber-300 block mb-1"></i><b>Sustainable</b><br><span class="text-[10px] text-sky-200">Growth</span></div>
+  <!-- BOTTOM FEATURE BAR -->
+  <footer class="bg-[#062454] text-white py-3.5 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-xs">
+      <div class="flex flex-col items-center gap-0.5">
+        <i class="fa-regular fa-lightbulb text-yellow-400"></i>
+        <span class="font-bold">Innovative</span>
+        <span class="text-[10px] text-sky-200">Solutions</span>
+      </div>
+      <div class="flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-gear text-yellow-400"></i>
+        <span class="font-bold">Operational</span>
+        <span class="text-[10px] text-sky-200">Excellence</span>
+      </div>
+      <div class="flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-users text-yellow-400"></i>
+        <span class="font-bold">People</span>
+        <span class="text-[10px] text-sky-200">First</span>
+      </div>
+      <div class="flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-chart-line text-yellow-400"></i>
+        <span class="font-bold">Sustainable</span>
+        <span class="text-[10px] text-sky-200">Growth</span>
+      </div>
     </div>
   </footer>
+
+  <!-- INSTANT BACKGROUND CACHE LOADER -->
+  <script>
+    (function () {
+      try {
+        const cached = localStorage.getItem("kbfs_portal_bg_cache");
+        if (!cached) return;
+        const cfg = JSON.parse(cached);
+        if (!cfg || !cfg.imageData) return;
+        const img = document.getElementById("portalBgImg");
+        if (!img) return;
+        const viewCfg = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
+        img.src = cfg.imageData;
+        img.style.objectFit = viewCfg.fit || "cover";
+        img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+        img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+      } catch (e) {}
+    })();
+  </script>
 
   <script type="module">
     import { db } from "./firebase-config.js";
     import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     window.togglePass = () => {
-      const inp = document.getElementById("loginPass");
-      const icon = document.getElementById("eyeIcon");
-      if (inp.type === "password") {
-        inp.type = "text";
-        icon.className = "fa-solid fa-eye-slash text-xs";
-      } else {
-        inp.type = "password";
-        icon.className = "fa-solid fa-eye text-xs";
-      }
+      const inp = document.getElementById("pPass");
+      const eye = document.getElementById("passEye");
+      if (inp.type === "password") { inp.type = "text"; eye.className = "fa-solid fa-eye-slash text-xs"; }
+      else { inp.type = "password"; eye.className = "fa-solid fa-eye text-xs"; }
     };
 
-    // Load Admin-saved background if available
-    (async function loadBg() {
+    function applyBgCfg(cfg) {
+      if (!cfg || !cfg.imageData) return;
+      const img = document.getElementById("portalBgImg");
+      const viewCfg = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
+      img.src = cfg.imageData;
+      img.style.objectFit = viewCfg.fit || "cover";
+      img.style.objectPosition = `${viewCfg.posX ?? 50}% ${viewCfg.posY ?? 50}%`;
+      img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
+    }
+
+    (async function syncBackground() {
       try {
         const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
         if (!snap.exists()) return;
         const cfg = snap.data().companyPortal;
-        if (!cfg || !cfg.imageData) return;
-        const img = document.getElementById("loginPageBg");
-        const view = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
-        img.src = cfg.imageData;
-        img.style.objectFit = view.fit || "cover";
-        img.style.objectPosition = `${view.posX ?? 50}% ${view.posY ?? 50}%`;
-        img.style.transform = `scale(${(view.zoom || 100) / 100})`;
+        if (!cfg || !cfg.imageData) {
+          localStorage.removeItem("kbfs_portal_bg_cache");
+          return;
+        }
+        applyBgCfg(cfg);
+        localStorage.setItem("kbfs_portal_bg_cache", JSON.stringify(cfg));
       } catch (e) {}
     })();
 
-    // Strict login check: ONLY users created in Admin -> Company Admins
     document.getElementById("portalLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("loginUser").value.trim().toLowerCase();
-      const password = document.getElementById("loginPass").value;
-      const errEl = document.getElementById("portalLoginErr");
+      const user = document.getElementById("pUser").value.trim().toLowerCase();
+      const pass = document.getElementById("pPass").value;
+      const errEl = document.getElementById("loginErr");
       const btn = document.getElementById("loginBtn");
 
       errEl.classList.add("hidden");
+      btn.textContent = "Checking...";
       btn.disabled = true;
-      btn.textContent = "Verifying...";
 
       try {
-        const snap = await getDoc(doc(db, "companyAdmins", username));
-        if (!snap.exists()) {
-          errEl.textContent = "Anumathi illa! Admin → Company Admins alli register aagiruva User ID maatra use maadi.";
+        const snap = await getDoc(doc(db, "companyAdmins", user));
+        if (!snap.exists() || snap.data().password !== pass) {
+          errEl.textContent = "Invalid Company Portal User ID or Password.";
           errEl.classList.remove("hidden");
-          btn.disabled = false;
           btn.textContent = "Login";
+          btn.disabled = false;
           return;
         }
-
-        const adminData = snap.data();
-        if (adminData.password !== password) {
-          errEl.textContent = "Tappu Password! Sariyada password haaki.";
-          errEl.classList.remove("hidden");
-          btn.disabled = false;
-          btn.textContent = "Login";
-          return;
-        }
-
-        // Save authenticated Company Admin session
-        localStorage.setItem("kbfs_portal_user", username);
-        localStorage.setItem("kbfs_portal_name", adminData.fullName || username);
-        localStorage.setItem("kbfs_portal_company", adminData.company || "");
+        const admin = snap.data();
+        localStorage.setItem("kbfs_portal_user", user);
+        localStorage.setItem("kbfs_portal_name", admin.fullName || user);
+        localStorage.setItem("kbfs_portal_company", admin.company || "");
         window.location.href = "portal.html";
       } catch (err) {
-        console.error(err);
-        errEl.textContent = "Login error aagide. Matte prayatnisi.";
+        errEl.textContent = "Login error. Please check internet connection.";
         errEl.classList.remove("hidden");
-        btn.disabled = false;
         btn.textContent = "Login";
+        btn.disabled = false;
       }
     });
   </script>
