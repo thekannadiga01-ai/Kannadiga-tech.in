@@ -522,12 +522,12 @@
             </div>
           </section>
 
-          <!-- 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS SECTION -->
+          <!-- 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS SECTION (AUTO-SAVE) -->
           <section id="attendanceSection" class="hidden d365-card p-5 space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#edebe9] pb-3">
               <div>
                 <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Day-wise Attendance &amp; OT Hours</h2>
-                <p class="text-[11px] text-[#605e5c]">Line 1: Mark P / L / A / WO / H &bull; Line 2: Enter OT Hours &bull; Click Save.</p>
+                <p class="text-[11px] text-[#605e5c]">Line 1: Mark P / L / A / WO / H &bull; Line 2: Enter OT Hours &bull; <b>Auto-Saved Instantly</b>.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <select id="attCompanyFilter" class="d365-input px-3 py-1.5 font-semibold">
@@ -1461,7 +1461,7 @@
       }).join("") || `<tr><td colspan="4" class="py-4 text-center text-[#605e5c]">No machine readings found.</td></tr>`;
     }
 
-    // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS
+    // 4C. MONTHLY DAY-WISE ATTENDANCE + OT HOURS (AUTO-SAVE)
     window.initAttendanceFilters = async () => {
       const mInp = document.getElementById("attMonthInput");
       if (mInp && !mInp.value) {
@@ -1475,6 +1475,16 @@
         empSnap.forEach(d => { if (d.data().company) sites.add(d.data().company); });
         sites.forEach(s => { sel.innerHTML += `<option value="${s}">${s}</option>`; });
       }
+    };
+
+    window.getAttSelectClass = (val) => {
+      const bg =
+        val === "P"  ? "bg-[#dff6dd] text-[#107c10]" :
+        val === "L"  ? "bg-amber-100 text-amber-800" :
+        val === "A"  ? "bg-[#fde7e9] text-[#a4262c]" :
+        val === "WO" ? "bg-[#eff6fc] text-[#0078d4]" :
+        val === "H"  ? "bg-purple-100 text-purple-800" : "bg-white";
+      return `w-full text-[11px] font-semibold border border-[#c8c6c4] rounded-[2px] px-0.5 py-1 ${bg}`;
     };
 
     window.loadMonthlyAttendance = async () => {
@@ -1494,7 +1504,7 @@
         <th class="p-2 text-center bg-amber-50 text-amber-700">L</th>
         <th class="p-2 text-center bg-[#fde7e9] text-[#a4262c]">A</th>
         <th class="p-2 text-center bg-orange-100 text-orange-800">Total OT<br><span class="text-[9px] font-normal">(Hrs)</span></th>
-        <th class="p-2 text-center">Save</th>
+        <th class="p-2 text-center min-w-[70px]">Status</th>
       </tr>`;
       document.getElementById("attTableHead").innerHTML = headHtml;
 
@@ -1520,6 +1530,8 @@
         const otDays = data.otDays || {};
         const workingDays = ((data.present || 0) + (data.wo || 0) + (data.holiday || 0)) - (data.absent || 0);
         const totalOT = data.totalOT || 0;
+        const safeName = (emp.fullName || emp.username).replace(/'/g, "");
+        const safeComp = (emp.company || "").replace(/'/g, "");
 
         let rowHtml = `<tr class="hover:bg-[#f3f2f1] border-t-2 border-[#e1dfdd]">
           <td rowspan="2" class="p-2 font-semibold text-[#0078d4] sticky left-0 bg-white z-10 border-r border-[#edebe9] align-middle">
@@ -1531,14 +1543,10 @@
 
         for (let d = 1; d <= daysInMonth; d++) {
           const val = days[d] || "";
-          const bg =
-            val === "P"  ? "bg-[#dff6dd] text-[#107c10]" :
-            val === "L"  ? "bg-amber-100 text-amber-800" :
-            val === "A"  ? "bg-[#fde7e9] text-[#a4262c]" :
-            val === "WO" ? "bg-[#eff6fc] text-[#0078d4]" :
-            val === "H"  ? "bg-purple-100 text-purple-800" : "bg-white";
           rowHtml += `<td class="p-0.5 text-center">
-            <select id="att_${emp.username}_${d}" class="w-full text-[11px] font-semibold border border-[#c8c6c4] rounded-[2px] px-0.5 py-1 ${bg}">
+            <select id="att_${emp.username}_${d}"
+                    onchange="this.className=getAttSelectClass(this.value); autoSaveEmpAttendance('${emp.username}','${safeName}','${safeComp}','${monthStr}',${daysInMonth})"
+                    class="${getAttSelectClass(val)}">
               <option value="" ${val === "" ? "selected" : ""}>-</option>
               <option value="P" ${val === "P" ? "selected" : ""}>P</option>
               <option value="L" ${val === "L" ? "selected" : ""}>L</option>
@@ -1550,14 +1558,13 @@
         }
 
         rowHtml += `
-          <td rowspan="2" class="p-2 text-center font-black text-sm text-[#201f1e] bg-[#faf9f8] align-middle">${workingDays}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40 align-middle">${data.present || 0}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-amber-700 bg-amber-50/40 align-middle">${data.leave || 0}</td>
-          <td rowspan="2" class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40 align-middle">${data.absent || 0}</td>
-          <td rowspan="2" class="p-2 text-center font-black text-sm text-orange-800 bg-orange-50 align-middle">${Number(totalOT).toFixed(1)}</td>
-          <td rowspan="2" class="p-2 text-center align-middle">
-            <button type="button" onclick="saveEmpAttendance('${emp.username}','${(emp.fullName || emp.username).replace(/'/g, "")}','${(emp.company || "").replace(/'/g, "")}','${monthStr}',${daysInMonth})"
-                    class="d365-btn-primary text-[11px] font-semibold px-2.5 py-1.5">Save</button>
+          <td rowspan="2" id="sum_work_${emp.username}" class="p-2 text-center font-black text-sm text-[#201f1e] bg-[#faf9f8] align-middle">${workingDays}</td>
+          <td rowspan="2" id="sum_p_${emp.username}" class="p-2 text-center font-bold text-[#107c10] bg-[#dff6dd]/40 align-middle">${data.present || 0}</td>
+          <td rowspan="2" id="sum_l_${emp.username}" class="p-2 text-center font-bold text-amber-700 bg-amber-50/40 align-middle">${data.leave || 0}</td>
+          <td rowspan="2" id="sum_a_${emp.username}" class="p-2 text-center font-bold text-[#a4262c] bg-[#fde7e9]/40 align-middle">${data.absent || 0}</td>
+          <td rowspan="2" id="sum_ot_${emp.username}" class="p-2 text-center font-black text-sm text-orange-800 bg-orange-50 align-middle">${Number(totalOT).toFixed(1)}</td>
+          <td rowspan="2" id="status_${emp.username}" class="p-2 text-center align-middle text-[10px] font-semibold text-[#107c10]">
+            Auto
           </td>
         </tr>`;
 
@@ -1566,6 +1573,7 @@
           const otVal = otDays[d] ?? "";
           rowHtml += `<td class="p-0.5 text-center">
             <input id="ot_${emp.username}_${d}" type="number" step="0.5" min="0" value="${otVal}" placeholder="OT"
+                   onchange="autoSaveEmpAttendance('${emp.username}','${safeName}','${safeComp}','${monthStr}',${daysInMonth})"
                    class="w-full text-[10px] font-bold text-center text-orange-800 bg-white border border-orange-200 rounded-[2px] px-0.5 py-0.5" />
           </td>`;
         }
@@ -1575,7 +1583,13 @@
       }
     };
 
-    window.saveEmpAttendance = async (username, empName, company, monthStr, daysInMonth) => {
+    window.autoSaveEmpAttendance = async (username, empName, company, monthStr, daysInMonth) => {
+      const statusEl = document.getElementById(`status_${username}`);
+      if (statusEl) {
+        statusEl.textContent = "Saving...";
+        statusEl.className = "p-2 text-center align-middle text-[10px] font-semibold text-[#0078d4]";
+      }
+
       const days = {};
       const otDays = {};
       let present = 0, leave = 0, absent = 0, wo = 0, holiday = 0, totalOT = 0;
@@ -1600,16 +1614,33 @@
       }
 
       const workingDays = (present + wo + holiday) - absent;
-      await setDoc(doc(db, "attendance", `${username}_${monthStr}`), {
-        username, empName, company, month: monthStr,
-        days, otDays, totalOT: Number(totalOT.toFixed(2)),
-        workingDays, totalAttendance: present + leave + absent + wo + holiday,
-        present, leave, absent, wo, holiday,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
 
-      toast(`Saved ${empName} (${monthStr}) — Working Days: ${workingDays}, Total OT: ${totalOT.toFixed(1)} hrs!`);
-      loadMonthlyAttendance();
+      document.getElementById(`sum_work_${username}`).textContent = workingDays;
+      document.getElementById(`sum_p_${username}`).textContent = present;
+      document.getElementById(`sum_l_${username}`).textContent = leave;
+      document.getElementById(`sum_a_${username}`).textContent = absent;
+      document.getElementById(`sum_ot_${username}`).textContent = totalOT.toFixed(1);
+
+      try {
+        await setDoc(doc(db, "attendance", `${username}_${monthStr}`), {
+          username, empName, company, month: monthStr,
+          days, otDays, totalOT: Number(totalOT.toFixed(2)),
+          workingDays, totalAttendance: present + leave + absent + wo + holiday,
+          present, leave, absent, wo, holiday,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        if (statusEl) {
+          statusEl.textContent = "Saved ✓";
+          statusEl.className = "p-2 text-center align-middle text-[10px] font-bold text-[#107c10]";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Error!";
+          statusEl.className = "p-2 text-center align-middle text-[10px] font-bold text-[#a4262c]";
+        }
+        toast("Auto-save failed. Check internet.", true);
+      }
     };
 
     // 4D. MILK CONSUMPTION (ADMIN)
