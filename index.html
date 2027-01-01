@@ -70,24 +70,24 @@
     </div>
   </header>
 
-  <!-- HERO SECTION (4 Portal Cards Removed) -->
+  <!-- HERO SECTION (Synced with Admin Portal Live Demo Editor) -->
   <section id="home" class="hero-diagonal relative overflow-hidden border-b border-slate-200">
-    <!-- New Year 2027 Pill -->
+    <!-- Top Banner Pill -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex justify-center">
-      <div class="inline-flex items-center gap-2 bg-white/95 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-slate-200 text-xs font-semibold text-[#062454]">
+      <div id="homeBannerText" class="inline-flex items-center gap-2 bg-white/95 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-slate-200 text-xs font-semibold text-[#062454]">
         <span>🎉</span> Wishing You a Happy &amp; Prosperous New Year 2027!
       </div>
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20">
       <div class="max-w-2xl space-y-4">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#062454] leading-[1.12] tracking-tight">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#062454] leading-[1.12] tracking-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
           INNOVATING FOR A<br />DIGITAL KARNATAKA
         </h1>
-        <p class="kn-text text-lg sm:text-xl font-bold text-[#062454]">
+        <p id="homeKnSubtitle" class="kn-text text-lg sm:text-xl font-bold text-[#062454] drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
           ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ
         </p>
-        <p class="text-sm sm:text-base text-slate-600 max-w-lg leading-relaxed">
+        <p class="text-sm sm:text-base text-slate-700 max-w-lg leading-relaxed font-medium drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)]">
           Custom software development, enterprise solutions, IT services, and digital transformation tailored for business growth.
         </p>
 
@@ -174,7 +174,7 @@
     </div>
   </section>
 
-  <!-- CONTACT FOOTER -->
+  <!-- CONTACT FOOTER (Synced with Admin Portal Phone & Email) -->
   <footer id="contact" class="bg-[#062454] text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div>
@@ -182,12 +182,74 @@
         <p class="text-sky-200 mt-0.5">Bengaluru, Karnataka, India</p>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <a href="tel:+919876543210" class="hover:text-yellow-300"><i class="fa-solid fa-phone mr-1"></i> +91 98765 43210</a>
-        <a href="mailto:info@kannadiga-tech.in" class="hover:text-yellow-300"><i class="fa-solid fa-envelope mr-1"></i> info@kannadiga-tech.in</a>
+        <a id="homePhoneLink" href="tel:+919876543210" class="hover:text-yellow-300"><i class="fa-solid fa-phone mr-1"></i> +91 98765 43210</a>
+        <a id="homeEmailLink" href="mailto:info@kannadiga-tech.in" class="hover:text-yellow-300"><i class="fa-solid fa-envelope mr-1"></i> info@kannadiga-tech.in</a>
       </div>
       <div class="text-sky-300 text-[11px]">&copy; 2026 Kannadiga-Tech. All Rights Reserved.</div>
     </div>
   </footer>
+
+  <!-- INSTANT CACHE LOADER (Runs before Firebase module loads) -->
+  <script>
+    function applyHomeCfg(cfg) {
+      if (!cfg) return;
+      if (cfg.imageData) {
+        const hero = document.getElementById("home");
+        if (hero) {
+          const view = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
+          hero.style.backgroundImage = `url('${cfg.imageData}')`;
+          hero.style.backgroundSize = view.fit === "contain" ? "contain" : "cover";
+          hero.style.backgroundPosition = `${view.posX ?? 50}% ${view.posY ?? 50}%`;
+          hero.style.backgroundRepeat = "no-repeat";
+        }
+      }
+      if (cfg.bannerText) {
+        const b = document.getElementById("homeBannerText");
+        if (b) b.textContent = cfg.bannerText;
+      }
+      if (cfg.knSubtitle) {
+        const k = document.getElementById("homeKnSubtitle");
+        if (k) k.textContent = cfg.knSubtitle;
+      }
+      if (cfg.phone) {
+        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+          a.href = `tel:${cfg.phone.replace(/\s+/g, "")}`;
+          a.innerHTML = `<i class="fa-solid fa-phone mr-1"></i> ${cfg.phone}`;
+        });
+      }
+      if (cfg.email) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+          a.href = `mailto:${cfg.email}`;
+          a.innerHTML = `<i class="fa-solid fa-envelope mr-1"></i> ${cfg.email}`;
+        });
+      }
+    }
+
+    try {
+      const cached = localStorage.getItem("kbfs_home_bg_cache");
+      if (cached) applyHomeCfg(JSON.parse(cached));
+    } catch (e) {}
+  </script>
+
+  <!-- HOME PAGE LIVE SYNC FROM FIREBASE -->
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    (async function () {
+      try {
+        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
+        if (!snap.exists()) return;
+        const cfg = snap.data().homePage;
+        if (!cfg) {
+          localStorage.removeItem("kbfs_home_bg_cache");
+          return;
+        }
+        applyHomeCfg(cfg);
+        localStorage.setItem("kbfs_home_bg_cache", JSON.stringify(cfg));
+      } catch (e) {}
+    })();
+  </script>
 
 </body>
 </html>
