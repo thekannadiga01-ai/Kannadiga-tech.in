@@ -658,13 +658,13 @@
             </div>
           </section>
 
-          <!-- 6. BACKGROUND PHOTO EDITOR -->
+          <!-- 6. BACKGROUND PHOTO & HOME PAGE LIVE DEMO EDITOR -->
           <section id="bgEditorSection" class="hidden space-y-4">
             <div class="d365-card p-4 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#edebe9] pb-3">
                 <div>
-                  <h2 class="text-base font-semibold text-[#201f1e]">Background Photo Editor</h2>
-                  <p class="text-[11px] text-[#605e5c]">Choose a photo and drag/zoom directly inside <b>Mobile (9:16)</b> or <b>Desktop (16:9)</b></p>
+                  <h2 class="text-base font-semibold text-[#201f1e]">Background Photo &amp; Home Page Live Demo Editor</h2>
+                  <p class="text-[11px] text-[#605e5c]">Choose a photo and edit <b>Mobile (9:16)</b> or <b>Desktop (16:9)</b></p>
                 </div>
                 <span id="bgSaveStatus" class="text-xs font-semibold text-[#107c10]"></span>
               </div>
@@ -675,6 +675,7 @@
                   <select id="bgPageSelect" onchange="loadPageBgSettings()" class="d365-input w-full px-3 py-2 text-sm font-semibold">
                     <option value="operatorLogin">Operator Login Page (operator.html)</option>
                     <option value="companyPortal">Company Portal Login (login.html)</option>
+                    <option value="homePage">Home Page — Live Demo Editor (index.html)</option>
                   </select>
                 </div>
                 <div>
@@ -695,6 +696,26 @@
               <div id="bgDropZone" class="border border-dashed border-[#0078d4] bg-[#eff6fc] hover:bg-[#deecf9] p-3.5 text-center cursor-pointer transition rounded-[2px]">
                 <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
                 <p class="text-xs font-semibold text-[#004578]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
+              </div>
+
+              <!-- Home Page Editable Fields (Only shown when Home Page is selected) -->
+              <div id="homeTextEditor" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#eff6fc] border border-[#0078d4]/30 p-3.5 text-xs">
+                <div>
+                  <label class="block font-semibold text-[#004578] mb-1">Phone Number</label>
+                  <input id="hpPhone" oninput="updateHomeDemo()" placeholder="+91 98765 43210" class="d365-input w-full px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#004578] mb-1">Email ID</label>
+                  <input id="hpEmail" oninput="updateHomeDemo()" placeholder="info@kannadiga-tech.in" class="d365-input w-full px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#004578] mb-1">Top Banner Text</label>
+                  <input id="hpBanner" oninput="updateHomeDemo()" placeholder="Wishing You a Happy New Year 2027!" class="d365-input w-full px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#004578] mb-1">Kannada Subtitle</label>
+                  <input id="hpKnSub" oninput="updateHomeDemo()" placeholder="ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ" class="d365-input w-full px-2.5 py-1.5" />
+                </div>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#faf9f8] p-3 border border-[#e1dfdd]">
@@ -757,6 +778,26 @@
                       <div id="desktopScreenBox" class="relative w-full aspect-video bg-white rounded-md overflow-hidden cursor-grab active:cursor-grabbing select-none">
                         <img id="desktopPreviewImg" src="./login-bg.png" alt="Desktop View" draggable="false"
                              class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                        <!-- Live Home Page Demo Overlay -->
+                        <div id="homeDemoOverlay" class="hidden absolute inset-0 z-10 flex flex-col justify-between pointer-events-none">
+                          <div class="bg-white/95 px-3 py-1.5 flex items-center justify-between border-b border-slate-200 text-[9px]">
+                            <span class="font-black text-[#062454]">K. KANNADIGA TECH</span>
+                            <span class="text-slate-500">Home &bull; Services &bull; Company Portal</span>
+                          </div>
+                          <div class="px-4 py-2 flex-1 flex flex-col justify-center">
+                            <span id="demoBanner" class="self-center mb-1.5 bg-white/90 text-[#062454] text-[8px] font-bold px-2 py-0.5 rounded-full shadow">Wishing You a Happy New Year 2027!</span>
+                            <div class="text-base sm:text-lg font-black text-[#062454] leading-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+                              INNOVATING FOR A<br>DIGITAL KARNATAKA
+                            </div>
+                            <div id="demoKnSub" class="text-[10px] font-bold text-[#062454] mt-0.5 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+                              ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ
+                            </div>
+                          </div>
+                          <div class="bg-[#062454]/95 text-white px-3 py-1.5 flex items-center justify-between text-[8px]">
+                            <span class="font-bold">Kannadiga Tech</span>
+                            <span><i class="fa-solid fa-phone mr-1 text-yellow-400"></i><span id="demoPhone">+91 98765 43210</span> &nbsp;|&nbsp; <i class="fa-solid fa-envelope mr-1 text-yellow-400"></i><span id="demoEmail">info@kannadiga-tech.in</span></span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -801,7 +842,7 @@
       milkSection: "Milk Consumption",
       otpSection: "OTP Reset Requests",
       ticketSection: "Support Tickets",
-      bgEditorSection: "Background Photo Editor"
+      bgEditorSection: "Background Photo & Home Page Editor"
     };
 
     window.toast = (msg, isErr = false) => {
@@ -1855,7 +1896,7 @@
       loadAdminTickets();
     };
 
-    // 6. BACKGROUND PHOTO EDITOR
+    // 6. BACKGROUND PHOTO & HOME PAGE LIVE DEMO EDITOR
     let currentBgDataUrl = "";
     let activeTarget = "mobile";
     let bgState = {
@@ -1963,8 +2004,19 @@
       renderBothScreens();
     };
 
+    window.updateHomeDemo = () => {
+      document.getElementById("demoPhone").textContent = document.getElementById("hpPhone").value || "+91 98765 43210";
+      document.getElementById("demoEmail").textContent = document.getElementById("hpEmail").value || "info@kannadiga-tech.in";
+      document.getElementById("demoBanner").textContent = document.getElementById("hpBanner").value || "Wishing You a Happy New Year 2027!";
+      document.getElementById("demoKnSub").textContent = document.getElementById("hpKnSub").value || "ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ";
+    };
+
     window.loadPageBgSettings = async () => {
       const pageKey = document.getElementById("bgPageSelect").value;
+      const isHome = pageKey === "homePage";
+      document.getElementById("homeTextEditor").classList.toggle("hidden", !isHome);
+      document.getElementById("homeDemoOverlay").classList.toggle("hidden", !isHome);
+
       const status = document.getElementById("bgSaveStatus");
       status.textContent = "Loading...";
       const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
@@ -1973,6 +2025,14 @@
       const src = currentBgDataUrl || "./login-bg.png";
       document.getElementById("mobilePreviewImg").src = src;
       document.getElementById("desktopPreviewImg").src = src;
+
+      if (isHome) {
+        document.getElementById("hpPhone").value = data.phone || "+91 98765 43210";
+        document.getElementById("hpEmail").value = data.email || "info@kannadiga-tech.in";
+        document.getElementById("hpBanner").value = data.bannerText || "🎉 Wishing You a Happy & Prosperous New Year 2027!";
+        document.getElementById("hpKnSub").value = data.knSubtitle || "ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ";
+        updateHomeDemo();
+      }
 
       bgState.mobile = data.mobile || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
       bgState.desktop = data.desktop || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
@@ -1985,16 +2045,21 @@
       const pageKey = document.getElementById("bgPageSelect").value;
       const status = document.getElementById("bgSaveStatus");
       status.textContent = "Saving...";
-      await setDoc(doc(db, "siteSettings", "backgrounds"), {
-        [pageKey]: {
-          imageData: currentBgDataUrl,
-          mobile: bgState.mobile,
-          desktop: bgState.desktop,
-          updatedAt: new Date().toISOString()
-        }
-      }, { merge: true });
+      const payload = {
+        imageData: currentBgDataUrl,
+        mobile: bgState.mobile,
+        desktop: bgState.desktop,
+        updatedAt: new Date().toISOString()
+      };
+      if (pageKey === "homePage") {
+        payload.phone = document.getElementById("hpPhone").value.trim();
+        payload.email = document.getElementById("hpEmail").value.trim();
+        payload.bannerText = document.getElementById("hpBanner").value.trim();
+        payload.knSubtitle = document.getElementById("hpKnSub").value.trim();
+      }
+      await setDoc(doc(db, "siteSettings", "backgrounds"), { [pageKey]: payload }, { merge: true });
       status.textContent = "Saved!";
-      toast("Mobile & Desktop background saved!");
+      toast(pageKey === "homePage" ? "Home Page background & details saved!" : "Background saved!");
       setTimeout(() => { status.textContent = ""; }, 3000);
     };
 
