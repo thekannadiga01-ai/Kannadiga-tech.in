@@ -46,6 +46,7 @@
     <div class="flex flex-1 min-h-0">
       <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform py-3 text-[13px]">
         <button onclick="showSection('dashSection')" class="nav-btn d365-nav-item d365-nav-active w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-chart-line w-4 text-[#0078d4]"></i> Dashboard</button>
+        <button onclick="showSection('enqSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-envelope-open-text w-4 text-[#0078d4]"></i> Client Enquiries</button>
         <button onclick="showSection('closeMonthSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-lock w-4 text-[#0078d4]"></i> Month-End Close</button>
         <button onclick="showSection('noticeSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-bullhorn w-4 text-[#0078d4]"></i> Notice Board</button>
         <button onclick="showSection('rateSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-indian-rupee-sign w-4 text-[#0078d4]"></i> Consumable Rates</button>
@@ -74,6 +75,27 @@
             <div class="d365-card p-4 border-t-4 border-t-[#d83b01]"><p class="text-[11px] font-semibold text-[#605e5c]">LOW STOCK (&lt;5)</p><p id="dLowStock" class="text-3xl font-bold text-[#d83b01] mt-1">0</p></div>
             <div class="d365-card p-4 border-t-4 border-t-[#107c10]"><p class="text-[11px] font-semibold text-[#605e5c]">TOTAL CUPS LOGGED</p><p id="dTotalCups" class="text-3xl font-bold text-[#107c10] mt-1">0</p></div>
           </div>
+        </section>
+
+        <!-- OPTION 3: CLIENT ENQUIRIES -->
+        <section id="enqSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
+          <div class="flex justify-between items-center border-b border-[#edebe9] pb-2">
+            <h2 class="text-sm font-semibold">Website Client Enquiries (from index.html)</h2>
+            <button onclick="loadEnquiries()" class="d365-btn-primary text-xs px-3 py-1">Refresh</button>
+          </div>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-[#faf9f8] border-b border-[#e1dfdd]">
+              <tr>
+                <th class="p-2">Date</th>
+                <th class="p-2">Name &amp; Company</th>
+                <th class="p-2">Phone</th>
+                <th class="p-2">Service &amp; Message</th>
+                <th class="p-2 text-center">Status</th>
+                <th class="p-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="enqTableBody" class="divide-y divide-[#edebe9]"></tbody>
+          </table>
         </section>
 
         <!-- 1. MONTH-END CLOSING & ARCHIVE -->
@@ -168,15 +190,56 @@
           <table class="w-full text-xs text-left"><thead class="bg-[#faf9f8] border-b"><tr><th class="p-2">Date</th><th class="p-2">Site / By</th><th class="p-2">Issue</th><th class="p-2">Status &amp; Remark</th><th class="p-2 text-right">Action</th></tr></thead><tbody id="adminTicketBody" class="divide-y"></tbody></table>
         </section>
 
-        <!-- 7. HOME PAGE & BACKGROUNDS -->
-        <section id="bgEditorSection" class="hidden d365-card p-5 space-y-3 text-xs">
-          <h2 class="text-sm font-semibold">Home Page Contact &amp; Banner Settings</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="hpPhone" placeholder="Phone Number" class="d365-input px-3 py-2" />
-            <input id="hpEmail" placeholder="Email ID" class="d365-input px-3 py-2" />
-            <input id="hpBanner" placeholder="Top Banner Text" class="d365-input px-3 py-2 sm:col-span-2" />
+        <!-- OPTION 4: HOME PAGE & BACKGROUNDS UPLOAD EDITOR -->
+        <section id="bgEditorSection" class="hidden space-y-4">
+          <div class="d365-card p-5 space-y-3 text-xs">
+            <h2 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Home Page Contact &amp; Banner Settings</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Phone Number (also used for WhatsApp button)</label>
+                <input id="hpPhone" placeholder="+91 98765 43210" class="d365-input w-full px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Email ID</label>
+                <input id="hpEmail" placeholder="info@kannadiga-tech.in" class="d365-input w-full px-3 py-2" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">Top Announcement Banner Text</label>
+                <input id="hpBanner" placeholder="Leave blank to hide banner" class="d365-input w-full px-3 py-2" />
+              </div>
+            </div>
+            <button onclick="saveHomeCfg()" class="d365-btn-primary px-4 py-2 font-semibold">Save Contact &amp; Banner</button>
           </div>
-          <button onclick="saveHomeCfg()" class="d365-btn-primary px-4 py-2 font-semibold">Save to Home Page</button>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Hero Photo Upload -->
+            <div class="d365-card p-5 space-y-3">
+              <h3 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Hero Banner Background (homeHero)</h3>
+              <div class="h-36 bg-[#002050] border border-[#e1dfdd] overflow-hidden relative rounded-[2px]">
+                <img id="prevHeroImg" src="" alt="Hero Preview" class="w-full h-full object-cover hidden" />
+                <span id="prevHeroEmpty" class="absolute inset-0 flex items-center justify-center text-white/70">Default Unsplash Image</span>
+              </div>
+              <input id="heroFileInp" type="file" accept="image/*" class="d365-input w-full px-2 py-1.5" />
+              <div class="flex gap-2">
+                <button onclick="uploadHomePhoto('homeHero', 'heroFileInp')" class="d365-btn-primary px-4 py-1.5 font-semibold">Upload Hero Photo</button>
+                <button onclick="clearHomePhoto('homeHero')" class="bg-white border border-[#8a8886] px-3 py-1.5 rounded-[2px] font-semibold text-[#a4262c]">Reset</button>
+              </div>
+            </div>
+
+            <!-- Contact Section Photo Upload -->
+            <div class="d365-card p-5 space-y-3">
+              <h3 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Contact Section Photo (homeContact)</h3>
+              <div class="h-36 bg-[#002050] border border-[#e1dfdd] overflow-hidden relative rounded-[2px]">
+                <img id="prevContactImg" src="" alt="Contact Preview" class="w-full h-full object-cover hidden" />
+                <span id="prevContactEmpty" class="absolute inset-0 flex items-center justify-center text-white/70">Default Unsplash Image</span>
+              </div>
+              <input id="contactFileInp" type="file" accept="image/*" class="d365-input w-full px-2 py-1.5" />
+              <div class="flex gap-2">
+                <button onclick="uploadHomePhoto('homeContact', 'contactFileInp')" class="d365-btn-primary px-4 py-1.5 font-semibold">Upload Contact Photo</button>
+                <button onclick="clearHomePhoto('homeContact')" class="bg-white border border-[#8a8886] px-3 py-1.5 rounded-[2px] font-semibold text-[#a4262c]">Reset</button>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -184,9 +247,9 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const toast = (m) => { const e = document.getElementById("adminToast"); e.textContent = m; e.classList.remove("hidden"); setTimeout(() => e.classList.add("hidden"), 2500); };
+    const toast = (m) => { const e = document.getElementById("adminToast"); e.textContent = m; e.classList.remove("hidden"); setTimeout(() => e.classList.add("hidden"), 2800); };
 
     document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -202,10 +265,11 @@
     }
 
     window.showSection = (id) => {
-      ["dashSection", "closeMonthSection", "noticeSection", "rateSection", "empSection", "companyAdminSection", "ticketSection", "bgEditorSection"].forEach(k => document.getElementById(k).classList.add("hidden"));
+      ["dashSection", "enqSection", "closeMonthSection", "noticeSection", "rateSection", "empSection", "companyAdminSection", "ticketSection", "bgEditorSection"].forEach(k => document.getElementById(k).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("d365-nav-active", (b.getAttribute("onclick") || "").includes(id)));
       if (id === "dashSection") loadAdminDashboard();
+      if (id === "enqSection") loadEnquiries();
       if (id === "closeMonthSection") loadClosedMonths();
       if (id === "noticeSection") loadNotice();
       if (id === "rateSection") loadRates();
@@ -231,163 +295,91 @@
       document.getElementById("dTotalCups").textContent = Math.round(c);
     };
 
+    // CLIENT ENQUIRIES
+    window.loadEnquiries = async () => {
+      const snap = await getDocs(collection(db, "enquiries"));
+      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("enqTableBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="p-2 text-[11px]">${r.dateStr || "-"}</td>
+          <td class="p-2"><b class="text-[#002050]">${r.name || "-"}</b><div class="text-[11px] text-[#605e5c]">${r.company || "-"}</div></td>
+          <td class="p-2 font-mono text-[#0078d4]"><a href="tel:${r.phone}">${r.phone || "-"}</a></td>
+          <td class="p-2"><b class="text-[11px]">${r.service || "-"}</b><div class="text-[11px] text-[#605e5c]">${r.message || ""}</div></td>
+          <td class="p-2 text-center">${r.status === "Contacted" ? '<span class="px-2 py-0.5 bg-[#dff6dd] text-[#107c10] text-[10px] font-bold">Contacted</span>' : '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold">New</span>'}</td>
+          <td class="p-2 text-right space-x-2">
+            <button onclick="markEnqContacted('${r.id}')" class="text-[#0078d4] font-semibold">Mark Done</button>
+            <button onclick="delEnq('${r.id}')" class="text-[#a4262c] font-semibold">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-[#605e5c]">No enquiries yet.</td></tr>`;
+    };
+    window.markEnqContacted = async (id) => { await updateDoc(doc(db, "enquiries", id), { status: "Contacted" }); toast("Marked as Contacted!"); loadEnquiries(); };
+    window.delEnq = async (id) => { await deleteDoc(doc(db, "enquiries", id)); toast("Enquiry deleted!"); loadEnquiries(); };
+
     // MONTH-END CLOSING & ARCHIVE
     window.lockAndArchiveMonth = async () => {
       const mStr = document.getElementById("mcMonth").value;
       if (!mStr) { toast("Select a month first!"); return; }
-
       const existing = await getDoc(doc(db, "monthArchives", mStr));
-      if (existing.exists() && existing.data().locked) {
-        toast(`${mStr} is already locked!`);
-        return;
-      }
+      if (existing.exists() && existing.data().locked) { toast(`${mStr} is already locked!`); return; }
 
       const [attS, milkS, dcS, logS, stockS] = await Promise.all([
-        getDocs(collection(db, "attendance")),
-        getDocs(collection(db, "milkReceipts")),
-        getDocs(collection(db, "dcReceipts")),
-        getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "attendance")), getDocs(collection(db, "milkReceipts")),
+        getDocs(collection(db, "dcReceipts")), getDocs(collection(db, "operatorLogs")),
         getDocs(collection(db, "stocks"))
       ]);
-
-      let empCount = 0, milkTotal = 0, dcCount = 0, totalCups = 0;
-      const stockSnapshot = [];
+      let empCount = 0, milkTotal = 0, dcCount = 0, totalCups = 0; const stockSnapshot = [];
       const dmyMonth = mStr.split("-").reverse().join("/");
-
       attS.forEach(d => { if (d.data().month === mStr) empCount++; });
-      milkS.forEach(d => {
-        const x = d.data();
-        if ((x.date || "").startsWith(mStr)) milkTotal += parseFloat(x.qty) || 0;
-      });
-      dcS.forEach(d => {
-        const x = d.data();
-        if ((x.receivedDate || "").startsWith(mStr)) dcCount++;
-      });
-      logS.forEach(d => {
-        const l = d.data();
-        if (l.type === "Machine Reading" && (l.dateStr || "").includes(dmyMonth)) {
-          totalCups += parseCups(l);
-        }
-      });
-      stockS.forEach(d => {
-        const s = d.data();
-        stockSnapshot.push({
-          company: s.company || "",
-          item: s.item || "",
-          closingStock: s.closingStock !== undefined ? (+s.closingStock || 0) : (+s.openingStock || 0)
-        });
-      });
+      milkS.forEach(d => { if ((d.data().date || "").startsWith(mStr)) milkTotal += parseFloat(d.data().qty) || 0; });
+      dcS.forEach(d => { if ((d.data().receivedDate || "").startsWith(mStr)) dcCount++; });
+      logS.forEach(d => { const l = d.data(); if (l.type === "Machine Reading" && (l.dateStr || "").includes(dmyMonth)) totalCups += parseCups(l); });
+      stockS.forEach(d => { const s = d.data(); stockSnapshot.push({ company: s.company || "", item: s.item || "", closingStock: s.closingStock !== undefined ? (+s.closingStock || 0) : (+s.openingStock || 0) }); });
 
-      await setDoc(doc(db, "monthArchives", mStr), {
-        month: mStr,
-        locked: true,
-        empCount,
-        milkTotal: Number(milkTotal.toFixed(2)),
-        dcCount,
-        totalCups: Math.round(totalCups),
-        stockSnapshot,
-        lockedAtStr: new Date().toLocaleString("en-GB"),
-        lockedAt: serverTimestamp()
-      });
-
-      toast(`${mStr} locked & archived!`);
-      loadClosedMonths();
+      await setDoc(doc(db, "monthArchives", mStr), { month: mStr, locked: true, empCount, milkTotal: Number(milkTotal.toFixed(2)), dcCount, totalCups: Math.round(totalCups), stockSnapshot, lockedAtStr: new Date().toLocaleString("en-GB"), lockedAt: serverTimestamp() });
+      toast(`${mStr} locked & archived!`); loadClosedMonths();
     };
-
     window.loadClosedMonths = async () => {
-      const mInp = document.getElementById("mcMonth");
-      if (!mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
-
+      const mInp = document.getElementById("mcMonth"); if (!mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
       const snap = await getDocs(collection(db, "monthArchives"));
       const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
-
       document.getElementById("mcTableBody").innerHTML = rows.map(r => `
-        <tr>
-          <td class="p-2 font-bold text-[#002050]">${r.month}</td>
-          <td class="p-2 text-center">${r.empCount || 0}</td>
-          <td class="p-2 text-right font-semibold text-[#0078d4]">${r.milkTotal || 0}</td>
-          <td class="p-2 text-right font-semibold text-[#107c10]">${r.totalCups || 0}</td>
-          <td class="p-2 text-center">${r.dcCount || 0}</td>
-          <td class="p-2 text-[11px] text-[#605e5c]">${r.lockedAtStr || "-"}</td>
-          <td class="p-2 text-center">
-            ${r.locked
-              ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#fde7e9] text-[#a4262c]">Locked</span>'
-              : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">Unlocked</span>'}
-          </td>
-          <td class="p-2 text-right">
-            ${r.locked
-              ? `<button onclick="unlockMonth('${r.month}')" class="text-[#0078d4] font-semibold hover:underline">Unlock</button>`
-              : `<button onclick="relockMonth('${r.month}')" class="text-[#a4262c] font-semibold hover:underline">Lock</button>`}
-          </td>
-        </tr>
+        <tr><td class="p-2 font-bold text-[#002050]">${r.month}</td><td class="p-2 text-center">${r.empCount || 0}</td><td class="p-2 text-right font-semibold text-[#0078d4]">${r.milkTotal || 0}</td><td class="p-2 text-right font-semibold text-[#107c10]">${r.totalCups || 0}</td><td class="p-2 text-center">${r.dcCount || 0}</td><td class="p-2 text-[11px] text-[#605e5c]">${r.lockedAtStr || "-"}</td><td class="p-2 text-center">${r.locked ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#fde7e9] text-[#a4262c]">Locked</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">Unlocked</span>'}</td><td class="p-2 text-right">${r.locked ? `<button onclick="unlockMonth('${r.month}')" class="text-[#0078d4] font-semibold">Unlock</button>` : `<button onclick="relockMonth('${r.month}')" class="text-[#a4262c] font-semibold">Lock</button>`}</td></tr>
       `).join("") || `<tr><td colspan="8" class="p-4 text-center text-[#605e5c]">No months archived yet.</td></tr>`;
     };
-
-    window.unlockMonth = async (mStr) => {
-      if (!confirm(`Unlock ${mStr}?`)) return;
-      await updateDoc(doc(db, "monthArchives", mStr), { locked: false, updatedAt: serverTimestamp() });
-      toast(`${mStr} unlocked!`);
-      loadClosedMonths();
-    };
-    window.relockMonth = async (mStr) => {
-      await updateDoc(doc(db, "monthArchives", mStr), { locked: true, updatedAt: serverTimestamp() });
-      toast(`${mStr} locked again!`);
-      loadClosedMonths();
-    };
+    window.unlockMonth = async (m) => { if (!confirm(`Unlock ${m}?`)) return; await updateDoc(doc(db, "monthArchives", m), { locked: false }); toast(`${m} unlocked!`); loadClosedMonths(); };
+    window.relockMonth = async (m) => { await updateDoc(doc(db, "monthArchives", m), { locked: true }); toast(`${m} locked again!`); loadClosedMonths(); };
 
     // NOTICE BOARD
     document.getElementById("noticeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await setDoc(doc(db, "siteSettings", "announcement"), {
-        message: document.getElementById("ntMessage").value.trim(),
-        active: document.getElementById("ntActive").value === "true",
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      await setDoc(doc(db, "siteSettings", "announcement"), { message: document.getElementById("ntMessage").value.trim(), active: document.getElementById("ntActive").value === "true", updatedAt: serverTimestamp() }, { merge: true });
       toast("Announcement posted to Operator App!");
     });
     async function loadNotice() {
       const s = await getDoc(doc(db, "siteSettings", "announcement"));
-      if (s.exists()) {
-        document.getElementById("ntMessage").value = s.data().message || "";
-        document.getElementById("ntActive").value = String(s.data().active !== false);
-      }
+      if (s.exists()) { document.getElementById("ntMessage").value = s.data().message || ""; document.getElementById("ntActive").value = String(s.data().active !== false); }
     }
 
     // CONSUMABLE RATES
     document.getElementById("rateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const item = document.getElementById("rtItem").value.trim();
-      const id = item.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      await setDoc(doc(db, "itemRates", id), {
-        item,
-        unit: document.getElementById("rtUnit").value.trim(),
-        rate: parseFloat(document.getElementById("rtPrice").value) || 0,
-        updatedAt: serverTimestamp()
-      });
-      e.target.reset();
-      toast("Rate saved!");
-      loadRates();
+      await setDoc(doc(db, "itemRates", item.toLowerCase().replace(/[^a-z0-9]/g, "_")), { item, unit: document.getElementById("rtUnit").value.trim(), rate: parseFloat(document.getElementById("rtPrice").value) || 0, updatedAt: serverTimestamp() });
+      e.target.reset(); toast("Rate saved!"); loadRates();
     });
     async function loadRates() {
       const snap = await getDocs(collection(db, "itemRates"));
-      document.getElementById("rateTableBody").innerHTML = snap.docs.map(d => {
-        const r = d.data();
-        return `<tr><td class="p-2 font-semibold">${r.item}</td><td class="p-2">${r.unit}</td><td class="p-2 text-right font-bold text-[#107c10]">₹${Number(r.rate || 0).toFixed(2)}</td><td class="p-2 text-right"><button onclick="delRate('${d.id}')" class="text-[#a4262c] font-semibold">Delete</button></td></tr>`;
-      }).join("") || `<tr><td colspan="4" class="p-4 text-center text-[#605e5c]">No rates added yet.</td></tr>`;
+      document.getElementById("rateTableBody").innerHTML = snap.docs.map(d => { const r = d.data(); return `<tr><td class="p-2 font-semibold">${r.item}</td><td class="p-2">${r.unit}</td><td class="p-2 text-right font-bold text-[#107c10]">₹${Number(r.rate || 0).toFixed(2)}</td><td class="p-2 text-right"><button onclick="delRate('${d.id}')" class="text-[#a4262c] font-semibold">Delete</button></td></tr>`; }).join("") || `<tr><td colspan="4" class="p-4 text-center">No rates added.</td></tr>`;
     }
     window.delRate = async (id) => { await deleteDoc(doc(db, "itemRates", id)); toast("Rate deleted!"); loadRates(); };
 
-    // EMPLOYEES
+    // EMPLOYEES & COMPANY ADMINS
     async function loadEmployees() {
       const snap = await getDocs(collection(db, "employees"));
-      document.getElementById("empTableBody").innerHTML = snap.docs.map(d => {
-        const x = d.data();
-        return `<tr><td class="p-2 font-semibold">${x.empId || d.id}</td><td class="p-2">${x.fullName || "-"}</td><td class="p-2">${x.phone || "-"}</td><td class="p-2">${x.company || "-"}</td><td class="p-2"><button onclick="toggleMilk('${d.id}', ${!(x.canAddMilk === true)})" class="px-2 py-0.5 border text-[10px] font-bold ${x.canAddMilk ? "bg-[#dff6dd] text-[#107c10]" : "bg-[#f3f2f1]"}">${x.canAddMilk ? "Allowed" : "View Only"}</button></td></tr>`;
-      }).join("");
+      document.getElementById("empTableBody").innerHTML = snap.docs.map(d => { const x = d.data(); return `<tr><td class="p-2 font-semibold">${x.empId || d.id}</td><td class="p-2">${x.fullName || "-"}</td><td class="p-2">${x.phone || "-"}</td><td class="p-2">${x.company || "-"}</td><td class="p-2"><button onclick="toggleMilk('${d.id}', ${!(x.canAddMilk === true)})" class="px-2 py-0.5 border text-[10px] font-bold ${x.canAddMilk ? "bg-[#dff6dd] text-[#107c10]" : "bg-[#f3f2f1]"}">${x.canAddMilk ? "Allowed" : "View Only"}</button></td></tr>`; }).join("");
     }
     window.toggleMilk = async (id, v) => { await updateDoc(doc(db, "employees", id), { canAddMilk: v }); toast("Milk permission updated!"); loadEmployees(); };
-
-    // COMPANY ADMINS
     async function loadCompanyAdmins() {
       const snap = await getDocs(collection(db, "companyAdmins"));
       document.getElementById("caTableBody").innerHTML = snap.docs.map(d => { const x = d.data(); return `<tr><td class="p-2 font-semibold">${x.company}</td><td class="p-2">${x.fullName}</td><td class="p-2 font-mono text-[#0078d4]">${x.username || d.id}</td><td class="p-2 font-mono">${x.password}</td></tr>`; }).join("");
@@ -404,15 +396,55 @@
     window.saveTk = async (id) => { await updateDoc(doc(db, "supportTickets", id), { status: document.getElementById("st_" + id).value, adminRemark: document.getElementById("rm_" + id).value.trim(), updatedAt: serverTimestamp() }); toast("Ticket updated!"); loadAdminTickets(); };
     window.delTk = async (id) => { await deleteDoc(doc(db, "supportTickets", id)); toast("Ticket deleted!"); loadAdminTickets(); };
 
-    // HOME PAGE EDITOR
+    // OPTION 4: HOME PAGE & PHOTO UPLOAD EDITOR
     async function loadHomeCfg() {
       const s = await getDoc(doc(db, "siteSettings", "backgrounds"));
-      const h = s.exists() ? (s.data().homePage || {}) : {};
-      document.getElementById("hpPhone").value = h.phone || ""; document.getElementById("hpEmail").value = h.email || ""; document.getElementById("hpBanner").value = h.bannerText || "";
+      const d = s.exists() ? s.data() : {};
+      const h = d.homePage || {};
+      document.getElementById("hpPhone").value = h.phone || "";
+      document.getElementById("hpEmail").value = h.email || "";
+      document.getElementById("hpBanner").value = h.bannerText || "";
+
+      const setPrev = (imgId, emptyId, obj) => {
+        const img = document.getElementById(imgId), empty = document.getElementById(emptyId);
+        if (obj && obj.imageData) { img.src = obj.imageData; img.classList.remove("hidden"); empty.classList.add("hidden"); }
+        else { img.classList.add("hidden"); empty.classList.remove("hidden"); }
+      };
+      setPrev("prevHeroImg", "prevHeroEmpty", d.homeHero);
+      setPrev("prevContactImg", "prevContactEmpty", d.homeContact);
     }
+
     window.saveHomeCfg = async () => {
-      await setDoc(doc(db, "siteSettings", "backgrounds"), { homePage: { phone: document.getElementById("hpPhone").value.trim(), email: document.getElementById("hpEmail").value.trim(), bannerText: document.getElementById("hpBanner").value.trim() } }, { merge: true });
-      toast("Home Page updated!");
+      await setDoc(doc(db, "siteSettings", "backgrounds"), {
+        homePage: {
+          phone: document.getElementById("hpPhone").value.trim(),
+          email: document.getElementById("hpEmail").value.trim(),
+          bannerText: document.getElementById("hpBanner").value.trim()
+        }
+      }, { merge: true });
+      toast("Home Page Contact & Banner updated!");
+    };
+
+    window.uploadHomePhoto = (fieldKey, inputId) => {
+      const inp = document.getElementById(inputId);
+      const file = inp.files && inp.files[0];
+      if (!file) { toast("Select an image file first!"); return; }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await setDoc(doc(db, "siteSettings", "backgrounds"), {
+          [fieldKey]: { imageData: reader.result, updatedAt: new Date().toISOString() }
+        }, { merge: true });
+        inp.value = "";
+        toast(`${fieldKey === "homeHero" ? "Hero" : "Contact"} photo updated live!`);
+        loadHomeCfg();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearHomePhoto = async (fieldKey) => {
+      await updateDoc(doc(db, "siteSettings", "backgrounds"), { [fieldKey]: deleteField() });
+      toast("Photo reset to default!");
+      loadHomeCfg();
     };
 
     if (localStorage.getItem("kbfs_admin_logged") === "1") initAdmin();
