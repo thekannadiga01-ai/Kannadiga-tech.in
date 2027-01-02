@@ -89,6 +89,12 @@
       </div>
     </div>
 
+    <!-- NEW: LIVE NOTICE BOARD BANNER -->
+    <div id="opNoticeBar" class="hidden mx-4 mt-3 bg-amber-100 border border-amber-400 text-amber-900 rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-2 shadow-sm">
+      <i class="fa-solid fa-bullhorn text-amber-700 shrink-0"></i>
+      <marquee id="opNoticeText" class="w-full"></marquee>
+    </div>
+
     <div id="statusMsg" class="hidden mx-4 mt-3 rounded-xl p-2.5 text-xs font-semibold text-center"></div>
 
     <!-- ACTION GRID (All Cards in Check-In Style) -->
@@ -124,9 +130,15 @@
           <span class="text-xs font-bold text-slate-700">Milk Consumption</span>
         </button>
 
-        <button onclick="openMedicalModal()" class="col-span-2 bg-white rounded-2xl border border-slate-200/80 py-6 px-3 flex flex-col items-center gap-2.5 shadow-sm active:scale-95 transition">
+        <button onclick="openMedicalModal()" class="bg-white rounded-2xl border border-slate-200/80 py-6 px-3 flex flex-col items-center gap-2.5 shadow-sm active:scale-95 transition">
           <i class="fa-regular fa-clipboard text-3xl text-[#2e7d32]"></i>
           <span class="text-xs font-bold text-slate-700">Medical Report</span>
+        </button>
+
+        <!-- NEW: REPORT ISSUE / SUPPORT ALERT CARD -->
+        <button onclick="openModal('supportAlertModal')" class="bg-white rounded-2xl border border-red-200 py-6 px-3 flex flex-col items-center gap-2.5 shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-headset text-3xl text-red-600"></i>
+          <span class="text-xs font-bold text-red-700">Report Issue</span>
         </button>
       </div>
     </div>
@@ -143,14 +155,44 @@
           <button onclick="closeMenu()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/40 font-semibold text-left"><i class="fa-solid fa-house w-5"></i> Home</button>
           <button onclick="closeMenu(); openMyAttendanceModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-regular fa-calendar-check w-5"></i> My Attendance &amp; OT</button>
           <button onclick="closeMenu(); openMilkModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-bottle-droplet w-5"></i> Milk Consumption</button>
+          <button onclick="closeMenu(); openModal('supportAlertModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Report Issue</button>
           <button onclick="closeMenu(); openModal('resetOtpModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-key w-5"></i> Reset Password</button>
-          <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-headset w-5"></i> Contact Admin</button>
+          <button onclick="closeMenu(); openModal('contactModal')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-left"><i class="fa-solid fa-phone w-5"></i> Contact Admin</button>
         </nav>
       </div>
       <button onclick="logoutOperator()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl text-sm font-semibold">
         <i class="fa-solid fa-right-from-bracket"></i> Logout
       </button>
     </aside>
+
+    <!-- NEW: REPORT ISSUE / SUPPORT ALERT MODAL -->
+    <div id="supportAlertModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="text-lg font-extrabold text-red-700"><i class="fa-solid fa-headset mr-1"></i> Report Issue / Request</h3>
+          <button onclick="closeModal('supportAlertModal')" class="text-2xl text-slate-400">&times;</button>
+        </div>
+        <form id="opTicketForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Category</label>
+            <select id="opTkCat" class="w-full px-3 py-2 border rounded-xl font-semibold bg-slate-50">
+              <option value="Machine Issue">Machine Issue</option>
+              <option value="Stock Request">Urgent Stock Request</option>
+              <option value="Cleaning / Other">Cleaning / Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Machine No / Subject</label>
+            <input id="opTkSub" required placeholder="e.g., FLTR-00888 coffee issue" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Description</label>
+            <textarea id="opTkDesc" rows="3" required placeholder="Describe the issue..." class="w-full px-3 py-2 border rounded-xl"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm">Send Alert to Admin</button>
+        </form>
+      </div>
+    </div>
 
     <!-- MY ATTENDANCE & OT MODAL -->
     <div id="myAttendanceModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
@@ -288,7 +330,7 @@
     </div>
   </div>
 
-  <!-- INSTANT BACKGROUND CACHE LOADER (Runs before Firebase module loads) -->
+  <!-- INSTANT BACKGROUND CACHE LOADER -->
   <script>
     (function () {
       try {
@@ -309,7 +351,7 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FLTR_BEVS = ["Light Coffee", "Strong Coffee", "Black Coffee", "Light Tea", "Strong Tea", "Black Tea", "Milk", "Hot Water"];
     const INDP_BEVS = ["Cappuccino", "Latte", "Espresso", "Tea", "Milk", "Hot Water"];
@@ -334,7 +376,6 @@
       img.style.transform = `scale(${(viewCfg.zoom || 100) / 100})`;
     }
 
-    // Sync custom background from Firebase in background & update cache
     (async function loadCustomBackground() {
       try {
         const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
@@ -348,6 +389,18 @@
         localStorage.setItem("kbfs_op_bg_cache", JSON.stringify(cfg));
       } catch (e) {}
     })();
+
+    // LIVE NOTICE BOARD LISTENER
+    onSnapshot(doc(db, "siteSettings", "announcement"), (d) => {
+      const bar = document.getElementById("opNoticeBar");
+      if (!bar) return;
+      if (d.exists() && d.data().active !== false && d.data().message) {
+        document.getElementById("opNoticeText").textContent = d.data().message;
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+    });
 
     window.showStatus = (text, isErr = false) => {
       const el = document.getElementById("statusMsg");
@@ -383,6 +436,26 @@
       updateCheckInUI();
     }
     window.logoutOperator = () => { localStorage.removeItem("kbfs_emp_user"); location.reload(); };
+
+    // NEW: REPORT ISSUE / SUPPORT ALERT SUBMIT
+    document.getElementById("opTicketForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "supportTickets"), {
+        company: currentEmp.company || "",
+        raisedBy: `Operator: ${currentEmp.fullName || currentEmp.username}`,
+        category: document.getElementById("opTkCat").value,
+        priority: "High",
+        subject: document.getElementById("opTkSub").value.trim(),
+        description: document.getElementById("opTkDesc").value.trim(),
+        status: "Open",
+        adminRemark: "",
+        dateStr: new Date().toLocaleString("en-GB"),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModal("supportAlertModal");
+      showStatus("Support alert sent to Admin!");
+    });
 
     // 1. Check In / Out
     function updateCheckInUI() {
