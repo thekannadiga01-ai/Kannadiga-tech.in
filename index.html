@@ -9,13 +9,15 @@
   <style>
     body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
     .d365-card { background: #fff; border: 1px solid #e1dfdd; box-shadow: 0 1.6px 3.6px rgba(0,0,0,.05); border-radius: 2px; }
+    .d365-input { border: 1px solid #8a8886; border-radius: 2px; background: #fff; color: #323130; }
+    .d365-input:focus { outline: none; border-color: #0078d4; box-shadow: inset 0 0 0 1px #0078d4; }
     .d365-btn-primary { background: #0078d4; color: #fff; border-radius: 2px; }
     .d365-btn-primary:hover { background: #106ebe; }
   </style>
 </head>
 <body class="bg-[#faf9f8] text-[#323130] min-h-screen flex flex-col">
 
-  <!-- TOP LIVE ANNOUNCEMENT BANNER (From admin.html siteSettings/backgrounds -> homePage.bannerText) -->
+  <!-- TOP LIVE ANNOUNCEMENT BANNER -->
   <div id="topBanner" class="hidden bg-[#0078d4] text-white text-xs font-semibold text-center py-2 px-4 tracking-wide">
     <span id="topBannerText"></span>
   </div>
@@ -36,6 +38,7 @@
       <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-sky-100">
         <a href="#services" class="hover:text-white transition">Services</a>
         <a href="#highlights" class="hover:text-white transition">Platform</a>
+        <a href="#enquiry" class="hover:text-white transition">Enquiry</a>
         <a href="#contact" class="hover:text-white transition">Contact</a>
       </nav>
 
@@ -158,7 +161,54 @@
     </div>
   </section>
 
-  <!-- CONTACT SECTION (Live synced from admin.html siteSettings/backgrounds -> homePage) -->
+  <!-- OPTION 3: QUICK ENQUIRY / CALLBACK FORM -->
+  <section id="enquiry" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 w-full">
+    <div class="d365-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#0078d4]">Request Callback</p>
+        <h2 class="text-2xl font-bold text-[#201f1e]">Quick Business Enquiry</h2>
+        <p class="text-xs text-[#605e5c] leading-relaxed">
+          Looking for coffee vending machines, pantry consumables, or trained operators for your corporate office? Leave your details and our team will contact you shortly.
+        </p>
+      </div>
+
+      <form id="enquiryForm" class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Your Name *</label>
+          <input id="enqName" required placeholder="e.g., Ramesh Kumar" class="d365-input w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Company Name *</label>
+          <input id="enqCompany" required placeholder="e.g., ABC Tech Park" class="d365-input w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Phone Number *</label>
+          <input id="enqPhone" type="tel" required placeholder="e.g., 9876543210" class="d365-input w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Service Needed</label>
+          <select id="enqService" class="d365-input w-full px-3 py-2 font-semibold">
+            <option>Coffee / Tea Vending Setup</option>
+            <option>Pantry Consumables Supply</option>
+            <option>Trained Operator Staffing</option>
+            <option>Complete Facility Support</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Requirement / Message</label>
+          <textarea id="enqMsg" rows="2" placeholder="Number of employees, machines required, location..." class="d365-input w-full px-3 py-2"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+          <button id="enqSubmitBtn" type="submit" class="d365-btn-primary font-semibold px-6 py-2.5">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Submit Enquiry
+          </button>
+          <span id="enqStatus" class="text-xs font-semibold text-[#107c10]"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION (Live synced from admin.html siteSettings/backgrounds) -->
   <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
     <div class="d365-card overflow-hidden grid grid-cols-1 md:grid-cols-2">
       <div class="p-8 sm:p-10 space-y-5 flex flex-col justify-center">
@@ -214,7 +264,17 @@
     </div>
   </footer>
 
-  <!-- INSTANT LOCAL CACHE LOADER (Runs before Firebase module loads) -->
+  <!-- OPTION 1: FLOATING WHATSAPP CHAT BUTTON -->
+  <a id="waFloatBtn"
+     href="https://wa.me/919876543210?text=Hello%20Kannadiga-Tech%2C%20I%20would%20like%20to%20enquire%20about%20your%20services."
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="Chat on WhatsApp"
+     class="fixed bottom-5 right-5 z-50 bg-[#25D366] hover:bg-[#1ebe5d] text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition hover:scale-105">
+    <i class="fa-brands fa-whatsapp text-3xl"></i>
+  </a>
+
+  <!-- INSTANT LOCAL CACHE LOADER -->
   <script>
     (function () {
       try {
@@ -227,8 +287,13 @@
             document.getElementById("topBanner").classList.remove("hidden");
           }
           if (data.homePage.phone) {
-            document.getElementById("contactPhoneText").textContent = data.homePage.phone;
-            document.getElementById("contactPhoneLink").href = "tel:" + data.homePage.phone.replace(/\s+/g, "");
+            const p = data.homePage.phone;
+            document.getElementById("contactPhoneText").textContent = p;
+            document.getElementById("contactPhoneLink").href = "tel:" + p.replace(/\s+/g, "");
+            const waDigits = p.replace(/\D/g, "");
+            if (waDigits.length >= 10) {
+              document.getElementById("waFloatBtn").href = "https://wa.me/" + (waDigits.length === 10 ? "91" + waDigits : waDigits) + "?text=Hello%20Kannadiga-Tech%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
+            }
           }
           if (data.homePage.email) {
             document.getElementById("contactEmailText").textContent = data.homePage.email;
@@ -245,19 +310,17 @@
     })();
   </script>
 
-  <!-- FIREBASE LIVE SYNC (siteSettings/backgrounds) -->
+  <!-- FIREBASE LIVE SYNC & ENQUIRY SUBMIT -->
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // Live sync siteSettings/backgrounds
     onSnapshot(doc(db, "siteSettings", "backgrounds"), (snap) => {
       if (!snap.exists()) return;
       const data = snap.data() || {};
-
-      // Cache for instant next load
       try { localStorage.setItem("kbfs_home_cfg_cache", JSON.stringify(data)); } catch (e) {}
 
-      // 1. Banner, Phone, Email from homePage
       const hp = data.homePage || {};
       const bannerEl = document.getElementById("topBanner");
       if (hp.bannerText && hp.bannerText.trim()) {
@@ -271,6 +334,10 @@
         const p = hp.phone.trim();
         document.getElementById("contactPhoneText").textContent = p;
         document.getElementById("contactPhoneLink").href = "tel:" + p.replace(/\s+/g, "");
+        const waDigits = p.replace(/\D/g, "");
+        if (waDigits.length >= 10) {
+          document.getElementById("waFloatBtn").href = "https://wa.me/" + (waDigits.length === 10 ? "91" + waDigits : waDigits) + "?text=Hello%20Kannadiga-Tech%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
+        }
       }
 
       if (hp.email && hp.email.trim()) {
@@ -279,13 +346,43 @@
         document.getElementById("contactEmailLink").href = "mailto:" + em;
       }
 
-      // 2. Optional Hero & Contact images if uploaded in admin.html
       if (data.homeHero && data.homeHero.imageData) {
         document.getElementById("heroBgImg").src = data.homeHero.imageData;
       }
       if (data.homeContact && data.homeContact.imageData) {
         document.getElementById("contactBgImg").src = data.homeContact.imageData;
       }
+    });
+
+    // Submit Quick Enquiry to Firebase
+    document.getElementById("enquiryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("enqSubmitBtn");
+      const status = document.getElementById("enqStatus");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      status.textContent = "";
+
+      try {
+        await addDoc(collection(db, "enquiries"), {
+          name: document.getElementById("enqName").value.trim(),
+          company: document.getElementById("enqCompany").value.trim(),
+          phone: document.getElementById("enqPhone").value.trim(),
+          service: document.getElementById("enqService").value,
+          message: document.getElementById("enqMsg").value.trim(),
+          status: "New",
+          dateStr: new Date().toLocaleString("en-GB"),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        status.textContent = "Thank you! Your enquiry has been submitted.";
+        setTimeout(() => status.textContent = "", 5000);
+      } catch (err) {
+        status.textContent = "Error submitting enquiry. Please call or WhatsApp us.";
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-paper-plane mr-1"></i> Submit Enquiry`;
     });
   </script>
 </body>
