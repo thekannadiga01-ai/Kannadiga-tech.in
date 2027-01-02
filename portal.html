@@ -60,7 +60,7 @@
             <button onclick="switchPortalTab('pMilkTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pMilkTab"><i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption</button>
             <button onclick="switchPortalTab('pDcTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pDcTab"><i class="fa-solid fa-file-invoice w-4 text-[#0078d4]"></i> DC Receipts</button>
             <button onclick="switchPortalTab('pReadTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pReadTab"><i class="fa-solid fa-gauge-high w-4 text-[#0078d4]"></i> Machine Readings</button>
-            <button onclick="switchPortalTab('pStockTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pStockTab"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Stock Consumption</button>
+            <button onclick="switchPortalTab('pStockTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pStockTab"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Stock &amp; Cost</button>
             <button onclick="switchPortalTab('pTicketTab')" class="ptab-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left" data-tab="pTicketTab"><i class="fa-solid fa-headset w-4 text-[#0078d4]"></i> Support Tickets</button>
           </nav>
         </div>
@@ -97,7 +97,7 @@
             <div class="d365-card p-4 flex flex-wrap justify-between items-center gap-3">
               <div>
                 <h2 class="text-sm font-semibold text-[#201f1e]">Monthly Summary &amp; Billing Overview</h2>
-                <p class="text-[11px] text-[#605e5c]">Snapshot of Attendance, OT, Milk, Machine Cups &amp; DC Receipts</p>
+                <p class="text-[11px] text-[#605e5c]">Snapshot of Attendance, OT, Milk, Machine Cups, DC Receipts &amp; Consumption Cost</p>
               </div>
               <div class="flex items-center gap-2 text-xs">
                 <input id="pSumMonth" type="month" onchange="loadPortalSummary()" class="d365-input px-3 py-1.5 font-semibold" />
@@ -219,17 +219,17 @@
             </div>
           </section>
 
-          <!-- 5. STOCK CONSUMPTION -->
+          <!-- 5. STOCK CONSUMPTION & COST TRACKING -->
           <section id="pStockTab" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#edebe9] pb-2">
                 <div>
-                  <h2 class="text-sm font-semibold text-[#201f1e]">Current Stock Balance (View Only)</h2>
-                  <p class="text-[11px] text-[#605e5c]">Items below <b>5</b> show <span class="text-[#a4262c] font-bold">Low Stock</span></p>
+                  <h2 class="text-sm font-semibold text-[#201f1e]">Current Stock Balance &amp; Consumption Cost</h2>
+                  <p class="text-[11px] text-[#605e5c]">Items below <b>5</b> show <span class="text-[#a4262c] font-bold">Low Stock</span> &bull; Rates pulled live from Admin Portal</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <input id="pStockBalSearch" type="text" oninput="renderPortalStockBalance()" placeholder="Search item..." class="d365-input px-3 py-1.5 w-36" />
-                  <button onclick="exportTableExcel('pStockBalTable', 'Stock_Balance')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
+                  <button onclick="exportTableExcel('pStockBalTable', 'Stock_Balance_Cost')" class="d365-btn-excel font-semibold px-3 py-1.5"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
                   <button onclick="printPortalReport()" class="bg-[#d13438] hover:bg-[#a4262c] text-white font-semibold px-3 py-1.5 rounded-[2px]"><i class="fa-solid fa-file-pdf mr-1"></i> PDF</button>
                 </div>
               </div>
@@ -239,10 +239,14 @@
                     <tr>
                       <th class="py-2 px-3">Sl No</th><th class="py-2 px-3">Item</th><th class="py-2 px-3 text-right">Opening</th>
                       <th class="py-2 px-3 text-right text-[#0078d4]">Received</th><th class="py-2 px-3 text-right text-[#d83b01]">Consumption</th>
-                      <th class="py-2 px-3 text-right text-[#107c10]">Closing</th><th class="py-2 px-3 text-center">Status</th>
+                      <th class="py-2 px-3 text-right text-[#107c10]">Closing</th>
+                      <th class="py-2 px-3 text-right">Rate (₹)</th>
+                      <th class="py-2 px-3 text-right text-[#002050]">Cost (₹)</th>
+                      <th class="py-2 px-3 text-center">Status</th>
                     </tr>
                   </thead>
                   <tbody id="pStockBalBody" class="divide-y divide-[#edebe9]"></tbody>
+                  <tfoot id="pStockBalFoot" class="bg-[#faf9f8] font-bold border-t-2 border-[#e1dfdd]"></tfoot>
                 </table>
               </div>
             </div>
@@ -316,7 +320,7 @@
     import { db } from "./firebase-config.js";
     import { doc, getDoc, updateDoc, collection, getDocs, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const titles = { pSumTab: "Monthly Summary", pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings", pStockTab: "Stock Consumption", pTicketTab: "Support Tickets" };
+    const titles = { pSumTab: "Monthly Summary", pAttTab: "Attendance & OT", pMilkTab: "Milk Consumption", pDcTab: "DC Receipts", pReadTab: "Machine Readings", pStockTab: "Stock & Cost Tracking", pTicketTab: "Support Tickets" };
     let activeCompany = "", activeUser = "", allSiteDCs = [], allSiteReadings = [], allSiteStockLogs = [], allStockBalanceRows = [];
 
     function toYearMonth(s) {
@@ -482,21 +486,40 @@
       document.getElementById("pReadBody").innerHTML = out.join("") || `<tr><td colspan="8" class="p-4 text-center">No readings found.</td></tr>`;
     };
 
+    // 5. STOCK CONSUMPTION + RATE & COST TRACKING
     async function loadPortalStock() {
-      const [sS, dcS, lS] = await Promise.all([getDocs(collection(db, "stocks")), getDocs(collection(db, "dcReceipts")), getDocs(collection(db, "operatorLogs"))]);
+      const [sS, dcS, lS, rS] = await Promise.all([
+        getDocs(collection(db, "stocks")),
+        getDocs(collection(db, "dcReceipts")),
+        getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "itemRates"))
+      ]);
+      const rateMap = {};
+      rS.forEach(d => { const x = d.data(); rateMap[(x.item || "").toLowerCase()] = parseFloat(x.rate) || 0; });
+
       const sl = activeCompany.toLowerCase(), rec = {}, cons = {}; allSiteStockLogs = [];
       dcS.forEach(d => { const x = d.data(); if (!sl || (x.company || "").toLowerCase() === sl) { const k = (x.item || "").toLowerCase(); rec[k] = (rec[k] || 0) + (+x.qty || 0); } });
       lS.forEach(d => { const l = d.data(); if (l.type === "Consumption Entry" && (!sl || (l.company || "").toLowerCase() === sl)) { allSiteStockLogs.push(l); (l.summary || "").split(",").forEach(p => { const m = p.trim().match(/^([^:]+):\s*([\d.]+)/); if (m) { const k = m[1].toLowerCase(); cons[k] = (cons[k] || 0) + (+m[2] || 0); } }); } });
       allStockBalanceRows = [];
-      sS.forEach(d => { const s = d.data(); if (!sl || (s.company || "").toLowerCase() === sl) { const k = (s.item || "").toLowerCase(), o = +s.openingStock || 0, r = rec[k] || 0, c = cons[k] || 0; allStockBalanceRows.push({ item: s.item || "-", openQty: o, recQty: r, consQty: c, closingQty: s.closingStock !== undefined ? +s.closingStock : o + r - c }); } });
+      sS.forEach(d => {
+        const s = d.data();
+        if (!sl || (s.company || "").toLowerCase() === sl) {
+          const k = (s.item || "").toLowerCase(), o = +s.openingStock || 0, r = rec[k] || 0, c = cons[k] || 0;
+          const rate = rateMap[k] || 0;
+          allStockBalanceRows.push({ item: s.item || "-", openQty: o, recQty: r, consQty: c, closingQty: s.closingStock !== undefined ? +s.closingStock : o + r - c, rate, cost: c * rate });
+        }
+      });
       renderPortalStockBalance(); renderPortalStockLogs();
     }
     window.renderPortalStockBalance = () => {
       const q = document.getElementById("pStockBalSearch").value.trim().toLowerCase();
+      let totalCost = 0;
       document.getElementById("pStockBalBody").innerHTML = allStockBalanceRows.filter(s => !q || s.item.toLowerCase().includes(q)).map((s, i) => {
         const low = s.closingQty < 5;
-        return `<tr class="${low ? "bg-[#fde7e9]/60" : ""}"><td class="py-2 px-3">${i + 1}</td><td class="py-2 px-3 font-semibold">${s.item}</td><td class="py-2 px-3 text-right">${s.openQty}</td><td class="py-2 px-3 text-right text-[#0078d4]">${s.recQty}</td><td class="py-2 px-3 text-right text-[#d83b01]">${s.consQty}</td><td class="py-2 px-3 text-right font-bold ${low ? "text-[#a4262c]" : "text-[#107c10]"}">${s.closingQty}</td><td class="py-2 px-3 text-center">${low ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#a4262c] text-white">Low Stock</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">OK</span>'}</td></tr>`;
-      }).join("") || `<tr><td colspan="7" class="p-4 text-center">No stock records.</td></tr>`;
+        totalCost += s.cost;
+        return `<tr class="${low ? "bg-[#fde7e9]/60" : ""}"><td class="py-2 px-3">${i + 1}</td><td class="py-2 px-3 font-semibold">${s.item}</td><td class="py-2 px-3 text-right">${s.openQty}</td><td class="py-2 px-3 text-right text-[#0078d4]">${s.recQty}</td><td class="py-2 px-3 text-right text-[#d83b01]">${s.consQty}</td><td class="py-2 px-3 text-right font-bold ${low ? "text-[#a4262c]" : "text-[#107c10]"}">${s.closingQty}</td><td class="py-2 px-3 text-right">₹${s.rate.toFixed(2)}</td><td class="py-2 px-3 text-right font-bold text-[#002050]">₹${s.cost.toFixed(2)}</td><td class="py-2 px-3 text-center">${low ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#a4262c] text-white">Low Stock</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">OK</span>'}</td></tr>`;
+      }).join("") || `<tr><td colspan="9" class="p-4 text-center">No stock records.</td></tr>`;
+      document.getElementById("pStockBalFoot").innerHTML = `<tr><td colspan="7" class="py-2 px-3 text-right text-[#201f1e]">Total Consumption Cost:</td><td class="py-2 px-3 text-right text-[#002050] text-sm">₹${totalCost.toFixed(2)}</td><td></td></tr>`;
     };
     window.renderPortalStockLogs = () => {
       const m = document.getElementById("pStockMonth").value, q = document.getElementById("pStockLogSearch").value.trim().toLowerCase();
@@ -521,13 +544,12 @@
       document.getElementById("pTicketBody").innerHTML = rows.map(t => `<tr><td class="py-2 px-3 text-[11px]">${t.dateStr || "-"}</td><td class="py-2 px-3 font-semibold">${t.category}</td><td class="py-2 px-3"><b class="text-[#0078d4]">${t.subject}</b><div class="text-[11px]">${t.description}</div></td><td class="py-2 px-3">${t.priority}</td><td class="py-2 px-3 font-bold">${t.status}</td><td class="py-2 px-3 text-[11px]">${t.adminRemark || "-"}</td></tr>`).join("") || `<tr><td colspan="6" class="p-4 text-center">No tickets.</td></tr>`;
     }
 
-    // REAL-TIME LIVE SYNC (Auto-Refresh without page reload)
+    // REAL-TIME LIVE SYNC
     function startLiveSync() {
       const refreshActiveTab = () => {
         if (!activeCompany) return;
         const activeBtn = document.querySelector(".ptab-btn.d365-nav-active");
         const tabId = activeBtn ? activeBtn.dataset.tab : "pSumTab";
-
         if (tabId === "pSumTab") loadPortalSummary();
         else if (tabId === "pAttTab") loadPortalAttendance();
         else if (tabId === "pMilkTab") loadPortalMilk();
@@ -536,17 +558,10 @@
         else if (tabId === "pStockTab") loadPortalStock();
         else if (tabId === "pTicketTab") loadPortalTickets();
       };
-
       let timer;
-      const debouncedRefresh = () => {
-        clearTimeout(timer);
-        timer = setTimeout(refreshActiveTab, 500);
-      };
-
-      ["attendance", "milkReceipts", "dcReceipts", "operatorLogs", "stocks", "supportTickets"].forEach(colName => {
-        onSnapshot(collection(db, colName), () => {
-          debouncedRefresh();
-        });
+      const debouncedRefresh = () => { clearTimeout(timer); timer = setTimeout(refreshActiveTab, 500); };
+      ["attendance", "milkReceipts", "dcReceipts", "operatorLogs", "stocks", "itemRates", "supportTickets"].forEach(colName => {
+        onSnapshot(collection(db, colName), debouncedRefresh);
       });
     }
   </script>
