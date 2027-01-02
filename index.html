@@ -3,253 +3,290 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kannadiga Tech — Innovating for a Digital Karnataka</title>
+  <title>Kannadiga-Tech | Beverages &amp; Facility Services</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@500;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: "Inter", "Noto Sans Kannada", sans-serif; }
-    .kn-text { font-family: "Noto Sans Kannada", "Inter", sans-serif; }
-    .hero-diagonal {
-      background: linear-gradient(125deg, #f8fafc 0%, #f1f5f9 53%, #facc15 53.1%, #facc15 53.9%, #ef4444 54%, #ef4444 54.8%, #0a4d9c 54.9%, #062454 100%);
-    }
-    @media (max-width: 1024px) {
-      .hero-diagonal {
-        background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 70%, #e0edff 100%);
-      }
-    }
+    body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    .d365-card { background: #fff; border: 1px solid #e1dfdd; box-shadow: 0 1.6px 3.6px rgba(0,0,0,.05); border-radius: 2px; }
+    .d365-btn-primary { background: #0078d4; color: #fff; border-radius: 2px; }
+    .d365-btn-primary:hover { background: #106ebe; }
   </style>
 </head>
-<body class="bg-white text-slate-800 antialiased">
+<body class="bg-[#faf9f8] text-[#323130] min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR (Operator Login Button Removed) -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Logo -->
-      <a href="index.html" class="flex items-center gap-2.5 shrink-0">
-        <div class="relative w-8 h-8 flex items-center justify-center font-black text-2xl leading-none">
-          <span class="text-yellow-400 -mr-1">K</span>
-          <span class="text-red-600 text-xs absolute -bottom-0.5 right-0.5">●</span>
+  <!-- TOP LIVE ANNOUNCEMENT BANNER (From admin.html siteSettings/backgrounds -> homePage.bannerText) -->
+  <div id="topBanner" class="hidden bg-[#0078d4] text-white text-xs font-semibold text-center py-2 px-4 tracking-wide">
+    <span id="topBannerText"></span>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <header class="bg-[#002050] text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-[2px] bg-white text-[#002050] flex items-center justify-center font-black text-lg shadow-sm">
+          K<span class="text-orange-500">.</span>
         </div>
-        <div class="leading-none">
-          <span class="block text-sm font-black text-[#062454] tracking-tight">KANNADIGA</span>
-          <span class="block text-xs font-extrabold text-[#062454] tracking-wider">TECH</span>
+        <div class="leading-tight">
+          <span class="text-sm sm:text-base font-bold tracking-tight block">Kannadiga-Tech</span>
+          <span class="text-[10px] text-sky-200 hidden sm:block">Kannadiga Beverages &amp; Facility Services</span>
         </div>
       </a>
 
-      <!-- Center Nav Links -->
-      <nav class="hidden lg:flex items-center gap-6 text-[13px] font-medium text-slate-700">
-        <a href="#home" class="text-blue-600 font-semibold">Home</a>
-        <a href="#about" class="hover:text-blue-600 transition">About Us</a>
-        <a href="#services" class="hover:text-blue-600 transition">Services</a>
-        <a href="login.html" class="hover:text-blue-600 transition">Company Portal</a>
-        <a href="operator.html" class="hover:text-blue-600 transition">Operator Portal</a>
-        <a href="admin.html" class="hover:text-blue-600 transition">Admin</a>
-        <a href="#contact" class="hover:text-blue-600 transition">Contact</a>
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-sky-100">
+        <a href="#services" class="hover:text-white transition">Services</a>
+        <a href="#highlights" class="hover:text-white transition">Platform</a>
+        <a href="#contact" class="hover:text-white transition">Contact</a>
       </nav>
 
-      <!-- Right Action Buttons -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <a href="#contact" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-[#062454] hover:bg-slate-50 transition">
-          Get a Quote
+      <div class="flex items-center gap-2">
+        <a href="operator.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition">
+          <i class="fa-solid fa-mobile-screen-button sm:mr-1"></i><span class="hidden sm:inline">Operator App</span>
         </a>
-        <button onclick="document.getElementById('mobileNav').classList.toggle('hidden')" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700">
-          <i class="fa-solid fa-bars"></i>
-        </button>
+        <a href="login.html" class="d365-btn-primary text-xs font-semibold px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-right-to-bracket mr-1"></i> Portal Login
+        </a>
       </div>
-    </div>
-
-    <!-- Mobile Dropdown Menu -->
-    <div id="mobileNav" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm font-medium">
-      <a href="#home" class="block py-1.5 text-blue-600 font-semibold">Home</a>
-      <a href="#services" class="block py-1.5 text-slate-700">Services</a>
-      <a href="login.html" class="block py-1.5 text-slate-700">Company Portal</a>
-      <a href="operator.html" class="block py-1.5 text-slate-700">Operator Portal</a>
-      <a href="admin.html" class="block py-1.5 text-slate-700">Admin Portal</a>
-      <a href="#contact" class="block py-1.5 text-slate-700">Contact</a>
     </div>
   </header>
 
-  <!-- HERO SECTION (Synced with Admin Portal Live Demo Editor) -->
-  <section id="home" class="hero-diagonal relative overflow-hidden border-b border-slate-200">
-    <!-- Top Banner Pill -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex justify-center">
-      <div id="homeBannerText" class="inline-flex items-center gap-2 bg-white/95 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-slate-200 text-xs font-semibold text-[#062454]">
-        <span>🎉</span> Wishing You a Happy &amp; Prosperous New Year 2027!
-      </div>
-    </div>
+  <!-- HERO SECTION -->
+  <section class="relative bg-[#002050] text-white overflow-hidden">
+    <img id="heroBgImg"
+         src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80"
+         alt="Kannadiga-Tech Beverage Services"
+         class="absolute inset-0 w-full h-full object-cover object-center opacity-35" />
+    <div class="absolute inset-0 bg-gradient-to-r from-[#002050]/95 via-[#002050]/80 to-[#002050]/45"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20">
-      <div class="max-w-2xl space-y-4">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#062454] leading-[1.12] tracking-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
-          INNOVATING FOR A<br />DIGITAL KARNATAKA
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+      <div class="max-w-2xl space-y-5">
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-yellow-300 text-[11px] font-bold px-3 py-1 rounded-[2px] uppercase tracking-wider">
+          <span>Smart Services</span><span>•</span><span>Better Tomorrow</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+          Smart Beverage &amp; Facility Services for Modern Workplaces
         </h1>
-        <p id="homeKnSubtitle" class="kn-text text-lg sm:text-xl font-bold text-[#062454] drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
-          ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ
+        <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
+          End-to-end coffee &amp; tea vending operations, pantry consumables management, trained operator staffing, and real-time digital reporting across corporate offices in Bengaluru.
         </p>
-        <p class="text-sm sm:text-base text-slate-700 max-w-lg leading-relaxed font-medium drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)]">
-          Custom software development, enterprise solutions, IT services, and digital transformation tailored for business growth.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a href="#services" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#27a844] hover:bg-[#21913a] text-white text-sm font-bold shadow-md transition">
-            Explore Our Services
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="login.html" class="d365-btn-primary text-sm font-semibold px-6 py-3 inline-flex items-center gap-2 shadow">
+            <i class="fa-solid fa-building"></i> Company Portal Login
           </a>
-          <a href="#contact" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[#062454] text-sm font-bold transition">
-            Contact Our Experts
+          <a href="operator.html" class="bg-white text-[#002050] hover:bg-[#edebe9] text-sm font-semibold px-6 py-3 rounded-[2px] inline-flex items-center gap-2 shadow transition">
+            <i class="fa-solid fa-user-gear"></i> Operator App
+          </a>
+          <a href="admin.html" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold px-5 py-3 rounded-[2px] inline-flex items-center gap-2 transition">
+            <i class="fa-solid fa-shield-halved"></i> Admin
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- OUR SERVICES -->
-  <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-    <h2 class="text-sm font-extrabold text-[#062454] tracking-wider uppercase mb-5">Our Services</h2>
+  <!-- SERVICES SECTION -->
+  <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+    <div class="mb-10">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#0078d4]">What We Do</p>
+      <h2 class="text-2xl sm:text-3xl font-bold text-[#201f1e] mt-1">Our Core Services</h2>
+    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-code text-lg"></i>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="d365-card p-6 border-t-4 border-t-[#002050] space-y-2">
+        <div class="w-10 h-10 bg-[#eff6fc] text-[#0078d4] flex items-center justify-center rounded-[2px] mb-3">
+          <i class="fa-solid fa-mug-hot text-lg"></i>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-[#062454]">Software Development</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Custom apps, web platforms, cloud architecture</p>
-        </div>
+        <h3 class="text-sm font-bold text-[#201f1e]">Vending Operations</h3>
+        <p class="text-xs text-[#605e5c] leading-relaxed">Filter coffee, fresh milk tea, and bean-to-cup machine operations with automated cup reading tracking.</p>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-gears text-lg"></i>
+      <div class="d365-card p-6 border-t-4 border-t-[#0078d4] space-y-2">
+        <div class="w-10 h-10 bg-[#eff6fc] text-[#0078d4] flex items-center justify-center rounded-[2px] mb-3">
+          <i class="fa-solid fa-boxes-stacked text-lg"></i>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-[#062454]">Enterprise Operations</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Operator management, workflow automation, digital systems</p>
-        </div>
+        <h3 class="text-sm font-bold text-[#201f1e]">Pantry Consumables</h3>
+        <p class="text-xs text-[#605e5c] leading-relaxed">Daily milk supply, DC receipt logging, opening/closing stock balance, and low-stock alert automation.</p>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+      <div class="d365-card p-6 border-t-4 border-t-[#107c10] space-y-2">
+        <div class="w-10 h-10 bg-[#dff6dd] text-[#107c10] flex items-center justify-center rounded-[2px] mb-3">
+          <i class="fa-solid fa-users-gear text-lg"></i>
+        </div>
+        <h3 class="text-sm font-bold text-[#201f1e]">Trained Operators</h3>
+        <p class="text-xs text-[#605e5c] leading-relaxed">Verified on-site staffing with digital attendance, OT tracking, medical compliance, and shift support.</p>
+      </div>
+
+      <div class="d365-card p-6 border-t-4 border-t-[#d83b01] space-y-2">
+        <div class="w-10 h-10 bg-orange-50 text-[#d83b01] flex items-center justify-center rounded-[2px] mb-3">
           <i class="fa-solid fa-headset text-lg"></i>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-[#062454]">IT Consulting &amp; Support</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">24/7 technical monitoring &amp; cloud infrastructure</p>
-        </div>
+        <h3 class="text-sm font-bold text-[#201f1e]">Hygiene &amp; Support</h3>
+        <p class="text-xs text-[#605e5c] leading-relaxed">Quick issue ticketing, preventive maintenance coordination, and dedicated facility support.</p>
       </div>
+    </div>
+  </section>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-diagram-project text-lg"></i>
+  <!-- DIGITAL PLATFORM HIGHLIGHTS -->
+  <section id="highlights" class="bg-white border-y border-[#e1dfdd] py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="mb-8 text-center max-w-2xl mx-auto">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#0078d4]">Digital Operations</p>
+        <h2 class="text-2xl font-bold text-[#201f1e] mt-1">Transparent, Real-Time Client Reporting</h2>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+        <div class="p-4 border border-[#e1dfdd] bg-[#faf9f8] rounded-[2px]">
+          <i class="fa-solid fa-bolt text-2xl text-[#0078d4] mb-2"></i>
+          <h4 class="text-sm font-bold">Live Portal Sync</h4>
+          <p class="text-[11px] text-[#605e5c] mt-1">Instant updates without refreshing</p>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-[#062454]">Digital Transformation</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Data analytics, IoT &amp; modern tech solutions</p>
+        <div class="p-4 border border-[#e1dfdd] bg-[#faf9f8] rounded-[2px]">
+          <i class="fa-regular fa-calendar-check text-2xl text-[#107c10] mb-2"></i>
+          <h4 class="text-sm font-bold">Attendance &amp; OT</h4>
+          <p class="text-[11px] text-[#605e5c] mt-1">Month-wise verified staff sheets</p>
+        </div>
+        <div class="p-4 border border-[#e1dfdd] bg-[#faf9f8] rounded-[2px]">
+          <i class="fa-solid fa-gauge-high text-2xl text-[#002050] mb-2"></i>
+          <h4 class="text-sm font-bold">Machine Readings</h4>
+          <p class="text-[11px] text-[#605e5c] mt-1">Coffee, Tea &amp; Milk cup KPIs</p>
+        </div>
+        <div class="p-4 border border-[#e1dfdd] bg-[#faf9f8] rounded-[2px]">
+          <i class="fa-solid fa-file-excel text-2xl text-[#107c10] mb-2"></i>
+          <h4 class="text-sm font-bold">Excel &amp; PDF Reports</h4>
+          <p class="text-[11px] text-[#605e5c] mt-1">One-click billing-ready exports</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TRUST & STATS BAR -->
-  <section id="about" class="border-t border-slate-200 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-      <div>
-        <h3 class="text-base font-extrabold text-[#062454]">Trusted by Businesses Across Karnataka &amp; Beyond</h3>
-        <p class="text-xs text-slate-500 mt-1">Kannadiga Beverages &amp; Facility Services (KBFS)</p>
+  <!-- CONTACT SECTION (Live synced from admin.html siteSettings/backgrounds -> homePage) -->
+  <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+    <div class="d365-card overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <div class="p-8 sm:p-10 space-y-5 flex flex-col justify-center">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-[#0078d4]">Get In Touch</p>
+          <h2 class="text-2xl font-bold text-[#201f1e] mt-1">Contact Kannadiga-Tech</h2>
+          <p class="text-xs text-[#605e5c] mt-2">Reach out for corporate beverage service setups, vending machine deployments, or portal support.</p>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 bg-[#eff6fc] text-[#0078d4] flex items-center justify-center rounded-[2px] shrink-0">
+              <i class="fa-solid fa-phone"></i>
+            </span>
+            <a id="contactPhoneLink" href="tel:+919876543210" class="font-semibold text-[#201f1e] hover:text-[#0078d4]">
+              <span id="contactPhoneText">+91 98765 43210</span>
+            </a>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 bg-[#eff6fc] text-[#0078d4] flex items-center justify-center rounded-[2px] shrink-0">
+              <i class="fa-solid fa-envelope"></i>
+            </span>
+            <a id="contactEmailLink" href="mailto:info@kannadiga-tech.in" class="font-semibold text-[#201f1e] hover:text-[#0078d4]">
+              <span id="contactEmailText">info@kannadiga-tech.in</span>
+            </a>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 bg-[#eff6fc] text-[#0078d4] flex items-center justify-center rounded-[2px] shrink-0">
+              <i class="fa-solid fa-location-dot"></i>
+            </span>
+            <span class="font-semibold text-[#201f1e]">Bengaluru, Karnataka, India</span>
+          </div>
+        </div>
       </div>
-      <div class="flex items-center gap-8 sm:gap-12 text-center">
-        <div>
-          <div class="text-2xl font-black text-[#062454]">100+</div>
-          <div class="text-[11px] font-medium text-slate-500">Enterprise Clients</div>
-        </div>
-        <div>
-          <div class="text-2xl font-black text-[#062454]">99.9%</div>
-          <div class="text-[11px] font-medium text-slate-500">System Uptime</div>
-        </div>
-        <div>
-          <div class="text-2xl font-black text-[#062454]">24/7</div>
-          <div class="text-[11px] font-medium text-slate-500">Support</div>
-        </div>
+
+      <div class="relative min-h-[240px] bg-[#002050]">
+        <img id="contactBgImg"
+             src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80"
+             alt="Kannadiga-Tech Corporate Office"
+             class="absolute inset-0 w-full h-full object-cover object-center" />
       </div>
     </div>
   </section>
 
-  <!-- CONTACT FOOTER (Synced with Admin Portal Phone & Email) -->
-  <footer id="contact" class="bg-[#062454] text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div>
-        <div class="font-extrabold text-sm">Kannadiga Tech</div>
-        <p class="text-sky-200 mt-0.5">Bengaluru, Karnataka, India</p>
+  <!-- FOOTER -->
+  <footer class="mt-auto bg-[#002050] text-sky-100 py-6 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <p>&copy; 2027 <b>Kannadiga-Tech</b> &bull; Kannadiga Beverages &amp; Facility Services (KBFS)</p>
+      <div class="flex items-center gap-4">
+        <a href="login.html" class="hover:text-white">Company Portal</a>
+        <a href="operator.html" class="hover:text-white">Operator App</a>
+        <a href="admin.html" class="hover:text-white">Admin</a>
       </div>
-      <div class="flex flex-wrap items-center gap-4">
-        <a id="homePhoneLink" href="tel:+918431339610" class="hover:text-yellow-300"><i class="fa-solid fa-phone mr-1"></i> +91 98765 43210</a>
-        <a id="homeEmailLink" href="mailto:thekannadiga01" class="hover:text-yellow-300"><i class="fa-solid fa-envelope mr-1"></i> info@kannadiga-tech.in</a>
-      </div>
-      <div class="text-sky-300 text-[11px]">&copy; 2026 Kannadiga-Tech. All Rights Reserved.</div>
     </div>
   </footer>
 
-  <!-- INSTANT CACHE LOADER (Runs before Firebase module loads) -->
+  <!-- INSTANT LOCAL CACHE LOADER (Runs before Firebase module loads) -->
   <script>
-    function applyHomeCfg(cfg) {
-      if (!cfg) return;
-      if (cfg.imageData) {
-        const hero = document.getElementById("home");
-        if (hero) {
-          const view = (window.innerWidth < 768 ? cfg.mobile : cfg.desktop) || cfg;
-          hero.style.backgroundImage = `url('${cfg.imageData}')`;
-          hero.style.backgroundSize = view.fit === "contain" ? "contain" : "cover";
-          hero.style.backgroundPosition = `${view.posX ?? 50}% ${view.posY ?? 50}%`;
-          hero.style.backgroundRepeat = "no-repeat";
-        }
-      }
-      if (cfg.bannerText) {
-        const b = document.getElementById("homeBannerText");
-        if (b) b.textContent = cfg.bannerText;
-      }
-      if (cfg.knSubtitle) {
-        const k = document.getElementById("homeKnSubtitle");
-        if (k) k.textContent = cfg.knSubtitle;
-      }
-      if (cfg.phone) {
-        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
-          a.href = `tel:${cfg.phone.replace(/\s+/g, "")}`;
-          a.innerHTML = `<i class="fa-solid fa-phone mr-1"></i> ${cfg.phone}`;
-        });
-      }
-      if (cfg.email) {
-        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
-          a.href = `mailto:${cfg.email}`;
-          a.innerHTML = `<i class="fa-solid fa-envelope mr-1"></i> ${cfg.email}`;
-        });
-      }
-    }
-
-    try {
-      const cached = localStorage.getItem("kbfs_home_bg_cache");
-      if (cached) applyHomeCfg(JSON.parse(cached));
-    } catch (e) {}
-  </script>
-
-  <!-- HOME PAGE LIVE SYNC FROM FIREBASE -->
-  <script type="module">
-    import { db } from "./firebase-config.js";
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    (async function () {
+    (function () {
       try {
-        const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
-        if (!snap.exists()) return;
-        const cfg = snap.data().homePage;
-        if (!cfg) {
-          localStorage.removeItem("kbfs_home_bg_cache");
-          return;
+        const cached = localStorage.getItem("kbfs_home_cfg_cache");
+        if (!cached) return;
+        const data = JSON.parse(cached);
+        if (data.homePage) {
+          if (data.homePage.bannerText) {
+            document.getElementById("topBannerText").textContent = data.homePage.bannerText;
+            document.getElementById("topBanner").classList.remove("hidden");
+          }
+          if (data.homePage.phone) {
+            document.getElementById("contactPhoneText").textContent = data.homePage.phone;
+            document.getElementById("contactPhoneLink").href = "tel:" + data.homePage.phone.replace(/\s+/g, "");
+          }
+          if (data.homePage.email) {
+            document.getElementById("contactEmailText").textContent = data.homePage.email;
+            document.getElementById("contactEmailLink").href = "mailto:" + data.homePage.email;
+          }
         }
-        applyHomeCfg(cfg);
-        localStorage.setItem("kbfs_home_bg_cache", JSON.stringify(cfg));
+        if (data.homeHero && data.homeHero.imageData) {
+          document.getElementById("heroBgImg").src = data.homeHero.imageData;
+        }
+        if (data.homeContact && data.homeContact.imageData) {
+          document.getElementById("contactBgImg").src = data.homeContact.imageData;
+        }
       } catch (e) {}
     })();
   </script>
 
+  <!-- FIREBASE LIVE SYNC (siteSettings/backgrounds) -->
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    onSnapshot(doc(db, "siteSettings", "backgrounds"), (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() || {};
+
+      // Cache for instant next load
+      try { localStorage.setItem("kbfs_home_cfg_cache", JSON.stringify(data)); } catch (e) {}
+
+      // 1. Banner, Phone, Email from homePage
+      const hp = data.homePage || {};
+      const bannerEl = document.getElementById("topBanner");
+      if (hp.bannerText && hp.bannerText.trim()) {
+        document.getElementById("topBannerText").textContent = hp.bannerText.trim();
+        bannerEl.classList.remove("hidden");
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+
+      if (hp.phone && hp.phone.trim()) {
+        const p = hp.phone.trim();
+        document.getElementById("contactPhoneText").textContent = p;
+        document.getElementById("contactPhoneLink").href = "tel:" + p.replace(/\s+/g, "");
+      }
+
+      if (hp.email && hp.email.trim()) {
+        const em = hp.email.trim();
+        document.getElementById("contactEmailText").textContent = em;
+        document.getElementById("contactEmailLink").href = "mailto:" + em;
+      }
+
+      // 2. Optional Hero & Contact images if uploaded in admin.html
+      if (data.homeHero && data.homeHero.imageData) {
+        document.getElementById("heroBgImg").src = data.homeHero.imageData;
+      }
+      if (data.homeContact && data.homeContact.imageData) {
+        document.getElementById("contactBgImg").src = data.homeContact.imageData;
+      }
+    });
+  </script>
 </body>
 </html>
