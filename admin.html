@@ -104,7 +104,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <span class="hidden md:inline text-xs text-slate-200"><i class="fa-solid fa-user-shield mr-1"></i> Admin</span>
+        <span id="loggedRoleLabel" class="hidden md:inline text-xs text-slate-200"><i class="fa-solid fa-user-shield mr-1"></i> Super Admin</span>
         <button onclick="logoutAdmin()" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px] transition">
           <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
         </button>
@@ -125,6 +125,7 @@
           <nav class="space-y-0.5 text-[13px]">
             <button onclick="showSection('empSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-users w-4 text-[#0078d4]"></i> Employees</button>
             <button onclick="showSection('companyAdminSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-building-user w-4 text-[#0078d4]"></i> Company Admins</button>
+            <button onclick="showSection('rbacSection')" data-perm="rbacSection" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-user-shield w-4 text-[#0078d4]"></i> Admin Roles (RBAC)</button>
             <button onclick="showSection('machSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-mug-hot w-4 text-[#0078d4]"></i> Machines</button>
             <button onclick="showSection('consSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-boxes-stacked w-4 text-[#0078d4]"></i> Consumables</button>
             <button onclick="showSection('stockSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-layer-group w-4 text-[#0078d4]"></i> Opening Stock</button>
@@ -321,6 +322,74 @@
                   </tr>
                 </thead>
                 <tbody id="caTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- NEW: MULTI-LEVEL RBAC (ADMIN USERS & ROLES) -->
+          <section id="rbacSection" class="hidden space-y-4">
+            <div class="d365-card p-5 space-y-4">
+              <div class="border-b border-[#edebe9] pb-2">
+                <h2 class="text-sm font-semibold text-[#201f1e]">Admin Users &amp; Role-Based Access Control (RBAC)</h2>
+                <p class="text-[11px] text-[#605e5c]">Create separate logins for Operations Manager, Supervisor, or Accounts and control which tabs they can see.</p>
+              </div>
+
+              <form id="rbacForm" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <input id="rbName" required placeholder="Full Name (e.g., Kiran)" class="d365-input px-3 py-1.5" />
+                  <input id="rbUser" required placeholder="Username (e.g., kiran_sup)" class="d365-input px-3 py-1.5 font-mono" />
+                  <input id="rbPass" required placeholder="Password" class="d365-input px-3 py-1.5 font-mono" />
+                  <select id="rbRole" onchange="applyRolePreset()" class="d365-input px-3 py-1.5 font-semibold">
+                    <option value="Super Admin">Super Admin (All Tabs)</option>
+                    <option value="Operations Manager">Operations Manager</option>
+                    <option value="Supervisor">Supervisor (Field)</option>
+                    <option value="Accounts">Accounts / Billing</option>
+                  </select>
+                </div>
+
+                <div class="bg-[#faf9f8] border border-[#e1dfdd] p-3 rounded-[2px]">
+                  <p class="font-semibold text-[#201f1e] mb-2">Allowed Tabs / Modules:</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="empSection" class="accent-[#0078d4]" /> Employees</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="companyAdminSection" class="accent-[#0078d4]" /> Company Admins</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="rbacSection" class="accent-[#0078d4]" /> Admin Roles (RBAC)</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="machSection" class="accent-[#0078d4]" /> Machines</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="consSection" class="accent-[#0078d4]" /> Consumables</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="stockSection" class="accent-[#0078d4]" /> Opening Stock</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="dcSection" class="accent-[#0078d4]" /> DC Receipts</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="readingsSection" class="accent-[#0078d4]" /> Readings</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="attendanceSection" class="accent-[#0078d4]" /> Attendance &amp; OT</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="milkSection" class="accent-[#0078d4]" /> Milk Consumption</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="otpSection" class="accent-[#0078d4]" /> OTP Resets</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="ticketSection" class="accent-[#0078d4]" /> Support Tickets</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="enqSection" class="accent-[#0078d4]" /> Client Enquiries</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="noticeSection" class="accent-[#0078d4]" /> Notice Board</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="closeMonthSection" class="accent-[#0078d4]" /> Month-End Close</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="holidaySection" class="accent-[#0078d4]" /> Holidays</label>
+                    <label class="flex items-center gap-1.5"><input type="checkbox" name="rbPerm" value="bgEditorSection" class="accent-[#0078d4]" /> Backgrounds</label>
+                  </div>
+                </div>
+
+                <button type="submit" class="d365-btn-primary font-semibold px-5 py-2">
+                  <i class="fa-solid fa-user-plus mr-1"></i> Save Admin User
+                </button>
+              </form>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto space-y-3">
+              <h3 class="text-sm font-semibold text-[#201f1e]">Registered Admin Users</h3>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-[#faf9f8] border-b border-[#e1dfdd] text-[#605e5c]">
+                  <tr>
+                    <th class="p-2">Name</th>
+                    <th class="p-2">Username</th>
+                    <th class="p-2">Password</th>
+                    <th class="p-2">Role</th>
+                    <th class="p-2">Allowed Tabs</th>
+                    <th class="p-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rbacTableBody" class="divide-y divide-[#edebe9]"></tbody>
               </table>
             </div>
           </section>
@@ -662,7 +731,7 @@
             </div>
           </section>
 
-          <!-- NEW: CLIENT ENQUIRIES (from index.html) -->
+          <!-- CLIENT ENQUIRIES (from index.html) -->
           <section id="enqSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
             <div class="flex justify-between items-center border-b border-[#edebe9] pb-2">
               <h2 class="text-sm font-semibold text-[#201f1e]">Website Client Enquiries (from index.html)</h2>
@@ -683,7 +752,7 @@
             </table>
           </section>
 
-          <!-- NEW: DAILY NOTICE BOARD / ANNOUNCEMENTS -->
+          <!-- DAILY NOTICE BOARD / ANNOUNCEMENTS -->
           <section id="noticeSection" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-3">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2">Post Daily Notice / Announcement (Shows Live in Operator App)</h2>
@@ -702,7 +771,7 @@
             </div>
           </section>
 
-          <!-- NEW: MONTH-END CLOSING & ARCHIVE -->
+          <!-- MONTH-END CLOSING & ARCHIVE -->
           <section id="closeMonthSection" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-4">
               <div class="border-b border-[#edebe9] pb-2">
@@ -737,7 +806,7 @@
             </div>
           </section>
 
-          <!-- NEW: HOLIDAY & WEEKLY OFF CALENDAR -->
+          <!-- HOLIDAY & WEEKLY OFF CALENDAR -->
           <section id="holidaySection" class="hidden space-y-4">
             <div class="d365-card p-5 space-y-4">
               <div class="border-b border-[#edebe9] pb-2">
@@ -941,7 +1010,7 @@
               </div>
             </div>
 
-            <!-- NEW: HOME PAGE HERO & CONTACT PHOTO UPLOAD -->
+            <!-- HOME PAGE HERO & CONTACT PHOTO UPLOAD -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div class="d365-card p-5 space-y-3">
                 <h3 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Home Hero Banner Photo (index.html)</h3>
@@ -983,9 +1052,17 @@
     const DEFAULT_ADMIN_USER = "admin";
     const DEFAULT_ADMIN_PASS = "KBFS@2026";
 
+    const ROLE_PRESETS = {
+      "Super Admin": ["empSection","companyAdminSection","rbacSection","machSection","consSection","stockSection","dcSection","readingsSection","attendanceSection","milkSection","otpSection","ticketSection","enqSection","noticeSection","closeMonthSection","holidaySection","bgEditorSection"],
+      "Operations Manager": ["empSection","machSection","consSection","stockSection","dcSection","readingsSection","attendanceSection","milkSection","ticketSection","noticeSection","holidaySection"],
+      "Supervisor": ["empSection","readingsSection","attendanceSection","milkSection","ticketSection"],
+      "Accounts": ["stockSection","dcSection","readingsSection","attendanceSection","milkSection","closeMonthSection"]
+    };
+
     const titles = {
       empSection: "Employees",
       companyAdminSection: "Company Portal Admins",
+      rbacSection: "Admin Users & RBAC Roles",
       machSection: "Machines",
       consSection: "Consumables Master",
       stockSection: "Opening Stock Management",
@@ -1033,6 +1110,7 @@
       document.getElementById("sidebarOverlay").classList.add("hidden");
       if (id === "empSection") loadEmployees();
       if (id === "companyAdminSection") loadCompanyAdmins();
+      if (id === "rbacSection") loadRbacUsers();
       if (id === "machSection") loadMachines();
       if (id === "consSection") loadConsumables();
       if (id === "stockSection") loadOpeningStockSection();
@@ -1049,30 +1127,120 @@
       if (id === "bgEditorSection") loadPageBgSettings();
     };
 
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+    window.applyRolePreset = () => {
+      const role = document.getElementById("rbRole").value;
+      const list = ROLE_PRESETS[role] || [];
+      document.querySelectorAll('input[name="rbPerm"]').forEach(cb => {
+        cb.checked = list.includes(cb.value);
+      });
+    };
+
+    function applyRbacMenu() {
+      const role = localStorage.getItem("kbfs_admin_role") || "Super Admin";
+      const lbl = document.getElementById("loggedRoleLabel");
+      if (lbl) lbl.innerHTML = `<i class="fa-solid fa-user-shield mr-1"></i> ${role}`;
+
+      let perms = ROLE_PRESETS["Super Admin"];
+      try {
+        const saved = JSON.parse(localStorage.getItem("kbfs_admin_perms") || "null");
+        if (Array.isArray(saved) && role !== "Super Admin") perms = saved;
+      } catch (e) {}
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const oc = btn.getAttribute("onclick") || "";
+        const match = oc.match(/showSection\('([^']+)'\)/);
+        if (!match) return;
+        const secId = match[1];
+        btn.classList.toggle("hidden", !perms.includes(secId));
+      });
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const u = document.getElementById("adminUser").value.trim();
+      const u = document.getElementById("adminUser").value.trim().toLowerCase();
       const p = document.getElementById("adminPass").value;
+      const err = document.getElementById("adminLoginErr");
+
       if (u === DEFAULT_ADMIN_USER && p === DEFAULT_ADMIN_PASS) {
         localStorage.setItem("kbfs_admin_logged", "1");
+        localStorage.setItem("kbfs_admin_role", "Super Admin");
+        localStorage.setItem("kbfs_admin_perms", JSON.stringify(ROLE_PRESETS["Super Admin"]));
         initAdmin();
-      } else {
-        const err = document.getElementById("adminLoginErr");
-        err.textContent = "Invalid Admin Username or Password";
-        err.classList.remove("hidden");
+        return;
       }
+
+      const snap = await getDoc(doc(db, "adminUsers", u));
+      if (snap.exists() && snap.data().password === p) {
+        const data = snap.data();
+        localStorage.setItem("kbfs_admin_logged", "1");
+        localStorage.setItem("kbfs_admin_role", data.role || "Supervisor");
+        localStorage.setItem("kbfs_admin_perms", JSON.stringify(data.perms || []));
+        initAdmin();
+        return;
+      }
+
+      err.textContent = "Invalid Admin Username or Password";
+      err.classList.remove("hidden");
     });
 
     window.logoutAdmin = () => {
       localStorage.removeItem("kbfs_admin_logged");
+      localStorage.removeItem("kbfs_admin_role");
+      localStorage.removeItem("kbfs_admin_perms");
       location.reload();
     };
 
     function initAdmin() {
       document.getElementById("adminLoginScreen").classList.add("hidden");
       document.getElementById("adminApp").classList.remove("hidden");
-      showSection("empSection");
+      applyRbacMenu();
+      applyRolePreset();
+      const firstVisible = document.querySelector(".nav-btn:not(.hidden)");
+      if (firstVisible) firstVisible.click();
+      else showSection("empSection");
     }
+
+    // NEW: RBAC ADMIN USERS
+    document.getElementById("rbacForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("rbUser").value.trim().toLowerCase();
+      const perms = Array.from(document.querySelectorAll('input[name="rbPerm"]:checked')).map(cb => cb.value);
+      await setDoc(doc(db, "adminUsers", username), {
+        name: document.getElementById("rbName").value.trim(),
+        username,
+        password: document.getElementById("rbPass").value,
+        role: document.getElementById("rbRole").value,
+        perms,
+        updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      applyRolePreset();
+      toast(`Admin user '${username}' saved!`);
+      loadRbacUsers();
+    });
+
+    window.loadRbacUsers = async () => {
+      applyRolePreset();
+      const snap = await getDocs(collection(db, "adminUsers"));
+      document.getElementById("rbacTableBody").innerHTML = snap.docs.map(d => {
+        const x = d.data();
+        return `<tr class="hover:bg-[#f3f2f1]">
+          <td class="p-2 font-semibold">${x.name || "-"}</td>
+          <td class="p-2 font-mono text-[#0078d4]">${x.username || d.id}</td>
+          <td class="p-2 font-mono">${x.password || "-"}</td>
+          <td class="p-2"><span class="px-2 py-0.5 text-[10px] font-bold bg-[#eff6fc] text-[#0078d4]">${x.role || "-"}</span></td>
+          <td class="p-2 text-[10px] text-[#605e5c]">${(x.perms || []).length} tabs allowed</td>
+          <td class="p-2 text-right"><button onclick="delRbacUser('${d.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" class="p-4 text-center text-[#605e5c]">No extra admin users yet.</td></tr>`;
+    };
+
+    window.delRbacUser = async (id) => {
+      if (!confirm(`Delete admin user '${id}'?`)) return;
+      await deleteDoc(doc(db, "adminUsers", id));
+      toast("Admin user deleted!");
+      loadRbacUsers();
+    };
 
     // 1. EMPLOYEES
     let allConsumablesList = [];
@@ -2057,7 +2225,7 @@
       loadAdminTickets();
     };
 
-    // NEW: CLIENT ENQUIRIES
+    // CLIENT ENQUIRIES
     window.loadEnquiries = async () => {
       const snap = await getDocs(collection(db, "enquiries"));
       const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2078,7 +2246,7 @@
     window.markEnqContacted = async (id) => { await updateDoc(doc(db, "enquiries", id), { status: "Contacted" }); toast("Marked as Contacted!"); loadEnquiries(); };
     window.delEnq = async (id) => { await deleteDoc(doc(db, "enquiries", id)); toast("Enquiry deleted!"); loadEnquiries(); };
 
-    // NEW: DAILY NOTICE BOARD
+    // DAILY NOTICE BOARD
     document.getElementById("noticeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await setDoc(doc(db, "siteSettings", "announcement"), {
@@ -2096,7 +2264,7 @@
       }
     }
 
-    // NEW: MONTH-END CLOSING & ARCHIVE
+    // MONTH-END CLOSING & ARCHIVE
     function parseCups(l) {
       if (Array.isArray(l.beverageReadings)) return l.beverageReadings.reduce((a, b) => a + (+b.cups || 0), 0);
       let s = 0;
@@ -2157,7 +2325,7 @@
     window.unlockMonth = async (m) => { if (!confirm(`Unlock ${m}?`)) return; await updateDoc(doc(db, "monthArchives", m), { locked: false }); toast(`${m} unlocked!`); loadClosedMonths(); };
     window.relockMonth = async (m) => { await updateDoc(doc(db, "monthArchives", m), { locked: true }); toast(`${m} locked again!`); loadClosedMonths(); };
 
-    // NEW: HOLIDAY & WEEKLY OFF CALENDAR
+    // HOLIDAY & WEEKLY OFF CALENDAR
     document.getElementById("holidayForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const date = document.getElementById("holDate").value;
@@ -2387,7 +2555,7 @@
       await saveBgToFirebase();
     };
 
-    // NEW: HOME HERO & CONTACT PHOTO UPLOAD
+    // HOME HERO & CONTACT PHOTO UPLOAD
     window.uploadHomePhoto = (fieldKey, inputId) => {
       const inp = document.getElementById(inputId);
       const file = inp.files && inp.files[0];
