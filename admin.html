@@ -117,7 +117,7 @@
       <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/30 z-30 lg:hidden"></div>
 
       <!-- LEFT SITEMAP NAVIGATION -->
-      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-150 flex flex-col justify-between">
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-150 flex flex-col justify-between overflow-y-auto">
         <div class="py-3">
           <div class="px-4 pb-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#605e5c]">
             Navigation
@@ -134,6 +134,9 @@
             <button onclick="showSection('milkSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-bottle-droplet w-4 text-[#0078d4]"></i> Milk Consumption</button>
             <button onclick="showSection('otpSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-key w-4 text-[#0078d4]"></i> OTP Resets</button>
             <button onclick="showSection('ticketSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-headset w-4 text-[#0078d4]"></i> Support Tickets</button>
+            <button onclick="showSection('enqSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-envelope-open-text w-4 text-[#0078d4]"></i> Client Enquiries</button>
+            <button onclick="showSection('noticeSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-bullhorn w-4 text-[#0078d4]"></i> Notice Board</button>
+            <button onclick="showSection('closeMonthSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-lock w-4 text-[#0078d4]"></i> Month-End Close</button>
             <button onclick="showSection('bgEditorSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left transition"><i class="fa-solid fa-image w-4 text-[#0078d4]"></i> Backgrounds</button>
           </nav>
         </div>
@@ -361,7 +364,7 @@
             </div>
           </section>
 
-          <!-- 3B. OPENING STOCK SECTION (With DC Receipts Auto-Added) -->
+          <!-- 3B. OPENING STOCK SECTION -->
           <section id="stockSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Set / Update Opening Stock</h2>
@@ -464,7 +467,7 @@
             </div>
           </section>
 
-          <!-- 4B. MACHINE READINGS SECTION (Box Column Style + Admin Edit) -->
+          <!-- 4B. MACHINE READINGS SECTION -->
           <section id="readingsSection" class="hidden space-y-4">
             <div class="d365-card p-5">
               <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2 mb-3">Edit Machine Reading</h2>
@@ -658,6 +661,81 @@
             </div>
           </section>
 
+          <!-- NEW: CLIENT ENQUIRIES (from index.html) -->
+          <section id="enqSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
+            <div class="flex justify-between items-center border-b border-[#edebe9] pb-2">
+              <h2 class="text-sm font-semibold text-[#201f1e]">Website Client Enquiries (from index.html)</h2>
+              <button onclick="loadEnquiries()" class="d365-btn-primary text-xs font-semibold px-3 py-1">Refresh</button>
+            </div>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-[#faf9f8] border-b border-[#e1dfdd] text-[#605e5c]">
+                <tr>
+                  <th class="p-2">Date</th>
+                  <th class="p-2">Name &amp; Company</th>
+                  <th class="p-2">Phone</th>
+                  <th class="p-2">Service &amp; Message</th>
+                  <th class="p-2 text-center">Status</th>
+                  <th class="p-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="enqTableBody" class="divide-y divide-[#edebe9]"></tbody>
+            </table>
+          </section>
+
+          <!-- NEW: DAILY NOTICE BOARD / ANNOUNCEMENTS -->
+          <section id="noticeSection" class="hidden space-y-4">
+            <div class="d365-card p-5 space-y-3">
+              <h2 class="text-sm font-semibold text-[#201f1e] border-b border-[#edebe9] pb-2">Post Daily Notice / Announcement (Shows Live in Operator App)</h2>
+              <form id="noticeForm" class="space-y-3 text-xs">
+                <textarea id="ntMessage" rows="3" required placeholder="e.g., Naale holiday / Audit visit at 10 AM / New milk vendor timing..." class="d365-input w-full px-3 py-2"></textarea>
+                <div class="flex flex-wrap items-center gap-3">
+                  <select id="ntActive" class="d365-input px-3 py-2 font-semibold">
+                    <option value="true">Active (Show Banner)</option>
+                    <option value="false">Hidden (Turn Off)</option>
+                  </select>
+                  <button type="submit" class="d365-btn-primary font-semibold px-5 py-2">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> Post Announcement
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- NEW: MONTH-END CLOSING & ARCHIVE -->
+          <section id="closeMonthSection" class="hidden space-y-4">
+            <div class="d365-card p-5 space-y-4">
+              <div class="border-b border-[#edebe9] pb-2">
+                <h2 class="text-sm font-semibold text-[#201f1e]">Automated Month-End Closing &amp; Archive</h2>
+                <p class="text-[11px] text-[#605e5c]">Lock a completed month and save a permanent snapshot of Attendance, Milk, DC, Cups &amp; Stock Closing Balance.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <input id="mcMonth" type="month" class="d365-input px-3 py-2 font-semibold" />
+                <button onclick="lockAndArchiveMonth()" class="d365-btn-primary font-semibold px-5 py-2">
+                  <i class="fa-solid fa-lock mr-1"></i> Close &amp; Lock Month
+                </button>
+              </div>
+            </div>
+
+            <div class="d365-card p-5 overflow-x-auto space-y-3">
+              <h3 class="text-sm font-semibold text-[#201f1e]">Locked / Archived Months</h3>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-[#faf9f8] border-b border-[#e1dfdd] text-[#605e5c]">
+                  <tr>
+                    <th class="p-2">Month</th>
+                    <th class="p-2 text-center">Employees</th>
+                    <th class="p-2 text-right">Milk (Ltr)</th>
+                    <th class="p-2 text-right">Cups</th>
+                    <th class="p-2 text-center">DC Count</th>
+                    <th class="p-2">Locked On</th>
+                    <th class="p-2 text-center">Status</th>
+                    <th class="p-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="mcTableBody" class="divide-y divide-[#edebe9]"></tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 6. BACKGROUND PHOTO & HOME PAGE LIVE DEMO EDITOR -->
           <section id="bgEditorSection" class="hidden space-y-4">
             <div class="d365-card p-4 sm:p-6 space-y-4">
@@ -698,10 +776,10 @@
                 <p class="text-xs font-semibold text-[#004578]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Click to choose Photo from Gallery / System or Drag &amp; Drop Here</p>
               </div>
 
-              <!-- Home Page Editable Fields (Only shown when Home Page is selected) -->
+              <!-- Home Page Editable Fields -->
               <div id="homeTextEditor" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#eff6fc] border border-[#0078d4]/30 p-3.5 text-xs">
                 <div>
-                  <label class="block font-semibold text-[#004578] mb-1">Phone Number</label>
+                  <label class="block font-semibold text-[#004578] mb-1">Phone Number (WhatsApp)</label>
                   <input id="hpPhone" oninput="updateHomeDemo()" placeholder="+91 98765 43210" class="d365-input w-full px-2.5 py-1.5" />
                 </div>
                 <div>
@@ -816,6 +894,35 @@
                 </button>
               </div>
             </div>
+
+            <!-- NEW: HOME PAGE HERO & CONTACT PHOTO UPLOAD -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="d365-card p-5 space-y-3">
+                <h3 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Home Hero Banner Photo (index.html)</h3>
+                <div class="h-36 bg-[#002050] border border-[#e1dfdd] overflow-hidden relative rounded-[2px]">
+                  <img id="prevHeroImg" src="" alt="Hero Preview" class="w-full h-full object-cover hidden" />
+                  <span id="prevHeroEmpty" class="absolute inset-0 flex items-center justify-center text-white/70">Default Unsplash Image</span>
+                </div>
+                <input id="heroFileInp" type="file" accept="image/*" class="d365-input w-full px-2 py-1.5" />
+                <div class="flex gap-2">
+                  <button onclick="uploadHomePhoto('homeHero', 'heroFileInp')" class="d365-btn-primary px-4 py-1.5 font-semibold">Upload Hero Photo</button>
+                  <button onclick="clearHomePhoto('homeHero')" class="bg-white border border-[#8a8886] px-3 py-1.5 rounded-[2px] font-semibold text-[#a4262c]">Reset</button>
+                </div>
+              </div>
+
+              <div class="d365-card p-5 space-y-3">
+                <h3 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Home Contact Section Photo (index.html)</h3>
+                <div class="h-36 bg-[#002050] border border-[#e1dfdd] overflow-hidden relative rounded-[2px]">
+                  <img id="prevContactImg" src="" alt="Contact Preview" class="w-full h-full object-cover hidden" />
+                  <span id="prevContactEmpty" class="absolute inset-0 flex items-center justify-center text-white/70">Default Unsplash Image</span>
+                </div>
+                <input id="contactFileInp" type="file" accept="image/*" class="d365-input w-full px-2 py-1.5" />
+                <div class="flex gap-2">
+                  <button onclick="uploadHomePhoto('homeContact', 'contactFileInp')" class="d365-btn-primary px-4 py-1.5 font-semibold">Upload Contact Photo</button>
+                  <button onclick="clearHomePhoto('homeContact')" class="bg-white border border-[#8a8886] px-3 py-1.5 rounded-[2px] font-semibold text-[#a4262c]">Reset</button>
+                </div>
+              </div>
+            </div>
           </section>
 
         </main>
@@ -825,7 +932,7 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_ADMIN_USER = "admin";
     const DEFAULT_ADMIN_PASS = "KBFS@2026";
@@ -842,6 +949,9 @@
       milkSection: "Milk Consumption",
       otpSection: "OTP Reset Requests",
       ticketSection: "Support Tickets",
+      enqSection: "Client Enquiries",
+      noticeSection: "Daily Notice Board",
+      closeMonthSection: "Month-End Closing & Archive",
       bgEditorSection: "Background Photo & Home Page Editor"
     };
 
@@ -885,6 +995,9 @@
       if (id === "milkSection") loadMilkSection();
       if (id === "otpSection") loadOTPs();
       if (id === "ticketSection") loadAdminTickets();
+      if (id === "enqSection") loadEnquiries();
+      if (id === "noticeSection") loadNotice();
+      if (id === "closeMonthSection") loadClosedMonths();
       if (id === "bgEditorSection") loadPageBgSettings();
     };
 
@@ -1183,7 +1296,7 @@
     window.toggleConsVis = async (id, state) => { await updateDoc(doc(db, "consumables", id), { visibleToEmployees: state }); loadConsumables(); };
     window.delCons = async (id) => { await deleteDoc(doc(db, "consumables", id)); toast("Deleted"); loadConsumables(); };
 
-    // 3B. OPENING STOCK (With DC Receipts Auto-Added)
+    // 3B. OPENING STOCK
     async function loadOpeningStockSection() {
       const itemSel = document.getElementById("sItem");
       const compSel = document.getElementById("sCompany");
@@ -1406,7 +1519,7 @@
       });
     }
 
-    // 4B. MACHINE READINGS (Box Column Style + Admin Edit)
+    // 4B. MACHINE READINGS
     function parseBevReadings(r) {
       if (Array.isArray(r.beverageReadings) && r.beverageReadings.length) return r.beverageReadings;
       const out = [];
@@ -1896,6 +2009,106 @@
       loadAdminTickets();
     };
 
+    // NEW: CLIENT ENQUIRIES
+    window.loadEnquiries = async () => {
+      const snap = await getDocs(collection(db, "enquiries"));
+      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("enqTableBody").innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#f3f2f1]">
+          <td class="p-2 text-[11px]">${r.dateStr || "-"}</td>
+          <td class="p-2"><b class="text-[#002050]">${r.name || "-"}</b><div class="text-[11px] text-[#605e5c]">${r.company || "-"}</div></td>
+          <td class="p-2 font-mono text-[#0078d4]"><a href="tel:${r.phone}">${r.phone || "-"}</a></td>
+          <td class="p-2"><b class="text-[11px]">${r.service || "-"}</b><div class="text-[11px] text-[#605e5c]">${r.message || ""}</div></td>
+          <td class="p-2 text-center">${r.status === "Contacted" ? '<span class="px-2 py-0.5 bg-[#dff6dd] text-[#107c10] text-[10px] font-bold">Contacted</span>' : '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold">New</span>'}</td>
+          <td class="p-2 text-right space-x-2">
+            <button onclick="markEnqContacted('${r.id}')" class="text-[#0078d4] font-semibold hover:underline">Mark Done</button>
+            <button onclick="delEnq('${r.id}')" class="text-[#a4262c] font-semibold hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-[#605e5c]">No enquiries yet.</td></tr>`;
+    };
+    window.markEnqContacted = async (id) => { await updateDoc(doc(db, "enquiries", id), { status: "Contacted" }); toast("Marked as Contacted!"); loadEnquiries(); };
+    window.delEnq = async (id) => { await deleteDoc(doc(db, "enquiries", id)); toast("Enquiry deleted!"); loadEnquiries(); };
+
+    // NEW: DAILY NOTICE BOARD
+    document.getElementById("noticeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "siteSettings", "announcement"), {
+        message: document.getElementById("ntMessage").value.trim(),
+        active: document.getElementById("ntActive").value === "true",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("Announcement posted to Operator App!");
+    });
+    async function loadNotice() {
+      const s = await getDoc(doc(db, "siteSettings", "announcement"));
+      if (s.exists()) {
+        document.getElementById("ntMessage").value = s.data().message || "";
+        document.getElementById("ntActive").value = String(s.data().active !== false);
+      }
+    }
+
+    // NEW: MONTH-END CLOSING & ARCHIVE
+    function parseCups(l) {
+      if (Array.isArray(l.beverageReadings)) return l.beverageReadings.reduce((a, b) => a + (+b.cups || 0), 0);
+      let s = 0;
+      ((l.summary || "").replace(/^.*?—\s*/, "")).split(",").forEach(p => {
+        const m = p.match(/\(([\d.]+)\)/);
+        if (m) s += +m[1] || 0;
+      });
+      return s;
+    }
+
+    window.lockAndArchiveMonth = async () => {
+      const mStr = document.getElementById("mcMonth").value;
+      if (!mStr) { toast("Select a month first!", true); return; }
+      const existing = await getDoc(doc(db, "monthArchives", mStr));
+      if (existing.exists() && existing.data().locked) { toast(`${mStr} is already locked!`, true); return; }
+
+      const [attS, milkS, dcS, logS, stockS] = await Promise.all([
+        getDocs(collection(db, "attendance")), getDocs(collection(db, "milkReceipts")),
+        getDocs(collection(db, "dcReceipts")), getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "stocks"))
+      ]);
+      let empCount = 0, milkTotal = 0, dcCount = 0, totalCups = 0;
+      const stockSnapshot = [];
+      const dmyMonth = mStr.split("-").reverse().join("/");
+      attS.forEach(d => { if (d.data().month === mStr) empCount++; });
+      milkS.forEach(d => { if ((d.data().date || "").startsWith(mStr)) milkTotal += parseFloat(d.data().qty) || 0; });
+      dcS.forEach(d => { if ((d.data().receivedDate || "").startsWith(mStr)) dcCount++; });
+      logS.forEach(d => { const l = d.data(); if (l.type === "Machine Reading" && (l.dateStr || "").includes(dmyMonth)) totalCups += parseCups(l); });
+      stockS.forEach(d => { const s = d.data(); stockSnapshot.push({ company: s.company || "", item: s.item || "", closingStock: s.closingStock !== undefined ? (+s.closingStock || 0) : (+s.openingStock || 0) }); });
+
+      await setDoc(doc(db, "monthArchives", mStr), {
+        month: mStr, locked: true, empCount, milkTotal: Number(milkTotal.toFixed(2)),
+        dcCount, totalCups: Math.round(totalCups), stockSnapshot,
+        lockedAtStr: new Date().toLocaleString("en-GB"), lockedAt: serverTimestamp()
+      });
+      toast(`${mStr} locked & archived!`);
+      loadClosedMonths();
+    };
+
+    window.loadClosedMonths = async () => {
+      const mInp = document.getElementById("mcMonth");
+      if (!mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
+      const snap = await getDocs(collection(db, "monthArchives"));
+      const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+      document.getElementById("mcTableBody").innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#f3f2f1]">
+          <td class="p-2 font-bold text-[#002050]">${r.month}</td>
+          <td class="p-2 text-center">${r.empCount || 0}</td>
+          <td class="p-2 text-right font-semibold text-[#0078d4]">${r.milkTotal || 0}</td>
+          <td class="p-2 text-right font-semibold text-[#107c10]">${r.totalCups || 0}</td>
+          <td class="p-2 text-center">${r.dcCount || 0}</td>
+          <td class="p-2 text-[11px] text-[#605e5c]">${r.lockedAtStr || "-"}</td>
+          <td class="p-2 text-center">${r.locked ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#fde7e9] text-[#a4262c]">Locked</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">Unlocked</span>'}</td>
+          <td class="p-2 text-right">${r.locked ? `<button onclick="unlockMonth('${r.month}')" class="text-[#0078d4] font-semibold">Unlock</button>` : `<button onclick="relockMonth('${r.month}')" class="text-[#a4262c] font-semibold">Lock</button>`}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="p-4 text-center text-[#605e5c]">No months archived yet.</td></tr>`;
+    };
+    window.unlockMonth = async (m) => { if (!confirm(`Unlock ${m}?`)) return; await updateDoc(doc(db, "monthArchives", m), { locked: false }); toast(`${m} unlocked!`); loadClosedMonths(); };
+    window.relockMonth = async (m) => { await updateDoc(doc(db, "monthArchives", m), { locked: true }); toast(`${m} locked again!`); loadClosedMonths(); };
+
     // 6. BACKGROUND PHOTO & HOME PAGE LIVE DEMO EDITOR
     let currentBgDataUrl = "";
     let activeTarget = "mobile";
@@ -2020,7 +2233,8 @@
       const status = document.getElementById("bgSaveStatus");
       status.textContent = "Loading...";
       const snap = await getDoc(doc(db, "siteSettings", "backgrounds"));
-      const data = snap.exists() ? (snap.data()[pageKey] || {}) : {};
+      const allData = snap.exists() ? snap.data() : {};
+      const data = allData[pageKey] || {};
       currentBgDataUrl = data.imageData || "";
       const src = currentBgDataUrl || "./login-bg.png";
       document.getElementById("mobilePreviewImg").src = src;
@@ -2033,6 +2247,14 @@
         document.getElementById("hpKnSub").value = data.knSubtitle || "ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ತಾಂತ್ರಿಕ ಸೇವಾ ಪಾಲುದಾರ";
         updateHomeDemo();
       }
+
+      const setPrev = (imgId, emptyId, obj) => {
+        const img = document.getElementById(imgId), empty = document.getElementById(emptyId);
+        if (obj && obj.imageData) { img.src = obj.imageData; img.classList.remove("hidden"); empty.classList.add("hidden"); }
+        else { img.classList.add("hidden"); empty.classList.remove("hidden"); }
+      };
+      setPrev("prevHeroImg", "prevHeroEmpty", allData.homeHero);
+      setPrev("prevContactImg", "prevContactEmpty", allData.homeContact);
 
       bgState.mobile = data.mobile || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
       bgState.desktop = data.desktop || { fit: data.fit || "cover", zoom: data.zoom || 100, posX: data.posX ?? 50, posY: data.posY ?? 50 };
@@ -2072,6 +2294,29 @@
       syncSlidersFromActive();
       renderBothScreens();
       await saveBgToFirebase();
+    };
+
+    // NEW: HOME HERO & CONTACT PHOTO UPLOAD
+    window.uploadHomePhoto = (fieldKey, inputId) => {
+      const inp = document.getElementById(inputId);
+      const file = inp.files && inp.files[0];
+      if (!file) { toast("Select an image file first!", true); return; }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await setDoc(doc(db, "siteSettings", "backgrounds"), {
+          [fieldKey]: { imageData: reader.result, updatedAt: new Date().toISOString() }
+        }, { merge: true });
+        inp.value = "";
+        toast(`${fieldKey === "homeHero" ? "Hero" : "Contact"} photo updated live!`);
+        loadPageBgSettings();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearHomePhoto = async (fieldKey) => {
+      await updateDoc(doc(db, "siteSettings", "backgrounds"), { [fieldKey]: deleteField() });
+      toast("Photo reset to default!");
+      loadPageBgSettings();
     };
 
     if (localStorage.getItem("kbfs_admin_logged") === "1") initAdmin();
