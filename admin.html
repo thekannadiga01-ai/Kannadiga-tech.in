@@ -10,6 +10,7 @@
     body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
     .d365-card { background: #fff; border: 1px solid #e1dfdd; box-shadow: 0 1.6px 3.6px rgba(0,0,0,.05); border-radius: 2px; }
     .d365-input { border: 1px solid #8a8886; border-radius: 2px; background: #fff; }
+    .d365-input:focus { outline: none; border-color: #0078d4; box-shadow: inset 0 0 0 1px #0078d4; }
     .d365-btn-primary { background: #0078d4; color: #fff; border-radius: 2px; }
     .d365-btn-primary:hover { background: #106ebe; }
     .d365-nav-item { border-left: 3px solid transparent; }
@@ -18,6 +19,7 @@
   </style>
 </head>
 <body class="bg-[#faf9f8] text-[#323130] min-h-screen">
+  <!-- LOGIN SCREEN -->
   <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#f3f2f1]">
     <div class="d365-card w-full max-w-[380px] p-8 bg-white">
       <h1 class="text-xl font-bold text-[#002050] mb-1">Kannadiga-Tech Admin</h1>
@@ -31,18 +33,20 @@
     </div>
   </div>
 
+  <!-- MAIN ADMIN APP -->
   <div id="adminApp" class="hidden min-h-screen flex flex-col">
     <header class="h-12 bg-[#002050] text-white px-4 flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2">
         <button onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full')" class="lg:hidden px-2"><i class="fa-solid fa-bars"></i></button>
         <span class="text-sm font-semibold">Dynamics 365 | Kannadiga-Tech Admin</span>
       </div>
-      <button onclick="localStorage.removeItem('kbfs_admin_logged'); location.reload();" class="bg-[#d13438] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px]">Logout</button>
+      <button onclick="localStorage.removeItem('kbfs_admin_logged'); location.reload();" class="bg-[#d13438] hover:bg-[#a4262c] text-white text-xs font-semibold px-3 py-1.5 rounded-[2px]">Logout</button>
     </header>
 
     <div class="flex flex-1 min-h-0">
       <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-12 lg:top-0 w-56 bg-[#f3f2f1] border-r border-[#edebe9] z-40 transform -translate-x-full lg:translate-x-0 transition-transform py-3 text-[13px]">
         <button onclick="showSection('dashSection')" class="nav-btn d365-nav-item d365-nav-active w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-chart-line w-4 text-[#0078d4]"></i> Dashboard</button>
+        <button onclick="showSection('closeMonthSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-lock w-4 text-[#0078d4]"></i> Month-End Close</button>
         <button onclick="showSection('noticeSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-bullhorn w-4 text-[#0078d4]"></i> Notice Board</button>
         <button onclick="showSection('rateSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-indian-rupee-sign w-4 text-[#0078d4]"></i> Consumable Rates</button>
         <button onclick="showSection('empSection')" class="nav-btn d365-nav-item w-full flex items-center gap-3 px-4 py-2 text-left"><i class="fa-solid fa-users w-4 text-[#0078d4]"></i> Employees</button>
@@ -52,12 +56,15 @@
       </aside>
 
       <main class="flex-1 p-5 space-y-4 max-w-6xl w-full">
-        <div id="adminToast" class="hidden p-2.5 text-xs font-semibold text-center bg-[#dff6dd] text-[#107c10]"></div>
+        <div id="adminToast" class="hidden p-2.5 text-xs font-semibold text-center bg-[#dff6dd] text-[#107c10] rounded-[2px]"></div>
 
         <!-- 0. ANALYTICS DASHBOARD -->
         <section id="dashSection" class="space-y-4">
           <div class="d365-card p-4 flex items-center justify-between">
-            <div><h2 class="text-base font-semibold">All Sites Analytics Overview</h2><p class="text-[11px] text-[#605e5c]">Live KPI summary across all KBFS sites</p></div>
+            <div>
+              <h2 class="text-base font-semibold">All Sites Analytics Overview</h2>
+              <p class="text-[11px] text-[#605e5c]">Live KPI summary across all KBFS sites</p>
+            </div>
             <button onclick="loadAdminDashboard()" class="d365-btn-primary text-xs font-semibold px-4 py-1.5">Refresh</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -69,7 +76,42 @@
           </div>
         </section>
 
-        <!-- DAILY NOTICE BOARD / ANNOUNCEMENTS -->
+        <!-- 1. MONTH-END CLOSING & ARCHIVE -->
+        <section id="closeMonthSection" class="hidden space-y-4">
+          <div class="d365-card p-5 space-y-4">
+            <div class="border-b border-[#edebe9] pb-2">
+              <h2 class="text-sm font-semibold text-[#201f1e]">Automated Month-End Closing &amp; Archive</h2>
+              <p class="text-[11px] text-[#605e5c]">Lock a completed month and save a permanent snapshot of Attendance, Milk, DC, Cups &amp; Stock Closing Balance.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <input id="mcMonth" type="month" class="d365-input px-3 py-2 font-semibold" />
+              <button onclick="lockAndArchiveMonth()" class="d365-btn-primary font-semibold px-5 py-2">
+                <i class="fa-solid fa-lock mr-1"></i> Close &amp; Lock Month
+              </button>
+            </div>
+          </div>
+
+          <div class="d365-card p-5 overflow-x-auto space-y-3">
+            <h3 class="text-sm font-semibold text-[#201f1e]">Locked / Archived Months</h3>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-[#faf9f8] border-b border-[#e1dfdd]">
+                <tr>
+                  <th class="p-2">Month</th>
+                  <th class="p-2 text-center">Employees</th>
+                  <th class="p-2 text-right">Milk (Ltr)</th>
+                  <th class="p-2 text-right">Cups</th>
+                  <th class="p-2 text-center">DC Count</th>
+                  <th class="p-2">Locked On</th>
+                  <th class="p-2 text-center">Status</th>
+                  <th class="p-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="mcTableBody" class="divide-y divide-[#edebe9]"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. DAILY NOTICE BOARD / ANNOUNCEMENTS -->
         <section id="noticeSection" class="hidden space-y-4">
           <div class="d365-card p-5 space-y-3">
             <h2 class="text-sm font-semibold border-b border-[#edebe9] pb-2">Post Daily Notice / Announcement (Shows Live in Operator App)</h2>
@@ -88,7 +130,7 @@
           </div>
         </section>
 
-        <!-- CONSUMABLE RATES -->
+        <!-- 3. CONSUMABLE RATES -->
         <section id="rateSection" class="hidden space-y-4">
           <div class="d365-card p-5 space-y-3">
             <h2 class="text-sm font-semibold">Set / Update Consumable Rate (₹ per Unit)</h2>
@@ -108,25 +150,25 @@
           </div>
         </section>
 
-        <!-- EMPLOYEES -->
+        <!-- 4. EMPLOYEES -->
         <section id="empSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
           <h2 class="text-sm font-semibold">Registered Employees</h2>
           <table class="w-full text-xs text-left"><thead class="bg-[#faf9f8] border-b"><tr><th class="p-2">Emp ID</th><th class="p-2">Name</th><th class="p-2">Phone</th><th class="p-2">Site</th><th class="p-2">Milk Entry</th></tr></thead><tbody id="empTableBody" class="divide-y"></tbody></table>
         </section>
 
-        <!-- COMPANY ADMINS -->
+        <!-- 5. COMPANY ADMINS -->
         <section id="companyAdminSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
           <h2 class="text-sm font-semibold">Registered Company Portal Admins</h2>
           <table class="w-full text-xs text-left"><thead class="bg-[#faf9f8] border-b"><tr><th class="p-2">Company</th><th class="p-2">Name</th><th class="p-2">User ID</th><th class="p-2">Password</th></tr></thead><tbody id="caTableBody" class="divide-y"></tbody></table>
         </section>
 
-        <!-- SUPPORT TICKETS -->
+        <!-- 6. SUPPORT TICKETS -->
         <section id="ticketSection" class="hidden d365-card p-5 overflow-x-auto space-y-3">
           <div class="flex justify-between items-center"><h2 class="text-sm font-semibold">Support Tickets</h2><button onclick="loadAdminTickets()" class="d365-btn-primary text-xs px-3 py-1">Refresh</button></div>
           <table class="w-full text-xs text-left"><thead class="bg-[#faf9f8] border-b"><tr><th class="p-2">Date</th><th class="p-2">Site / By</th><th class="p-2">Issue</th><th class="p-2">Status &amp; Remark</th><th class="p-2 text-right">Action</th></tr></thead><tbody id="adminTicketBody" class="divide-y"></tbody></table>
         </section>
 
-        <!-- HOME PAGE & BACKGROUNDS -->
+        <!-- 7. HOME PAGE & BACKGROUNDS -->
         <section id="bgEditorSection" class="hidden d365-card p-5 space-y-3 text-xs">
           <h2 class="text-sm font-semibold">Home Page Contact &amp; Banner Settings</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -160,10 +202,11 @@
     }
 
     window.showSection = (id) => {
-      ["dashSection", "noticeSection", "rateSection", "empSection", "companyAdminSection", "ticketSection", "bgEditorSection"].forEach(k => document.getElementById(k).classList.add("hidden"));
+      ["dashSection", "closeMonthSection", "noticeSection", "rateSection", "empSection", "companyAdminSection", "ticketSection", "bgEditorSection"].forEach(k => document.getElementById(k).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("d365-nav-active", (b.getAttribute("onclick") || "").includes(id)));
       if (id === "dashSection") loadAdminDashboard();
+      if (id === "closeMonthSection") loadClosedMonths();
       if (id === "noticeSection") loadNotice();
       if (id === "rateSection") loadRates();
       if (id === "empSection") loadEmployees();
@@ -186,6 +229,110 @@
       document.getElementById("dTotalEmp").textContent = eS.size; document.getElementById("dTotalMach").textContent = mS.size;
       document.getElementById("dOpenTickets").textContent = ot; document.getElementById("dLowStock").textContent = ls;
       document.getElementById("dTotalCups").textContent = Math.round(c);
+    };
+
+    // MONTH-END CLOSING & ARCHIVE
+    window.lockAndArchiveMonth = async () => {
+      const mStr = document.getElementById("mcMonth").value;
+      if (!mStr) { toast("Select a month first!"); return; }
+
+      const existing = await getDoc(doc(db, "monthArchives", mStr));
+      if (existing.exists() && existing.data().locked) {
+        toast(`${mStr} is already locked!`);
+        return;
+      }
+
+      const [attS, milkS, dcS, logS, stockS] = await Promise.all([
+        getDocs(collection(db, "attendance")),
+        getDocs(collection(db, "milkReceipts")),
+        getDocs(collection(db, "dcReceipts")),
+        getDocs(collection(db, "operatorLogs")),
+        getDocs(collection(db, "stocks"))
+      ]);
+
+      let empCount = 0, milkTotal = 0, dcCount = 0, totalCups = 0;
+      const stockSnapshot = [];
+      const dmyMonth = mStr.split("-").reverse().join("/");
+
+      attS.forEach(d => { if (d.data().month === mStr) empCount++; });
+      milkS.forEach(d => {
+        const x = d.data();
+        if ((x.date || "").startsWith(mStr)) milkTotal += parseFloat(x.qty) || 0;
+      });
+      dcS.forEach(d => {
+        const x = d.data();
+        if ((x.receivedDate || "").startsWith(mStr)) dcCount++;
+      });
+      logS.forEach(d => {
+        const l = d.data();
+        if (l.type === "Machine Reading" && (l.dateStr || "").includes(dmyMonth)) {
+          totalCups += parseCups(l);
+        }
+      });
+      stockS.forEach(d => {
+        const s = d.data();
+        stockSnapshot.push({
+          company: s.company || "",
+          item: s.item || "",
+          closingStock: s.closingStock !== undefined ? (+s.closingStock || 0) : (+s.openingStock || 0)
+        });
+      });
+
+      await setDoc(doc(db, "monthArchives", mStr), {
+        month: mStr,
+        locked: true,
+        empCount,
+        milkTotal: Number(milkTotal.toFixed(2)),
+        dcCount,
+        totalCups: Math.round(totalCups),
+        stockSnapshot,
+        lockedAtStr: new Date().toLocaleString("en-GB"),
+        lockedAt: serverTimestamp()
+      });
+
+      toast(`${mStr} locked & archived!`);
+      loadClosedMonths();
+    };
+
+    window.loadClosedMonths = async () => {
+      const mInp = document.getElementById("mcMonth");
+      if (!mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
+
+      const snap = await getDocs(collection(db, "monthArchives"));
+      const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+
+      document.getElementById("mcTableBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="p-2 font-bold text-[#002050]">${r.month}</td>
+          <td class="p-2 text-center">${r.empCount || 0}</td>
+          <td class="p-2 text-right font-semibold text-[#0078d4]">${r.milkTotal || 0}</td>
+          <td class="p-2 text-right font-semibold text-[#107c10]">${r.totalCups || 0}</td>
+          <td class="p-2 text-center">${r.dcCount || 0}</td>
+          <td class="p-2 text-[11px] text-[#605e5c]">${r.lockedAtStr || "-"}</td>
+          <td class="p-2 text-center">
+            ${r.locked
+              ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#fde7e9] text-[#a4262c]">Locked</span>'
+              : '<span class="px-2 py-0.5 text-[10px] font-bold bg-[#dff6dd] text-[#107c10]">Unlocked</span>'}
+          </td>
+          <td class="p-2 text-right">
+            ${r.locked
+              ? `<button onclick="unlockMonth('${r.month}')" class="text-[#0078d4] font-semibold hover:underline">Unlock</button>`
+              : `<button onclick="relockMonth('${r.month}')" class="text-[#a4262c] font-semibold hover:underline">Lock</button>`}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="p-4 text-center text-[#605e5c]">No months archived yet.</td></tr>`;
+    };
+
+    window.unlockMonth = async (mStr) => {
+      if (!confirm(`Unlock ${mStr}?`)) return;
+      await updateDoc(doc(db, "monthArchives", mStr), { locked: false, updatedAt: serverTimestamp() });
+      toast(`${mStr} unlocked!`);
+      loadClosedMonths();
+    };
+    window.relockMonth = async (mStr) => {
+      await updateDoc(doc(db, "monthArchives", mStr), { locked: true, updatedAt: serverTimestamp() });
+      toast(`${mStr} locked again!`);
+      loadClosedMonths();
     };
 
     // NOTICE BOARD
@@ -230,6 +377,7 @@
     }
     window.delRate = async (id) => { await deleteDoc(doc(db, "itemRates", id)); toast("Rate deleted!"); loadRates(); };
 
+    // EMPLOYEES
     async function loadEmployees() {
       const snap = await getDocs(collection(db, "employees"));
       document.getElementById("empTableBody").innerHTML = snap.docs.map(d => {
@@ -239,11 +387,13 @@
     }
     window.toggleMilk = async (id, v) => { await updateDoc(doc(db, "employees", id), { canAddMilk: v }); toast("Milk permission updated!"); loadEmployees(); };
 
+    // COMPANY ADMINS
     async function loadCompanyAdmins() {
       const snap = await getDocs(collection(db, "companyAdmins"));
       document.getElementById("caTableBody").innerHTML = snap.docs.map(d => { const x = d.data(); return `<tr><td class="p-2 font-semibold">${x.company}</td><td class="p-2">${x.fullName}</td><td class="p-2 font-mono text-[#0078d4]">${x.username || d.id}</td><td class="p-2 font-mono">${x.password}</td></tr>`; }).join("");
     }
 
+    // SUPPORT TICKETS
     window.loadAdminTickets = async () => {
       const snap = await getDocs(collection(db, "supportTickets"));
       document.getElementById("adminTicketBody").innerHTML = snap.docs.map(d => {
@@ -254,6 +404,7 @@
     window.saveTk = async (id) => { await updateDoc(doc(db, "supportTickets", id), { status: document.getElementById("st_" + id).value, adminRemark: document.getElementById("rm_" + id).value.trim(), updatedAt: serverTimestamp() }); toast("Ticket updated!"); loadAdminTickets(); };
     window.delTk = async (id) => { await deleteDoc(doc(db, "supportTickets", id)); toast("Ticket deleted!"); loadAdminTickets(); };
 
+    // HOME PAGE EDITOR
     async function loadHomeCfg() {
       const s = await getDoc(doc(db, "siteSettings", "backgrounds"));
       const h = s.exists() ? (s.data().homePage || {}) : {};
